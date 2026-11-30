@@ -1,21 +1,75 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مدیریت ورکشاپ | BOST</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f28a13">
+<title>مدیریت ورکشاپ | BOST WORKSHOP</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.admin-page-head{max-width:1000px;margin:18px auto 8px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-page-head a{color:#12345b;text-decoration:none;font-weight:700}
+#adminAccessStatus{max-width:1000px;margin:12px auto;padding:0 14px;color:#9a4d00}
+.admin-panel{display:block!important;max-width:972px;margin:12px auto}
+.admin-panel[hidden]{display:none!important}
+</style>
 </head>
 <body>
-
-  <main>
-    <!-- ساختار پنل مدیریت در این قسمت قرار می‌گیرد -->
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="admin-panel.js"></script>
-
+<header class="admin-page-head">
+ <a href="index.html">← بازگشت به صفحه اصلی</a>
+ <strong>BOST WORKSHOP</strong>
+</header>
+<p id="adminAccessStatus" role="status" aria-live="polite">در حال آماده‌سازی پنل مدیریت...</p>
+<main>
+<section id="adminPanel" class="panel admin-panel" hidden aria-labelledby="adminPanelTitle">
+  <div class="panel-head"><div><h2 id="adminPanelTitle">مدیریت ورکشاپ</h2><p class="admin-subtitle">پنل مدیر اصلی</p></div><button class="close" id="adminRefresh" type="button" aria-label="تازه‌سازی">↻</button></div>
+  <div class="admin-stats" id="adminStats">
+    <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
+    <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
+    <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
+  </div>
+  <nav class="admin-tabs" aria-label="بخش‌های مدیریت">
+    <button type="button" class="active" data-admin-tab="dashboard">داشبورد</button>
+    <button type="button" data-admin-tab="users">کاربران و کارمندان</button>
+    <button type="button" data-admin-tab="roles">نقش‌ها</button>
+    <button type="button" data-admin-tab="permissions">سطح دسترسی</button>
+    <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
+  </nav>
+  <div id="adminDashboard" class="admin-view">
+    <h3>خوش آمدید، مدیر اصلی</h3>
+    <p>از این بخش می‌توانید حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.</p>
+    <p class="admin-warning">ایجاد حساب کارمند و مدیریت داده‌های تعمیرگاه در گام‌های بعدی به این پنل اضافه می‌شود. فعلاً حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.</p>
+  </div>
+  <div id="adminUsersView" class="admin-view" hidden>
+    <h3>کاربران و کارمندان</h3>
+    <input id="adminSearch" type="search" placeholder="جست‌وجوی نام یا شماره تلفن">
+    <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
+  </div>
+  <div id="adminRolesView" class="admin-view" hidden>
+    <h3>ساخت نقش جدید</h3>
+    <form id="adminRoleForm" class="admin-role-form">
+      <input name="code" required pattern="[a-z][a-z0-9_]{1,49}" placeholder="کد انگلیسی، مانند store_manager">
+      <input name="title" required maxlength="100" placeholder="نام نقش، مانند مسئول گدام">
+      <input name="description" maxlength="300" placeholder="توضیح کوتاه">
+      <button class="primary" type="submit">ایجاد نقش</button>
+    </form>
+    <h3>نقش‌های موجود</h3><div id="adminRoles">در حال بارگذاری...</div>
+  </div>
+  <div id="adminPermissionsView" class="admin-view" hidden>
+    <h3>تنظیم مجوزهای نقش</h3>
+    <label class="admin-field-label" for="adminPermissionRole">انتخاب نقش</label>
+    <select id="adminPermissionRole"></select>
+    <div id="adminPermissionList"></div>
+    <button id="adminSavePermissions" class="primary" type="button">ذخیره مجوزها</button>
+  </div>
+  <div id="adminAuditView" class="admin-view" hidden>
+    <h3>تاریخچه فعالیت‌ها</h3><div id="adminAudit">در حال بارگذاری...</div>
+  </div>
+  <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="admin-panel.js"></script>
 </body>
 </html>

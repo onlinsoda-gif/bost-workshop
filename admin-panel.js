@@ -151,10 +151,37 @@ function bind(){
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
  document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;/* labels refresh on next render */}});
 }
-window.addEventListener('bost-owner-ready',async e=>{
- currentUserId=e.detail?.userId||'';
- if(!currentUserId)return;
+async function startAdmin(userId){
+ if(!userId)return;
+ currentUserId=userId;
  if(!initialized){bind();initialized=true;}
- $('adminPanel').hidden=false;const menuItem=document.querySelector('[data-action="admin"]');if(menuItem)menuItem.hidden=false;setTab('dashboard');await refreshAll();
-});
+ const panel=$('adminPanel');
+ if(panel){panel.hidden=false;panel.classList.add('open');}
+ const menuItem=document.querySelector('[data-action="admin"]');
+ if(menuItem)menuItem.hidden=false;
+ setTab('dashboard');
+ await refreshAll();
+}
+window.addEventListener('bost-owner-ready',e=>startAdmin(e.detail?.userId));
+async function bootStandaloneAdmin(){
+ if(!$('adminPanel'))return;
+ const status=$('adminAccessStatus');
+ try{
+  if(status)status.textContent='در حال بررسی دسترسی مدیر...';
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){if(status)status.textContent='برای دیدن پنل، ابتدا از صفحه اصلی وارد حساب مدیر شوید.';return;}
+  const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(profile?.role!=='admin')throw new Error('این حساب دسترسی مدیر ندارد.');
+  await verifyOwner();
+  if(status)status.textContent='';
+  await startAdmin(session.user.id);
+ }catch(error){
+  if(status)status.textContent='دسترسی مجاز نیست: '+(error.message||error);
+  const panel=$('adminPanel');if(panel)panel.hidden=true;
+ }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootStandaloneAdmin,{once:true});
+else bootStandaloneAdmin();
 })();

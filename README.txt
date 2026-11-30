@@ -1,30 +1,46 @@
 BOST WORKSHOP — ADMIN PANEL UPDATE
 
-This build adds an owner-only administration interface connected to the existing
-Supabase RBAC tables.
+WHAT WAS CHANGED
+- Added a separate, standalone admin.html page.
+- Added an owner-only "مدیریت ورکشاپ" item to the main menu. It is revealed only
+  after Supabase confirms the signed-in account is the configured workshop owner.
+- Updated the menu action to open admin.html.
+- Updated admin-panel.js so the standalone page checks the active Supabase
+  session, profiles.role='admin', and public.is_workshop_owner() before showing
+  any admin data.
+- Added supabase/admin-rbac-setup.sql to create the RBAC tables, owner-only
+  Row Level Security policies, starter permissions, and audit triggers.
+- Corrected the Supabase Edge Functions shared-folder path and restricted the
+  password-reset Edge Function to the configured workshop owner.
+- Preserved the existing home page, vehicle features, wheel page, images, and
+  authentication files.
 
-Included admin features:
-- Owner verification through public.is_workshop_owner()
-- Dashboard counts for profiles, roles and permissions
-- Search registered accounts and assign/remove one workshop role per account
-- Create custom roles
-- Configure permissions for non-owner roles
-- Read the workshop audit log
+DEPLOY
+1. Upload the CONTENTS of bost-workshop-main to the website publish root.
+   index.html and admin.html must be side by side at the root.
+2. In Supabase SQL Editor, run supabase/schema.sql (if it has not already been
+   installed successfully).
+3. Run supabase/admin-rbac-setup.sql.
+4. Register the intended owner account through the website, then find that
+   account's UUID in Supabase > Authentication > Users.
+5. In Supabase SQL Editor, replace OWNER-UUID below with that exact UUID and run:
 
-Important limitations:
-- A staff account must first register through the website; this build does not
-  create Supabase Auth accounts from the browser.
-- This update does not yet implement CRUD screens for vehicles, repair orders,
-  inventory or finance.
-- The database SQL/RBAC foundation must already be installed.
-- The intended owner must already be assigned in public.workshop_owner and
-  have profiles.role = 'admin'.
-- Do not add a Supabase service_role key to browser files. Only the public
-  publishable/anon key belongs in supabase-config.js.
+   update public.profiles set role = 'admin' where id = 'OWNER-UUID';
+   insert into public.workshop_owner(owner_user_id)
+   values ('OWNER-UUID')
+   on conflict (owner_user_id) do nothing;
 
-Deploy:
-1. Extract this ZIP.
-2. Upload the inner bost-workshop-main folder contents to Netlify (the
-   index.html file must be at the publish root).
-3. Open the site and sign in using the owner account.
-4. The owner panel appears after successful owner verification.
+6. Sign out and sign back in on the main website. The owner should now see
+   "مدیریت ورکشاپ" in the menu. Open it to go to admin.html.
+
+IMPORTANT
+- Never put a Supabase service_role key in browser files. supabase-config.js
+  must contain only the public publishable/anon key.
+- Do not give the owner UUID, password, or admin access to untrusted people.
+- Staff accounts must first register through the website. The panel assigns
+  workshop roles to existing accounts; it does not create Auth accounts.
+- This panel currently manages users, workshop roles, role permissions, and
+  administrative activity logs. It does not yet provide CRUD screens for
+  vehicles, repair orders, inventory, or finance.
+- If the panel reports a missing table or permission error, run the SQL files
+  in the order above and check Supabase Logs. Do not disable Row Level Security.

@@ -62,6 +62,8 @@ async function afterLogin(user){
       if(!ownerError&&isOwner===true){
         const adminPanel=$('adminPanel');
         if(adminPanel)adminPanel.hidden=false;
+        const adminMenuItem=document.querySelector('[data-action="admin"]');
+        if(adminMenuItem)adminMenuItem.hidden=false;
         window.dispatchEvent(new CustomEvent('bost-owner-ready',{detail:{userId:user.id}}));
       }else{
         console.warn('This admin account is not the configured workshop owner.');

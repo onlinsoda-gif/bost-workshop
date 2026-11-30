@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f28a13"><title>اخبار و فعالیت‌های ورکشاپ | BOST WORKSHOP</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="posts.css">
+</head><body>
+<header class="topbar posts-topbar"><a class="posts-back" href="index.html">‹ <span id="backText">بازگشت به صفحه اصلی</span></a><strong>BOST WORKSHOP</strong><select id="postsLanguage" aria-label="زبان"><option value="fa">دری</option><option value="ps">پښتو</option><option value="en">English</option></select></header>
+<main class="posts-main">
+<section class="posts-heading"><span>📢</span><div><h1 id="pageTitle">اخبار و فعالیت‌های ورکشاپ</h1><p id="pageSubtitle">آخرین خبرها، خدمات و فعالیت‌های بست ورکشاپ</p></div></section>
+<section class="post-compose" id="postCompose" hidden>
+<h2 id="composeTitle">انتشار پست جدید</h2>
+<form id="postForm">
+<label><span id="postTitleLabel">عنوان پست</span><input name="title" maxlength="140" required placeholder="عنوان خبر یا فعالیت"></label>
+<label><span id="postBodyLabel">متن پست</span><textarea name="body" rows="4" maxlength="5000" required placeholder="درباره فعالیت ورکشاپ بنویسید..."></textarea></label>
+<label><span id="postImageLabel">لینک عکس (اختیاری)</span><input name="image_url" type="url" placeholder="https://..."></label>
+<button class="primary" id="publishButton" type="submit">انتشار پست</button>
+<p id="postMessage" role="status"></p>
+</form></section>
+<div class="posts-list-head"><h2 id="listTitle">تازه‌ترین فعالیت‌ها</h2><span id="postsCount"></span></div>
+<section id="postsList" class="posts-list" aria-live="polite"><p id="loadingText">در حال بارگذاری...</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="posts.js"></script>
+</body></html>
