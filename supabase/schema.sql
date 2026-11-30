@@ -5,11 +5,17 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   phone text unique not null,
   full_name text not null default '',
+  preferred_language text not null default 'fa' check (preferred_language in ('fa','ps','en')),
   photo_data_url text,
   role text not null default 'user' check (role in ('user','admin')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Add the language preference to existing installations as well.
+alter table public.profiles
+  add column if not exists preferred_language text not null default 'fa'
+  check (preferred_language in ('fa','ps','en'));
 
 alter table public.profiles enable row level security;
 
@@ -28,18 +34,35 @@ drop policy if exists "profile update own" on public.profiles;
 create policy "profile update own" on public.profiles
 for update to authenticated using (auth.uid() = id) with check (auth.uid() = id and role = 'user');
 
+-- Let every signed-in user (including admins) change only their own language.
+create or replace function public.set_my_preferred_language(language text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if language is null or language not in ('fa','ps','en') then
+    raise exception 'Unsupported language';
+  end if;
+  update public.profiles
+    set preferred_language = language, updated_at = now()
+    where id = auth.uid();
+end;
+$$;
+
+grant execute on function public.set_my_preferred_language(text) to authenticated;
+
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, phone, full_name)
+  insert into public.profiles (id, phone, full_name, preferred_language)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'phone', new.phone),
-    coalesce(new.raw_user_meta_data->>'full_name', '')
+    coalesce(new.raw_user_meta_data->>'full_name', ''),
+    case when new.raw_user_meta_data->>'preferred_language' in ('fa','ps','en') then new.raw_user_meta_data->>'preferred_language' else 'fa' end
   )
   on conflict (id) do update set
     phone = excluded.phone,
     full_name = excluded.full_name,
+    preferred_language = excluded.preferred_language,
     updated_at = now();
   return new;
 end;
