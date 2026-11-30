@@ -575,6 +575,7 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
   cursor:pointer;
   width:max-content;
   max-width:none;
+  padding-left:100%;
   white-space:nowrap;
   font-size:clamp(12px,2.7vw,15px);
   font-weight:700;
@@ -584,10 +585,10 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 }
 @keyframes breaking-news-left-to-right{
   from{transform:translateX(-100%)}
-  to{transform:translateX(100%)}
+  to{transform:translateX(0)}
 }
 @media(prefers-reduced-motion:reduce){
-  .breaking-news-text{animation:none;transform:none;white-space:normal}
+  .breaking-news-text{animation:none;transform:none;white-space:normal;padding-left:0}
 }
 
 
