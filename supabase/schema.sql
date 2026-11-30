@@ -19,6 +19,13 @@ alter table public.profiles
 
 alter table public.profiles enable row level security;
 
+-- The configured workshop owner is the only account allowed to open admin.html.
+create table if not exists public.workshop_owner (
+  owner_user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.workshop_owner enable row level security;
+
 -- A signed-in user can read/update only their own profile. Admin role changes
 -- must be performed from the SQL editor by the project owner.
 create or replace function public.is_workshop_admin()
@@ -46,6 +53,11 @@ as $$
 $$;
 
 grant execute on function public.is_workshop_owner() to authenticated;
+
+drop policy if exists "owner reads owner registry" on public.workshop_owner;
+create policy "owner reads owner registry" on public.workshop_owner
+for select to authenticated using (public.is_workshop_owner());
+grant select on public.workshop_owner to authenticated;
 drop policy if exists "profile select own or admin" on public.profiles;
 create policy "profile select own or admin" on public.profiles
 for select to authenticated using (auth.uid() = id or public.is_workshop_admin());
