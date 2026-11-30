@@ -1,0 +1,160 @@
+(()=>{
+'use strict';
+const cfg={url:window.BOST_SUPABASE_URL,key:window.BOST_SUPABASE_ANON_KEY};
+if(!cfg.url||!cfg.key||!window.supabase?.createClient)return;
+const db=window.supabase.createClient(cfg.url,cfg.key);
+const $=id=>document.getElementById(id);
+const words={
+fa:{dashboard:'داشبورد',usersTab:'کاربران و کارمندان',rolesTab:'نقش‌ها',permsTab:'سطح دسترسی',auditTab:'تاریخچه فعالیت',users:'کاربران',roles:'نقش‌ها',permissions:'مجوزها',welcome:'خوش آمدید، مدیر اصلی',intro:'از این بخش حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.',search:'جست‌وجوی نام یا شماره تلفن',loading:'در حال بارگذاری...',none:'موردی پیدا نشد.',save:'ذخیره',assign:'ثبت نقش',remove:'بدون نقش',createRole:'ایجاد نقش',roleCode:'کد انگلیسی، مانند store_manager',roleTitle:'نام نقش، مانند مسئول گدام',roleDescription:'توضیح کوتاه',existingRoles:'نقش‌های موجود',selectRole:'انتخاب نقش',savePerms:'ذخیره مجوزها',noRole:'لطفاً ابتدا یک نقش انتخاب کنید.',success:'تغییرات با موفقیت ذخیره شد.',failed:'خطا: ',staffNotice:'حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.',baseAdmin:'مدیر سایت',baseUser:'کاربر',ownerRole:'مدیر اصلی (قابل واگذاری نیست)',noAudit:'هنوز فعالیتی ثبت نشده است.',refresh:'تازه‌سازی'},
+ps:{dashboard:'کورپاڼه',usersTab:'کارنان او کارکوونکي',rolesTab:'رولونه',permsTab:'د لاسرسي کچه',auditTab:'د فعالیتونو تاریخچه',users:'کارنان',roles:'رولونه',permissions:'اجازې',welcome:'ښه راغلاست، اصلي مدیر',intro:'ثبت شوي حسابونه کاري رولونو ته وتړئ او د هر رول اجازې تنظیم کړئ.',search:'د نوم یا ټیلیفون له مخې لټون',loading:'بارېږي...',none:'څه ونه موندل شول.',save:'خوندي کول',assign:'رول ثبتول',remove:'بې رول',createRole:'نوی رول جوړول',roleCode:'انګلیسي کوډ',roleTitle:'د رول نوم',roleDescription:'لنډ تشریح',existingRoles:'شته رولونه',selectRole:'رول وټاکئ',savePerms:'اجازې خوندي کړئ',noRole:'لومړی رول وټاکئ.',success:'بدلونونه خوندي شول.',failed:'تېروتنه: ',staffNotice:'کارکوونکی باید لومړی د وېبپاڼې له لارې حساب جوړ کړي.',baseAdmin:'د وېبپاڼې مدیر',baseUser:'کارن',ownerRole:'اصلي مالک (نه سپارل کېږي)',noAudit:'تر اوسه فعالیت نشته.',refresh:'تازه کول'},
+en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Permissions',auditTab:'Activity log',users:'Users',roles:'Roles',permissions:'Permissions',welcome:'Welcome, owner',intro:'Assign registered accounts to staff roles and configure each role permissions.',search:'Search name or phone',loading:'Loading...',none:'No records found.',save:'Save',assign:'Assign role',remove:'No role',createRole:'Create role',roleCode:'Code, e.g. store_manager',roleTitle:'Role title',roleDescription:'Short description',existingRoles:'Existing roles',selectRole:'Select role',savePerms:'Save permissions',noRole:'Select a role first.',success:'Changes saved successfully.',failed:'Error: ',staffNotice:'A staff account must first be registered through the website.',baseAdmin:'Site admin',baseUser:'User',ownerRole:'Owner (cannot be assigned)',noAudit:'No activity recorded yet.',refresh:'Refresh'}
+};
+let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
+const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
+let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='';
+let initialized=false;
+function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.className='admin-message '+(bad?'is-error':'is-ok');}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setTab(name){
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
+ ['dashboard','users','roles','permissions','audit'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':'AuditView'));if(el)el.hidden=k!==name;});
+}
+async function verifyOwner(){
+ const {data,error}=await db.rpc('is_workshop_owner');
+ if(error)throw error;
+ if(data!==true)throw new Error('Owner verification failed');
+}
+async function refreshAll(){
+ msg(t('loading'));
+ try{
+  await verifyOwner();
+  const [p,r,per]=await Promise.all([
+   db.from('profiles').select('id,phone,full_name,role,created_at').order('created_at',{ascending:false}).limit(500),
+   db.from('workshop_roles').select('id,code,title,description,is_system,is_active').order('created_at'),
+   db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
+  ]);
+  if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
+  profiles=p.data||[];roles=r.data||[];permissions=per.data||[];
+  $('adminStatUsers').textContent=profiles.length;
+  $('adminStatRoles').textContent=roles.length;
+  $('adminStatPermissions').textContent=permissions.length;
+  renderUsers();renderRoles();renderPermissionRoleSelect();renderPermissions();
+  msg(t('success'));
+ }catch(e){msg(t('failed')+(e.message||e),true);}
+}
+function renderUsers(){
+ const box=$('adminUsers');if(!box)return;
+ const q=($('adminSearch')?.value||'').trim().toLowerCase();
+ const list=profiles.filter(u=>(u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q));
+ if(!list.length){box.textContent=t('none');return;}
+ box.replaceChildren();
+ Promise.all(list.map(async u=>{
+  const {data}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
+  const assigned=(data||[]).map(x=>x.role_id);
+  const row=document.createElement('div');row.className='admin-user-row';
+  const info=document.createElement('div');info.className='admin-user-info';
+  const name=document.createElement('strong');name.textContent=u.full_name||'—';
+  const detail=document.createElement('small');detail.textContent=(u.phone||'—')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
+  info.append(name,detail);
+  const controls=document.createElement('div');controls.className='admin-user-controls';
+  const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
+  const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
+  roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
+  select.value=assigned[0]||'';
+  const save=document.createElement('button');save.type='button';save.className='outline';save.textContent=t('assign');
+  save.addEventListener('click',async()=>{
+   save.disabled=true;
+   try{
+    const del=await db.from('workshop_user_roles').delete().eq('user_id',u.id);if(del.error)throw del.error;
+    if(select.value){const ins=await db.from('workshop_user_roles').insert({user_id:u.id,role_id:select.value,assigned_by:currentUserId});if(ins.error)throw ins.error;}
+    msg(t('success'));save.disabled=false;
+   }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
+  });
+  controls.append(select,save);row.append(info,controls);box.append(row);
+ }));
+}
+function renderRoles(){
+ const box=$('adminRoles');if(!box)return;box.replaceChildren();
+ roles.forEach(r=>{
+  const row=document.createElement('div');row.className='admin-role-row';
+  const info=document.createElement('div');info.innerHTML='<strong>'+esc(r.title)+'</strong><small>'+esc(r.code)+(r.is_system?' · system':'')+'</small>';
+  const status=document.createElement('span');status.className='admin-role-status';status.textContent=r.is_active?'فعال':'غیرفعال';
+  row.append(info,status);box.append(row);
+ });
+}
+function renderPermissionRoleSelect(){
+ const select=$('adminPermissionRole');if(!select)return;
+ const old=select.value;select.replaceChildren();
+ roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
+ if([...select.options].some(o=>o.value===old))select.value=old;
+ activeRoleId=select.value||'';
+}
+async function renderPermissions(){
+ const box=$('adminPermissionList'),select=$('adminPermissionRole');if(!box||!select)return;
+ activeRoleId=select.value;box.textContent=t('loading');
+ if(!activeRoleId){box.textContent=t('noRole');return;}
+ const {data,error}=await db.from('workshop_role_permissions').select('permission_id').eq('role_id',activeRoleId);
+ if(error){box.textContent=t('failed')+error.message;return;}
+ const granted=new Set((data||[]).map(x=>x.permission_id));
+ box.replaceChildren();
+ const groups={};permissions.forEach(p=>(groups[p.module]??=[]).push(p));
+ Object.entries(groups).forEach(([module,items])=>{
+  const group=document.createElement('fieldset');group.className='admin-permission-group';
+  const legend=document.createElement('legend');legend.textContent=module;group.append(legend);
+  items.forEach(p=>{
+   const label=document.createElement('label');label.className='admin-permission-item';
+   const input=document.createElement('input');input.type='checkbox';input.value=p.id;input.checked=granted.has(p.id);
+   const span=document.createElement('span');span.textContent=p.title+' ('+p.code+')';
+   label.append(input,span);group.append(label);
+  });
+  box.append(group);
+ });
+}
+async function createRole(e){
+ e.preventDefault();const f=new FormData(e.currentTarget);
+ const code=String(f.get('code')||'').trim(),title=String(f.get('title')||'').trim(),description=String(f.get('description')||'').trim();
+ if(!/^[a-z][a-z0-9_]{1,49}$/.test(code)||!title){msg('کد یا نام نقش معتبر نیست.',true);return;}
+ const {error}=await db.from('workshop_roles').insert({code,title,description,is_system:false,created_by:currentUserId});
+ if(error){msg(t('failed')+error.message,true);return;}
+ e.currentTarget.reset();await refreshAll();msg(t('success'));
+}
+async function savePermissions(){
+ if(!activeRoleId){msg(t('noRole'),true);return;}
+ const ids=[...$('adminPermissionList').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+ const del=await db.from('workshop_role_permissions').delete().eq('role_id',activeRoleId);
+ if(del.error){msg(t('failed')+del.error.message,true);return;}
+ if(ids.length){
+  const rows=ids.map(permission_id=>({role_id:activeRoleId,permission_id,granted_by:currentUserId}));
+  const ins=await db.from('workshop_role_permissions').insert(rows);
+  if(ins.error){msg(t('failed')+ins.error.message,true);return;}
+ }
+ msg(t('success'));
+}
+async function loadAudit(){
+ const box=$('adminAudit');box.textContent=t('loading');
+ const {data,error}=await db.from('workshop_audit_logs').select('id,actor_id,action,module,target_type,target_id,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){box.textContent=t('failed')+error.message;return;}
+ if(!data?.length){box.textContent=t('noAudit');return;}
+ box.replaceChildren();data.forEach(a=>{
+  const row=document.createElement('div');row.className='admin-audit-row';
+  const strong=document.createElement('strong');strong.textContent=a.action+' · '+a.module;
+  const small=document.createElement('small');small.textContent=new Date(a.created_at).toLocaleString()+' · '+(a.actor_id||'');
+  row.append(strong,small);box.append(row);
+ });
+}
+function bind(){
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();}));
+ $('adminRefresh')?.addEventListener('click',refreshAll);
+ $('adminSearch')?.addEventListener('input',renderUsers);
+ $('adminRoleForm')?.addEventListener('submit',createRole);
+ $('adminPermissionRole')?.addEventListener('change',renderPermissions);
+ $('adminSavePermissions')?.addEventListener('click',savePermissions);
+ document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;/* labels refresh on next render */}});
+}
+window.addEventListener('bost-owner-ready',async e=>{
+ currentUserId=e.detail?.userId||'';
+ if(!currentUserId)return;
+ if(!initialized){bind();initialized=true;}
+ $('adminPanel').hidden=false;setTab('dashboard');await refreshAll();
+});
+})();

@@ -56,7 +56,18 @@ async function afterLogin(user){
   greetingUserName=String(profile?.full_name||metadata.full_name||metadata.name||'').trim();
   greetingUserPhone=String(profile?.phone||metadata.phone||'').trim();
   renderUserGreeting();
-  if(profile?.role==='admin'){$('adminPanel').hidden=false;loadUsers();}
+  if(profile?.role==='admin'){
+    try{
+      const {data:isOwner,error:ownerError}=await client.rpc('is_workshop_owner');
+      if(!ownerError&&isOwner===true){
+        const adminPanel=$('adminPanel');
+        if(adminPanel)adminPanel.hidden=false;
+        window.dispatchEvent(new CustomEvent('bost-owner-ready',{detail:{userId:user.id}}));
+      }else{
+        console.warn('This admin account is not the configured workshop owner.');
+      }
+    }catch(ownerCheckError){console.warn('Could not verify workshop owner:',ownerCheckError);}
+  }
 }
 // Password visibility controls: the eye button sits on the left of each password field.
 document.querySelectorAll('[data-password-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -123,8 +134,6 @@ $('showLogin').addEventListener('click',showLogin);
 $('forgotPassword').addEventListener('click',e=>{e.preventDefault();showRecovery();});
 $('backToLogin').addEventListener('click',showLogin);
 $('authLanguage').value=lang;$('authLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);localStorage.setItem('bostAuthLanguage',lang);setLang();savePreferredLanguage(lang);});
-async function loadUsers(){const box=$('adminUsers'),msg=$('adminMessage');if(!client)return;box.textContent='در حال بارگذاری...';const {data,error}=await client.from('profiles').select('id,phone,full_name,role,created_at').order('created_at',{ascending:false}).limit(500);if(error){box.textContent='خطا در دریافت کاربران: '+error.message;return;}const q=$('adminSearch').value.trim().toLowerCase(),users=(data||[]).filter(u=>(u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q));box.replaceChildren();if(!users.length){box.textContent='کاربری پیدا نشد.';return;}users.forEach(u=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #ddd;padding:10px 0';const label=document.createElement('span');label.textContent=`${u.full_name||'بدون نام'} — ${u.phone} — ${u.role}`;const btn=document.createElement('button');btn.type='button';btn.className='outline';btn.textContent='تغییر رمز';btn.addEventListener('click',async()=>{const p=prompt('رمز جدید را وارد کنید (حداقل ۸ نویسه):');if(p===null)return;if(p.length<8||p.length>72){msg.textContent='رمز باید بین ۸ تا ۷۲ نویسه باشد.';return;}if(!confirm(`رمز حساب ${u.phone} تغییر کند؟`))return;btn.disabled=true;const {data:result,error}=await client.functions.invoke('admin-password-reset',{body:{userId:u.id,password:p}});btn.disabled=false;msg.textContent=error?(error.message||'تغییر رمز ناموفق بود.'):result?.error||'رمز با موفقیت تغییر کرد.';});row.append(label,btn);box.append(row);});}
-$('adminReload').addEventListener('click',loadUsers);$('adminRefresh').addEventListener('click',loadUsers);$('adminSearch').addEventListener('input',loadUsers);
 document.addEventListener('click',async e=>{const logout=e.target.closest('[data-action="logout"]');if(logout&&client){e.preventDefault();await client.auth.signOut();location.reload();}});
 (async()=>{
  setLang();if(!client){showRegister();return;}
