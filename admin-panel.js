@@ -155,6 +155,6 @@ window.addEventListener('bost-owner-ready',async e=>{
  currentUserId=e.detail?.userId||'';
  if(!currentUserId)return;
  if(!initialized){bind();initialized=true;}
- $('adminPanel').hidden=false;setTab('dashboard');await refreshAll();
+ $('adminPanel').hidden=false;const menuItem=document.querySelector('[data-action="admin"]');if(menuItem)menuItem.hidden=false;setTab('dashboard');await refreshAll();
 });
 })();
