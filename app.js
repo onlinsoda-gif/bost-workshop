@@ -183,27 +183,34 @@ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
  const ticker=document.getElementById('breakingNewsText');
  if(!ticker || !window.supabase?.createClient || !window.BOST_SUPABASE_URL || !window.BOST_SUPABASE_ANON_KEY)return;
  const newsDb=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
- let titles=[],index=0,rotation=null;
+ const SPEED=140; // pixels per second, the same for any number of headlines
+ let items=[];
  const emptyText={fa:'هنوز خبری منتشر نشده است',ps:'تر اوسه خبر نه دی خپور شوی',en:'No news has been published yet'};
- // Constant scroll speed (pixels per second) no matter how long the headline is.
- function setSpeed(){const px=ticker.scrollWidth||600;ticker.style.animationDuration=Math.max(8,px/90)+'s';}
- function showTitle(){
-  if(!titles.length){ticker.textContent=emptyText[lang]||emptyText.fa;ticker.href='posts.html';return;}
-  ticker.textContent=titles[index]||titles[0];ticker.href='posts.html';
-  ticker.style.animation='none';void ticker.offsetWidth;ticker.style.animation='';setSpeed();
+ const dateText=v=>typeof solarDateFromDate==='function'?solarDateFromDate(new Date(v)):new Date(v).toLocaleDateString();
+ function render(){
+  ticker.href='posts.html';
+  if(!items.length){ticker.classList.remove('is-scrolling');ticker.style.animationDuration='';ticker.textContent=emptyText[lang]||emptyText.fa;return;}
+  const one=items.map(n=>`<span class="bn-item" dir="auto"><b class="bn-date">${escapeHTML(dateText(n.created_at))}</b><span>${escapeHTML(n.title)}</span></span>`).join('');
+  ticker.classList.add('is-scrolling');
+  ticker.innerHTML=`<div class="bn-group">${one}</div>`;
+  const viewport=(ticker.parentElement&&ticker.parentElement.clientWidth)||360;
+  const reps=Math.max(1,Math.ceil(viewport/Math.max(1,ticker.firstElementChild.scrollWidth)));
+  const group=`<div class="bn-group">${one.repeat(reps)}</div>`;
+  ticker.innerHTML=group+group;
+  const width=ticker.firstElementChild.scrollWidth;
+  ticker.style.animation='none';void ticker.offsetWidth;ticker.style.animation='';
+  ticker.style.animationDuration=Math.max(8,width/SPEED)+'s';
  }
  async function refresh(){
-  const {data,error}=await newsDb.from('workshop_posts').select('title').order('created_at',{ascending:false}).limit(20);
+  const {data,error}=await newsDb.from('workshop_posts').select('title,created_at').order('created_at',{ascending:false}).limit(10);
   if(error){console.warn('Breaking news could not be loaded:',error.message);return;}
-  const next=(data||[]).map(row=>String(row.title||'').trim()).filter(Boolean);
-  if(JSON.stringify(next)===JSON.stringify(titles))return;
-  titles=next;index=0;showTitle();
+  const next=(data||[]).map(r=>({title:String(r.title||'').trim(),created_at:r.created_at})).filter(r=>r.title);
+  if(JSON.stringify(next)===JSON.stringify(items))return;
+  items=next;render();
  }
- // Move to the next headline only after the current one has fully crossed the bar.
- ticker.addEventListener('animationiteration',()=>{if(titles.length>1){index=(index+1)%titles.length;ticker.textContent=titles[index];}setSpeed();});
- window.addEventListener('resize',setSpeed);
  refresh();setInterval(refresh,60000);
- document.addEventListener('bost-language-change',()=>{if(!titles.length)showTitle();});
+ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,250);});
+ document.addEventListener('bost-language-change',render);
 })();
 
 // Live Afghanistan local date and clock (Asia/Kabul)
