@@ -178,6 +178,30 @@ function saveOil(){const input=document.getElementById('oilDate').value;const cl
 function sendEstimate(){const note=document.getElementById('estimateNote').value,amount=document.getElementById('estimateAmount').value;records.push({type:'estimate',date:new Date().toISOString(),note,amount});persist();alert(t('done'));showPanel('estimate');}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}renderVehicle();window.setBostLanguage=setLang;setLang(lang);
 
+// Show the latest published workshop post titles in the home-page Breaking News ticker.
+(function initWorkshopBreakingNews(){
+ const ticker=document.getElementById('breakingNewsText');
+ if(!ticker || !window.supabase?.createClient || !window.BOST_SUPABASE_URL || !window.BOST_SUPABASE_ANON_KEY)return;
+ const newsDb=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
+ let titles=[],index=0,rotation=null;
+ const emptyText={fa:'هنوز خبری منتشر نشده است',ps:'تر اوسه خبر نه دی خپور شوی',en:'No news has been published yet'};
+ function showTitle(){
+  if(!titles.length){ticker.textContent=emptyText[lang]||emptyText.fa;ticker.href='posts.html';return;}
+  ticker.textContent=titles[index]||titles[0];ticker.href='posts.html';
+  ticker.style.animation='none';void ticker.offsetWidth;ticker.style.animation='';
+ }
+ async function refresh(){
+  const {data,error}=await newsDb.from('workshop_posts').select('title').order('created_at',{ascending:false}).limit(20);
+  if(error){console.warn('Breaking news could not be loaded:',error.message);return;}
+  titles=(data||[]).map(row=>String(row.title||'').trim()).filter(Boolean);
+  index=0;showTitle();
+  if(rotation)clearInterval(rotation);
+  if(titles.length>1)rotation=setInterval(()=>{index=(index+1)%titles.length;showTitle();},5000);
+ }
+ refresh();setInterval(refresh,60000);
+ document.addEventListener('bost-language-change',()=>{if(!titles.length)showTitle();});
+})();
+
 // Live Afghanistan local date and clock (Asia/Kabul)
 function updateDateTime(){
  const now=new Date();

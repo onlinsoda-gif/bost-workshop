@@ -570,6 +570,9 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 }
 .breaking-news-text{
   display:inline-block;
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
   width:max-content;
   max-width:none;
   white-space:nowrap;
