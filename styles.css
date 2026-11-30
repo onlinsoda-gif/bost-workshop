@@ -436,100 +436,53 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 .auth-form .password-field .password-eye{left:7px;right:auto}
 
 
-/* BOST WORKSHOP - compact menu with colorful item icons
-   Scope: account dropdown only; all other interface styles remain unchanged. */
-.below-banner .menu-pop {
-  min-width: 190px;
-  padding: 7px;
-  gap: 2px;
+/* Language dropdown: compact typography and spacing to match the main menu */
+.below-banner .lang-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  min-width: 145px;
   border-radius: 16px;
 }
-.below-banner .menu-pop button {
+
+.below-banner .lang-pop button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 39px;
-  padding: 7px 11px;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 9px 13px;
+  box-sizing: border-box;
+  border: 0;
   border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.35;
-  white-space: nowrap;
-  text-align: right;
-}
-.below-banner .menu-pop button::before {
-  content: "";
-  display: inline-flex;
-  flex: 0 0 29px;
-  width: 29px;
-  height: 29px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+  background: transparent;
+  color: #765533;
+  font-family: inherit;
   font-size: 16px;
-  line-height: 1;
-  box-shadow: 0 1px 3px rgba(0,0,0,.10);
-}
-.below-banner .menu-pop button[data-action="home"]::before {
-  content: "⌂";
-  color: #fff;
-  background: #2696d2;
-}
-.below-banner .menu-pop button[data-action="services"]::before {
-  content: "🔧";
-  background: #e7f5e9;
-}
-.below-banner .menu-pop button[data-action="profile"]::before {
-  content: "👤";
-  background: #e9efff;
-}
-.below-banner .menu-pop button[data-action="register"]::before {
-  content: "🚘";
-  background: #fff0d9;
-}
-.below-banner .menu-pop button[data-action="logout"]::before {
-  content: "↪";
-  color: #fff;
-  background: #e65b55;
-}
-@media (max-width: 440px) {
-  .below-banner .menu-pop {
-    min-width: min(190px, 78vw);
-  }
-  .below-banner .menu-pop button {
-    min-height: 37px;
-    padding: 6px 9px;
-    gap: 9px;
-    font-size: 13px;
-  }
-  .below-banner .menu-pop button::before {
-    flex-basis: 27px;
-    width: 27px;
-    height: 27px;
-    font-size: 15px;
-  }
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: right;
+  white-space: nowrap;
 }
 
-/* Signed-in customer greeting below the workshop address */
-.user-greeting{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  width:calc(100% - 32px);
-  max-width:760px;
-  margin:0 auto 12px;
-  padding:10px 14px;
-  border:1px solid #e8edf3;
-  border-radius:12px;
-  background:#fff;
-  color:var(--navy);
-  box-shadow:0 2px 8px #12345b0a;
-  font-size:clamp(12px,2.5vw,15px);
-  line-height:1.5;
-  font-weight:650;
+.below-banner .lang-pop button:hover,
+.below-banner .lang-pop button:focus-visible {
+  background: #f8ead9;
+  outline: none;
 }
-.user-greeting-name{min-width:0;overflow-wrap:anywhere}
-.user-greeting-phone{direction:ltr;text-align:left;white-space:nowrap;font-weight:600;color:#52657a}
-@media(max-width:360px){
-  .user-greeting{padding:8px 10px;gap:7px;font-size:11px}
+
+@media (max-width: 440px) {
+  .below-banner .lang-pop {
+    min-width: 138px;
+    padding: 7px;
+    gap: 2px;
+  }
+
+  .below-banner .lang-pop button {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 15px;
+  }
 }
