@@ -27,6 +27,25 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 
 grant execute on function public.is_workshop_admin() to authenticated;
+
+-- Verify the configured workshop owner for the owner-only admin menu.
+create or replace function public.is_workshop_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    join public.workshop_owner wo on wo.owner_user_id = p.id
+    where p.id = auth.uid()
+      and p.role = 'admin'
+  );
+$$;
+
+grant execute on function public.is_workshop_owner() to authenticated;
 drop policy if exists "profile select own or admin" on public.profiles;
 create policy "profile select own or admin" on public.profiles
 for select to authenticated using (auth.uid() = id or public.is_workshop_admin());
