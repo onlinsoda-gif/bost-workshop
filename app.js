@@ -183,7 +183,7 @@ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
  const ticker=document.getElementById('breakingNewsText');
  if(!ticker || !window.supabase?.createClient || !window.BOST_SUPABASE_URL || !window.BOST_SUPABASE_ANON_KEY)return;
  const newsDb=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
- const SPEED=180; // pixels per second, the same for any number of headlines
+ const SPEED=90; // pixels per second, the same for any number of headlines
  let items=[];
  const emptyText={fa:'هنوز خبری منتشر نشده است',ps:'تر اوسه خبر نه دی خپور شوی',en:'No news has been published yet'};
  const dateText=v=>typeof solarDateFromDate==='function'?solarDateFromDate(new Date(v)):new Date(v).toLocaleDateString();
