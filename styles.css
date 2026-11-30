@@ -582,6 +582,8 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
   font-weight:700;
   line-height:1.5;
   animation:breaking-news-continuous 12s linear infinite;
+  animation-timing-function:linear;
+  animation-iteration-count:infinite;
   will-change:transform;
 }
 .breaking-news-run{
@@ -593,13 +595,11 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 }
 .breaking-news-separator{color:#ed8b18;font-weight:900}
 @keyframes breaking-news-continuous{
-  from{transform:translateX(0)}
-  to{transform:translateX(-50%)}
+  from{transform:translateX(-50%)}
+  to{transform:translateX(0)}
 }
-@media(prefers-reduced-motion:reduce){
-  .breaking-news-text{animation:none;transform:none;white-space:normal}
-  .breaking-news-run:nth-child(2){display:none}
-}
+.breaking-news-date{font-size:.88em;font-weight:600;color:#66758a;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+
 
 
 /* Owner administration panel */
