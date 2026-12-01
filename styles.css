@@ -706,3 +706,8 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 /* History field styled like the breaking-news bar: cream background, orange text */
 .banner-info{background:#fff8ef!important;border:1px solid #f0dfc9!important;border-radius:11px!important;box-shadow:none!important}
 .banner-info p,.banner-info .date-time,.date-time #todayDate,.date-time #todayWeekday,.date-time .clock,.date-time #todayTime{color:#f28c18!important;background:none!important}
+
+/* History field text: black; clock orange; weekday and date bold navy */
+.banner-info p{color:#000!important}
+.date-time .clock,.date-time #todayTime{color:#f28c18!important}
+.date-time #todayDate,.date-time #todayWeekday{color:#12345b!important;font-weight:800!important}
