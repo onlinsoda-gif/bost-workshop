@@ -14,7 +14,7 @@
 .an-card h2{font-size:17px;color:#12345b;margin:0 0 10px}
 .an-lang{border:1px solid #e1e7ef;border-radius:12px;padding:10px 12px;margin:10px 0}
 .an-lang legend{font-weight:700;color:#12345b;padding:0 6px;font-size:13px}
-.an-card input,.an-card textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8e0e9;border-radius:10px;font:inherit;margin:4px 0 8px;background:#fff}
+.an-card input,.an-card textarea,.an-card select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8e0e9;border-radius:10px;font:inherit;margin:4px 0 8px;background:#fff}
 .an-actions{display:flex;gap:8px;flex-wrap:wrap}
 .an-item{border:1px solid #e5eaf0;border-radius:12px;padding:12px;margin:8px 0}
 .an-item small{color:#6b7a8c;display:block;margin-bottom:6px}
@@ -34,17 +34,10 @@
  <section class="an-card">
   <h2 id="anFormTitle">ارسال اعلان جدید</h2>
   <form id="anForm">
-   <fieldset class="an-lang"><legend>فارسی</legend>
-    <input name="title_fa" maxlength="140" placeholder="عنوان">
-    <textarea name="body_fa" rows="2" maxlength="1000" placeholder="متن (اختیاری)"></textarea></fieldset>
-   <fieldset class="an-lang" dir="rtl"><legend>پښتو</legend>
-    <input name="title_ps" maxlength="140" placeholder="سرلیک">
-    <textarea name="body_ps" rows="2" maxlength="1000" placeholder="متن (اختیاري)"></textarea></fieldset>
-   <fieldset class="an-lang" dir="ltr"><legend>English</legend>
-    <input name="title_en" maxlength="140" placeholder="Title">
-    <textarea name="body_en" rows="2" maxlength="1000" placeholder="Text (optional)"></textarea></fieldset>
-   <p class="muted" style="font-size:12px">حداقل یک زبان را پر کنید. اگر عنوان زبانی خالی باشد، کاربران آن زبان نسخهٔ فارسی (یا زبان موجود) را می‌بینند. تاریخ نشر خودکار ثبت می‌شود.</p>
-   <div class="an-actions"><button class="primary" type="submit" id="anSave">ارسال اعلان</button><button type="button" class="outline" id="anCancel" hidden>لغو ویرایش</button></div>
+   <select name="lang" id="anLang" aria-label="زبان"><option value="fa">فارسی</option><option value="ps">پښتو</option><option value="en">English</option></select>
+   <input name="title" id="anTitle" maxlength="140" required placeholder="عنوان">
+   <textarea name="body" id="anBody" rows="3" maxlength="450" placeholder="متن"></textarea>
+   <div class="an-actions"><button class="primary" type="submit" id="anSave">ارسال اعلان</button><button type="button" class="outline" id="anCancel" hidden>لغو</button></div>
   </form>
   <p id="anMsg" role="status" aria-live="polite"></p>
  </section>

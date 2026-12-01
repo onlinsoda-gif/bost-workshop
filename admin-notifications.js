@@ -2,11 +2,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const db=(window.supabase?.createClient&&window.BOST_SUPABASE_URL&&window.BOST_SUPABASE_ANON_KEY)?window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY):null;
-const LANGS=[['fa','فارسی'],['ps','پښتو'],['en','English']];
-const FIELDS=['title_fa','body_fa','title_ps','body_ps','title_en','body_en'];
 let userId='',items=[],editingId=null;
 const msg=(s,bad)=>{const m=$('anMsg');m.textContent=s;m.className=bad?'err':'ok';};
-const fmt=v=>{const d=new Date(v);return typeof solarDateFromDate==='function'?solarDateFromDate(d,true):d.toLocaleString('fa-AF');};
 function solar(v){ // Solar Hijri date+time via Intl (no dependency on app.js)
  try{return new Intl.DateTimeFormat('fa-AF-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kabul'}).format(new Date(v));}catch(e){return new Date(v).toLocaleString();}
 }
@@ -17,13 +14,11 @@ function render(){
  items.forEach(a=>{
   const el=document.createElement('article');el.className='an-item';
   const small=document.createElement('small');small.textContent='تاریخ نشر: '+solar(a.created_at);el.append(small);
-  LANGS.forEach(([k,name])=>{
-   if(!a['title_'+k]&&!a['body_'+k])return;
-   const r=document.createElement('div');r.className='an-row';
-   const b=document.createElement('b');b.textContent=name+': ';
-   r.append(b,document.createTextNode(a['title_'+k]+(a['body_'+k]?' — '+a['body_'+k]:'')));
-   el.append(r);
-  });
+  const k=['fa','ps','en'].find(k=>a['title_'+k])||'fa';
+  const r=document.createElement('div');r.className='an-row';
+  const b=document.createElement('b');b.textContent=a['title_'+k];r.append(b);
+  if(a['body_'+k])r.append(document.createElement('br'),document.createTextNode(a['body_'+k]));
+  el.append(r);
   const act=document.createElement('div');act.className='an-actions';
   const ed=document.createElement('button');ed.type='button';ed.className='outline';ed.textContent='ویرایش';
   ed.addEventListener('click',()=>startEdit(a));
@@ -39,8 +34,9 @@ async function load(){
 }
 function startEdit(a){
  editingId=a.id;const f=$('anForm');
- FIELDS.forEach(k=>f.elements[k].value=a[k]||'');
- $('anFormTitle').textContent='ویرایش اعلان';$('anSave').textContent='ذخیرهٔ تغییرات';$('anCancel').hidden=false;
+ const l=['fa','ps','en'].find(k=>a['title_'+k])||'fa';
+ f.elements.lang.value=l;f.elements.title.value=a['title_'+l]||'';f.elements.body.value=a['body_'+l]||'';
+ $('anFormTitle').textContent='ویرایش اعلان';$('anSave').textContent='ذخیره';$('anCancel').hidden=false;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function resetForm(){editingId=null;$('anForm').reset();$('anFormTitle').textContent='ارسال اعلان جدید';$('anSave').textContent='ارسال اعلان';$('anCancel').hidden=true;}
@@ -52,16 +48,32 @@ async function remove(id,btn){
  if(editingId===id)resetForm();
  msg('اعلان حذف شد.');await load();
 }
+async function tr(text,from,to){
+ if(!text||from===to)return text;
+ const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+from+'|'+to);
+ const d=await r.json();
+ const out=d?.responseData?.translatedText;
+ if(!out||d.responseStatus!==200)throw new Error('translate');
+ return out;
+}
 async function submit(e){
  e.preventDefault();
- const f=e.currentTarget,row={};
- FIELDS.forEach(k=>row[k]=String(f.elements[k].value||'').trim());
- if(!row.title_fa&&!row.title_ps&&!row.title_en){msg('حداقل یک عنوان وارد کنید.',true);return;}
- const btn=$('anSave');btn.disabled=true;
+ const f=e.currentTarget,src=f.elements.lang.value;
+ const title=f.elements.title.value.trim(),body=f.elements.body.value.trim();
+ if(!title)return;
+ const btn=$('anSave');btn.disabled=true;msg('در حال ترجمه و ارسال...');
+ const row={};
+ ['fa','ps','en'].forEach(k=>{row['title_'+k]='';row['body_'+k]='';});
+ row['title_'+src]=title;row['body_'+src]=body;
+ let failed=false;
+ for(const k of ['fa','ps','en'].filter(k=>k!==src)){
+  try{row['title_'+k]=await tr(title,src,k);row['body_'+k]=body?await tr(body,src,k):'';}
+  catch(err){failed=true;}
+ }
  try{
   const q=editingId?db.from('app_announcements').update(row).eq('id',editingId):db.from('app_announcements').insert({...row,created_by:userId});
   const {error}=await q;if(error)throw error;
-  msg(editingId?'تغییرات ذخیره شد.':'اعلان ارسال شد و در زنگولهٔ کاربران نمایش داده می‌شود.');
+  msg(failed?'ارسال شد، اما ترجمهٔ برخی زبان‌ها انجام نشد.':'اعلان ارسال شد.',failed);
   resetForm();await load();
  }catch(err){msg('خطا: '+(err.message||err),true);}
  finally{btn.disabled=false;}
