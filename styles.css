@@ -692,3 +692,13 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 /* Light-blue dates in breaking news and posts */
 .bn-date{background:#dbeafe!important;color:#12345b!important}
 .post-meta{display:inline-block;padding:3px 9px;border-radius:7px;background:#dbeafe;color:#12345b!important;font-weight:700}
+
+/* Date / weekday / clock: no colored background, colored text only */
+.date-time #todayDate,.date-time #todayWeekday,.date-time .clock,.date-time #todayTime{background:none!important;padding:0!important;border-radius:0!important}
+.date-time #todayDate{color:#e11d48!important}
+.date-time #todayWeekday{color:#0d9488!important}
+.date-time .clock,.date-time #todayTime{color:#2563eb!important}
+
+/* Date / weekday / clock row under the history line: no box background, same color as the line above */
+.banner-info{background:none!important;border:0!important;box-shadow:none!important}
+.date-time #todayDate,.date-time #todayWeekday,.date-time .clock,.date-time #todayTime{color:var(--navy)!important;background:none!important}
