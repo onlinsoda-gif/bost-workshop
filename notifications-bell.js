@@ -18,7 +18,7 @@
  const seenAt=()=>Number(localStorage.getItem(SEEN_KEY)||0);
  const reminders=()=>{try{return JSON.parse(localStorage.getItem('bostScheduledNotifications')||'[]').filter(r=>r.fired).sort((a,b)=>new Date(b.when)-new Date(a.when));}catch(e){return[];}};
  function unreadCount(){const s=seenAt();return posts.filter(p=>new Date(p.created_at).getTime()>s).length+reminders().filter(r=>new Date(r.when).getTime()>s).length;}
- function updateBadge(){if(badge)badge.style.display=unreadCount()?'block':'none';}
+ function updateBadge(){if(!badge)return;const n=unreadCount();badge.textContent=n>99?'99+':String(n);badge.style.display=n?'flex':'none';}
  async function load(){
   if(!db)return;
   const {data,error}=await db.from('app_announcements').select('*').order('created_at',{ascending:false}).limit(20);

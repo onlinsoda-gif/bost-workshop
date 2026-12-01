@@ -4,16 +4,19 @@ const $=id=>document.getElementById(id);
 const db=(window.supabase?.createClient&&window.BOST_SUPABASE_URL&&window.BOST_SUPABASE_ANON_KEY)?window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY):null;
 let userId='',items=[],editingId=null;
 const msg=(s,bad)=>{const m=$('anMsg');m.textContent=s;m.className=bad?'err':'ok';};
-function solar(v){ // Solar Hijri date+time via Intl (no dependency on app.js)
- try{return new Intl.DateTimeFormat('fa-AF-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kabul'}).format(new Date(v));}catch(e){return new Date(v).toLocaleString();}
+function solar(v){ // numeric Solar Hijri date: YYYY/MM/DD HH:mm
+ try{const p={};new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kabul'}).formatToParts(new Date(v)).forEach(x=>p[x.type]=x.value);
+  const z=n=>String(n).padStart(2,'0'),hh=p.hour==='24'?'00':p.hour;
+  return p.year+'/'+z(p.month)+'/'+z(p.day)+' '+hh+':'+p.minute;}catch(e){return new Date(v).toLocaleString();}
 }
+const srcLang=()=>{const l=localStorage.getItem('bostPreferredLanguage');return ['fa','ps','en'].includes(l)?l:'fa';};
 function render(){
  const box=$('anList');
  if(!items.length){box.textContent='هنوز اعلانی ارسال نشده است.';return;}
  box.replaceChildren();
  items.forEach(a=>{
   const el=document.createElement('article');el.className='an-item';
-  const small=document.createElement('small');small.textContent='تاریخ نشر: '+solar(a.created_at);el.append(small);
+  const small=document.createElement('small');small.textContent=solar(a.created_at);el.append(small);
   const k=['fa','ps','en'].find(k=>a['title_'+k])||'fa';
   const r=document.createElement('div');r.className='an-row';
   const b=document.createElement('b');b.textContent=a['title_'+k];r.append(b);
@@ -35,7 +38,7 @@ async function load(){
 function startEdit(a){
  editingId=a.id;const f=$('anForm');
  const l=['fa','ps','en'].find(k=>a['title_'+k])||'fa';
- f.elements.lang.value=l;f.elements.title.value=a['title_'+l]||'';f.elements.body.value=a['body_'+l]||'';
+ f.elements.title.value=a['title_'+l]||'';f.elements.body.value=a['body_'+l]||'';
  $('anFormTitle').textContent='ویرایش اعلان';$('anSave').textContent='ذخیره';$('anCancel').hidden=false;
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -58,7 +61,7 @@ async function tr(text,from,to){
 }
 async function submit(e){
  e.preventDefault();
- const f=e.currentTarget,src=f.elements.lang.value;
+ const f=e.currentTarget,src=srcLang();
  const title=f.elements.title.value.trim(),body=f.elements.body.value.trim();
  if(!title)return;
  const btn=$('anSave');btn.disabled=true;msg('در حال ترجمه و ارسال...');
