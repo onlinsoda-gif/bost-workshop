@@ -659,3 +659,15 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 .bell-new{border-color:#f28a13;background:#fff7ed}
 .bell-panel footer{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px}
 .bell-panel footer a{color:#f28a13;font-weight:700;text-decoration:none}.bell-manage{border:0;background:transparent;color:var(--navy);font:inherit;font-size:13px;cursor:pointer}
+
+/* Bell the same size as the social icons */
+.notification-bell{width:32px!important;height:32px!important;flex:0 0 32px!important}
+.notification-bell svg{width:18px!important;height:18px!important}
+.notification-badge{top:1px!important;right:1px!important;width:7px!important;height:7px!important}
+/* Menu icons for news and admin */
+.below-banner .menu-pop button[data-action="posts"]::before{content:"📰";background:#ffe9ec}
+.below-banner .menu-pop button[data-action="admin"]::before{content:"⚙️";background:#e8edf5}
+/* Several cars */
+.vehicle-summary>div:nth-child(2){flex:1;min-width:0}
+.vehicle-select{display:block;margin-top:6px;max-width:100%;padding:6px 8px;border:1px solid #d4dce6;border-radius:9px;font:inherit;font-size:13px;color:var(--navy);background:#fff}
+#vehicleSelect[hidden],#vehicleDelete[hidden]{display:none!important}

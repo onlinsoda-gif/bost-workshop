@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=12">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=14">
 </head><body>
 <header class="topbar"></header>
 <main>
@@ -22,7 +22,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.25 2.25 0 0 0 2.24-2h-4.48A2.25 2.25 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
 <span class="notification-badge" aria-hidden="true"></span>
 </button>
-</div><div class="dropdown-wrap account-menu"><button class="dropdown-trigger menu-trigger" id="menuTrigger" aria-expanded="false"><span class="hamburger">☰</span></button><div class="dropdown-pop menu-pop hidden" id="menuPop"><button data-action="home" data-t="home">صفحه اصلی</button><button data-action="services" data-t="services">خدمات ما</button><button data-action="posts" data-t="posts">اخبار و فعالیت‌های ورکشاپ</button><button data-action="profile" data-t="profile">پروفایل</button><button data-action="register" data-t="addVehicle">ثبت موتر من</button><button data-action="admin" data-t="admin" hidden>مدیریت ورکشاپ</button><button data-action="logout" data-t="logout">خروج</button></div></div></div>
+</div><div class="dropdown-wrap account-menu"><button class="dropdown-trigger menu-trigger" id="menuTrigger" aria-expanded="false"><span class="hamburger">☰</span></button><div class="dropdown-pop menu-pop hidden" id="menuPop"><button data-action="home" data-t="home">صفحه اصلی</button><button data-action="services" data-t="services">خدمات ما</button><button data-action="posts" data-t="posts">اخبار و فعالیت‌های ورکشاپ</button><button data-action="register" data-t="addVehicle">ثبت موتر من</button><button data-action="profile" data-t="profile">پروفایل</button><button data-action="admin" data-t="admin" hidden>مدیریت ورکشاپ</button><button data-action="logout" data-t="logout">خروج</button></div></div></div>
 <p class="workshop-address" id="workshopAddress">آدرس: لشکرگاه، منار چوک، بغل استیشن برق</p>
 <div class="user-greeting hidden" id="userGreeting" dir="rtl" aria-live="polite"><span class="user-greeting-name" id="greetingName"></span><span class="user-greeting-phone" id="greetingPhone" dir="auto"></span></div>
 <div class="breaking-news" id="breakingNews" role="status" aria-live="polite"><span class="breaking-news-label" data-t="breakingNewsLabel">خبر فوری</span><div class="breaking-news-viewport"><a class="breaking-news-text" id="breakingNewsText" href="posts.html" dir="rtl">هنوز خبری ثبت نشده است</a></div></div>
@@ -34,7 +34,7 @@
   <div class="oil-mileage-heading"><span>🔧</span><strong data-t="serviceChecklistTitle">چک‌لیست سرویس موتر</strong></div>
   <div id="serviceChecklistHome" class="service-checklist-home"></div>
 </section>
-<section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><div><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small></div><button class="small" id="editVehicle">✎</button></section>
+<section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><div><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small><select id="vehicleSelect" class="vehicle-select" hidden></select></div><button class="small" id="editVehicle" type="button" aria-label="ویرایش موتر">✎</button><button class="small" id="addVehicleBtn" type="button" aria-label="افزودن موتر">＋</button></section>
 <section class="grid" id="features">
 <button class="feature" data-panel="warranty"><span>📄</span><b data-t="warranty">خدمات ما</b><small data-t="warrantyDesc">تعمیرات تضمین‌شده</small></button>
 <button class="feature" data-panel="oil"><span>🛢️</span><b data-t="oil">یادآوری مبلن</b><small data-t="oilDesc">زمان سرویس بعدی</small></button>
@@ -98,7 +98,7 @@
 </section>
 <section class="quick-note"><b data-t="trust">اعتماد و شفافیت</b><p data-t="trustText">تمام سوابق تعمیر، هزینه و یادآوری‌ها به شما کمک می‌کند موترتان را بهتر مدیریت کنید.</p></section>
 </main><footer>© BOST WORKSHOP · <span data-t="footer">نگهداری بهتر، سفر مطمئن‌تر</span></footer>
-<div class="modal hidden" id="vehicleModal"><form id="vehicleForm"><h2 data-t="vehicleFormTitle">ثبت موتر</h2><label><span data-t="make">برند و مدل</span><input name="make" required placeholder="Toyota Corolla"></label><label><span data-t="plate">شماره پلیت</span><input name="plate" required></label><label><span data-t="year">سال ساخت</span><input name="year" type="number" min="1980" max="2035"></label><label><span data-t="km">کیلومتر فعلی</span><input name="km" type="number" min="0"></label><div class="actions"><button class="primary" type="submit" data-t="save">ذخیره</button><button type="button" class="outline" id="modalCancel" data-t="cancel">لغو</button></div></form></div>
+<div class="modal hidden" id="vehicleModal"><form id="vehicleForm"><h2 data-t="vehicleFormTitle">ثبت موتر</h2><label><span data-t="make">برند و مدل</span><input name="make" required placeholder="Toyota Corolla"></label><label><span data-t="color">رنگ موتر</span><input name="color" required></label><label><span data-t="year">سال ساخت</span><input name="year" type="number" min="1980" max="2035"></label><div class="actions"><button class="primary" type="submit" data-t="save">ذخیره</button><button type="button" class="outline" id="modalCancel" data-t="cancel">لغو</button><button type="button" class="outline" id="vehicleDelete" data-t="deleteVehicle" hidden>حذف موتر</button></div></form></div>
 
 <div id="authGate" class="auth-gate">
   <section class="auth-card" aria-labelledby="authTitle">
@@ -179,4 +179,4 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=12"></script><script src="notifications-bell.js?v=12"></script><script src="admin-panel.js"></script><script src="auth.js?v=12"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=14"></script><script src="notifications-bell.js?v=14"></script><script src="admin-panel.js"></script><script src="auth.js?v=14"></script></body></html>
