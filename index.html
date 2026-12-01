@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=11">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=12">
 </head><body>
 <header class="topbar"></header>
 <main>
@@ -135,6 +135,9 @@
       <label><span data-auth="emailLabel">ایمیل</span>
         <input name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required dir="ltr">
       </label>
+      <label><span data-auth="referralLabel">کد معرف (اختیاری)</span>
+        <input name="referral" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="BWXXXXXX" dir="ltr">
+      </label>
       <label><span data-auth="passwordLabel">رمز عبور (حداقل ۸ نویسه)</span>
         <span class="password-field"><input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="حداقل ۸ نویسه" required><button class="password-eye" type="button" aria-label="نمایش رمز عبور" data-password-toggle="password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
       </label>
@@ -176,4 +179,4 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=11"></script><script src="notifications-bell.js?v=11"></script><script src="admin-panel.js"></script><script src="auth.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=12"></script><script src="notifications-bell.js?v=12"></script><script src="admin-panel.js"></script><script src="auth.js?v=12"></script></body></html>
