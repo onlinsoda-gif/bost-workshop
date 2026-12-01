@@ -44,3 +44,10 @@ IMPORTANT
   vehicles, repair orders, inventory, or finance.
 - If the panel reports a missing table or permission error, run the SQL files
   in the order above and check Supabase Logs. Do not disable Row Level Security.
+
+NOTIFICATIONS UPDATE
+- The header bell no longer shows workshop news (posts). It shows admin announcements
+  (in the user's current language, with Solar Hijri publish date) and the user's own reminders.
+- New page admin-notifications.html (button "🔔 مدیریت اعلان‌ها" in the admin panel) to
+  create, edit and delete announcements in Persian / Pashto / English.
+- Run supabase/announcements.sql once in the Supabase SQL Editor.

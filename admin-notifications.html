@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f28a13">
+<title>مدیریت اعلان‌ها | BOST WORKSHOP</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.an-wrap{max-width:820px;margin:0 auto;padding:0 14px 40px}
+.an-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}
+.an-head a{color:#12345b;text-decoration:none;font-weight:700}
+.an-card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0001}
+.an-card h2{font-size:17px;color:#12345b;margin:0 0 10px}
+.an-lang{border:1px solid #e1e7ef;border-radius:12px;padding:10px 12px;margin:10px 0}
+.an-lang legend{font-weight:700;color:#12345b;padding:0 6px;font-size:13px}
+.an-card input,.an-card textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8e0e9;border-radius:10px;font:inherit;margin:4px 0 8px;background:#fff}
+.an-actions{display:flex;gap:8px;flex-wrap:wrap}
+.an-item{border:1px solid #e5eaf0;border-radius:12px;padding:12px;margin:8px 0}
+.an-item small{color:#6b7a8c;display:block;margin-bottom:6px}
+.an-item .an-row{margin:4px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.an-item .an-row b{color:#12345b}
+.an-del{border:1px solid #b42318;color:#b42318;background:#fff;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+#anStatus{color:#9a4d00;margin:12px 0}
+#anMsg{min-height:20px;font-size:13px}
+#anMsg.err{color:#b42318}#anMsg.ok{color:#16834a}
+</style>
+</head>
+<body>
+<div class="an-wrap">
+<header class="an-head"><a href="admin.html">← بازگشت به مدیریت</a><strong>BOST WORKSHOP</strong></header>
+<p id="anStatus" role="status">در حال بررسی دسترسی...</p>
+<main id="anMain" hidden>
+ <section class="an-card">
+  <h2 id="anFormTitle">ارسال اعلان جدید</h2>
+  <form id="anForm">
+   <fieldset class="an-lang"><legend>فارسی</legend>
+    <input name="title_fa" maxlength="140" placeholder="عنوان">
+    <textarea name="body_fa" rows="2" maxlength="1000" placeholder="متن (اختیاری)"></textarea></fieldset>
+   <fieldset class="an-lang" dir="rtl"><legend>پښتو</legend>
+    <input name="title_ps" maxlength="140" placeholder="سرلیک">
+    <textarea name="body_ps" rows="2" maxlength="1000" placeholder="متن (اختیاري)"></textarea></fieldset>
+   <fieldset class="an-lang" dir="ltr"><legend>English</legend>
+    <input name="title_en" maxlength="140" placeholder="Title">
+    <textarea name="body_en" rows="2" maxlength="1000" placeholder="Text (optional)"></textarea></fieldset>
+   <p class="muted" style="font-size:12px">حداقل یک زبان را پر کنید. اگر عنوان زبانی خالی باشد، کاربران آن زبان نسخهٔ فارسی (یا زبان موجود) را می‌بینند. تاریخ نشر خودکار ثبت می‌شود.</p>
+   <div class="an-actions"><button class="primary" type="submit" id="anSave">ارسال اعلان</button><button type="button" class="outline" id="anCancel" hidden>لغو ویرایش</button></div>
+  </form>
+  <p id="anMsg" role="status" aria-live="polite"></p>
+ </section>
+ <section class="an-card"><h2>همهٔ اعلان‌ها</h2><div id="anList">در حال بارگذاری...</div></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="admin-notifications.js"></script>
+</body>
+</html>
