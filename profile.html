@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2a4a"><title>پروفایل | BOST WORKSHOP</title>
+<link rel="stylesheet" href="styles.css?v=11"><link rel="stylesheet" href="profile.css?v=11">
+</head><body class="pf-body">
+<header class="pf-hero">
+<div class="pf-top"><a class="pf-back" href="index.html" id="backLink">‹ بازگشت</a><select id="pfLanguage" aria-label="زبان"><option value="fa">دری</option><option value="ps">پښتو</option><option value="en">English</option></select></div>
+<div class="pf-avatar" id="avatar" aria-hidden="true">?</div>
+<h1 class="pf-name" id="pfName">…</h1>
+<span class="pf-chip" id="pfRole"></span>
+</header>
+<main class="pf-main">
+<p class="pf-msg" id="pfMsg" role="status" hidden></p>
+<section class="pf-card" id="pfCard" hidden>
+<div class="pf-row"><span class="pf-ic"><svg class="pf-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="pf-label" id="lName">نام</span><b id="vName"></b></div>
+<div class="pf-row"><span class="pf-ic"><svg class="pf-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><span class="pf-label" id="lPhone">شماره تلفن</span><b id="vPhone" dir="ltr"></b></div>
+<div class="pf-row"><span class="pf-ic"><svg class="pf-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="pf-label" id="lEmail">آدرس ایمیل</span><b id="vEmail" dir="ltr"></b></div>
+</section>
+<div class="pf-actions">
+<a class="pf-btn pf-home" href="index.html" id="homeBtn">صفحه اصلی</a>
+<button class="pf-btn pf-out" id="logoutBtn" type="button" hidden>خروج از حساب</button>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="profile.js?v=11"></script>
+</body></html>

@@ -18,7 +18,30 @@ function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 async function loadPosts(){ $('postsList').innerHTML=`<p class="posts-empty">${t('loading')}</p>`;const {data,error}=await db.from('workshop_posts').select('id,title,body,image_url,created_at').order('created_at',{ascending:false}).limit(100);if(error){$('postsList').innerHTML=`<p class="posts-empty">${t('failed')}${safe(error.message)}</p>`;return;}const rows=data||[];$('postsCount').textContent=rows.length;if(!rows.length){$('postsList').innerHTML=`<p class="posts-empty">${t('empty')}</p>`;return;}$('postsList').innerHTML=rows.map(p=>`<article class="post-card"><h3>${safe(p.title)}</h3>${p.image_url?`<img src="${safe(p.image_url)}" alt="${safe(p.title)}" loading="lazy" onerror="this.hidden=true">`:''}<p>${safe(p.body)}</p><div class="post-meta">${t('date')}: ${safe(dateText(p.created_at))}</div>${isAdmin?`<button class="post-delete" type="button" data-delete-post="${safe(p.id)}">${t('delete')}</button>`:''}</article>`).join('');}
 let isAdmin=false;
 $('postsLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);applyLanguage();loadPosts();});
-$('postForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin){$('postMessage').textContent=t('login');$('postMessage').classList.add('error');return;}const fd=new FormData(e.currentTarget);const row={title:String(fd.get('title')||'').trim(),body:String(fd.get('body')||'').trim(),image_url:String(fd.get('image_url')||'').trim()||null};if(!row.title||!row.body)return;const btn=$('publishButton');btn.disabled=true;const {error}=await db.from('workshop_posts').insert(row);btn.disabled=false;if(error){$('postMessage').textContent=t('failed')+error.message;$('postMessage').classList.add('error');return;}$('postMessage').textContent=t('success');$('postMessage').classList.remove('error');e.currentTarget.reset();await loadPosts();});
+let publishing=false;
+$('postForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget; // currentTarget becomes null after an await, so keep the form now
+ const msg=$('postMessage');
+ if(publishing)return; // ignore repeated taps while a post is being saved
+ if(!isAdmin){msg.textContent=t('login');msg.classList.add('error');return;}
+ const fd=new FormData(form);
+ const row={title:String(fd.get('title')||'').trim(),body:String(fd.get('body')||'').trim(),image_url:String(fd.get('image_url')||'').trim()||null};
+ if(!row.title||!row.body)return;
+ const btn=$('publishButton');
+ publishing=true;btn.disabled=true;msg.textContent='';
+ try{
+  const {error}=await db.from('workshop_posts').insert(row);
+  if(error){msg.textContent=t('failed')+error.message;msg.classList.add('error');return;}
+  form.reset(); // empty the fields right after the post is saved
+  msg.textContent=t('success');msg.classList.remove('error');
+  await loadPosts();
+ }catch(err){
+  msg.textContent=t('failed')+(err&&err.message?err.message:err);msg.classList.add('error');
+ }finally{
+  publishing=false;btn.disabled=false;
+ }
+});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-delete-post]');if(!b||!isAdmin)return;if(!confirm(t('confirm')))return;b.disabled=true;const {error}=await db.from('workshop_posts').delete().eq('id',b.dataset.deletePost);if(error){alert(t('failed')+error.message);b.disabled=false;return;}await loadPosts();});
 (async()=>{applyLanguage();isAdmin=await checkAdmin();if(isAdmin)$('postCompose').hidden=false;else if(!(await db.auth.getSession()).data.session){$('postCompose').hidden=true;}await loadPosts();})();
 })();

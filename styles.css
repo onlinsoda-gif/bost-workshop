@@ -585,7 +585,8 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 }
 .breaking-news-text:not(.is-scrolling){animation:none}
 .bn-group{display:flex;flex:0 0 auto}
-.bn-item{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
+.bn-item{display:inline-flex;direction:rtl;align-items:center;gap:8px;flex:0 0 auto}
+.bn-title{unicode-bidi:plaintext}
 .bn-item::after{content:"\25C6";margin:0 18px;color:#f28c18;font-size:10px}
 .bn-date{padding:2px 7px;border-radius:6px;background:#f28c18;color:#fff;font-size:11px;font-weight:800;direction:ltr}
 /* Headlines follow one another, moving left to right, and loop without a gap. */
