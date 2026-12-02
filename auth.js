@@ -13,6 +13,9 @@ const tr=k=>(T[lang]||T.fa)[k]||T.fa[k]||k;
 const setMessage=(s,bad=true)=>{message.textContent=s;message.style.color=bad?'#c0392b':'#16834a'};
 const client=(()=>{if(!cfg.url||!cfg.key||!window.supabase?.createClient){setMessage('تنظیمات Supabase کامل نیست. فایل supabase-config.js را بررسی کنید.');return null;}return window.supabase.createClient(cfg.url,cfg.key);})();
 let greetingUserName='',greetingUserPhone='',activeUserId=null;
+// Keep the workshop-management entry hidden unless the verified workshop owner is signed in.
+const adminMenuItem=document.querySelector('[data-action="admin"]');
+if(adminMenuItem)adminMenuItem.hidden=true;
 async function savePreferredLanguage(language){if(!activeUserId||!client||!['fa','ps','en'].includes(language))return;try{const {error}=await client.rpc('set_my_preferred_language',{language});if(error)console.warn('Could not save preferred language:',error.message);}catch(err){console.warn('Could not save preferred language:',err);}}
 function renderUserGreeting(){
  const greeting=$('userGreeting'),nameEl=$('greetingName'),phoneEl=$('greetingPhone');
@@ -38,6 +41,9 @@ function showRegister(){hideForms();$('authTitle').textContent=tr('registerTitle
 function showRecovery(){hideForms();$('authTitle').textContent=tr('recoveryTitle');$('authIntro').textContent=tr('recoveryIntro');recoveryForm.hidden=false;message.textContent='';}
 function showNewPassword(){hideForms();$('authTitle').textContent=tr('newPasswordTitle');$('authIntro').textContent='';newPasswordForm.hidden=false;message.textContent='';}
 async function afterLogin(user){
+  if(adminMenuItem)adminMenuItem.hidden=true;
+  const adminPanel=$('adminPanel');
+  if(adminPanel)adminPanel.hidden=true;
   gate.remove();
   let profile=null;
   try{
@@ -62,7 +68,6 @@ async function afterLogin(user){
       if(!ownerError&&isOwner===true){
         const adminPanel=$('adminPanel');
         if(adminPanel)adminPanel.hidden=false;
-        const adminMenuItem=document.querySelector('[data-action="admin"]');
         if(adminMenuItem)adminMenuItem.hidden=false;
         window.dispatchEvent(new CustomEvent('bost-owner-ready',{detail:{userId:user.id}}));
       }else{
