@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=15">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=16">
 </head><body>
 <header class="topbar"></header>
 <main>
@@ -36,17 +36,17 @@
 </section>
 <section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><div><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small><select id="vehicleSelect" class="vehicle-select" hidden></select></div><button class="small" id="editVehicle" type="button" aria-label="ویرایش موتر">✎</button><button class="small" id="addVehicleBtn" type="button" aria-label="افزودن موتر">＋</button></section>
 <section class="grid" id="features">
-<button class="feature" data-panel="warranty"><span>📄</span><b data-t="warranty">خدمات ما</b><small data-t="warrantyDesc">تعمیرات تضمین‌شده</small></button>
-<button class="feature" data-panel="oil"><span>🛢️</span><b data-t="oil">یادآوری مبلن</b><small data-t="oilDesc">زمان سرویس بعدی</small></button>
-<button class="feature" data-panel="expenses"><span>💰</span><b data-t="expenses">مصارف موتر</b><small data-t="expensesDesc">حساب هزینه‌ها</small></button>
+<a class="feature" href="?feature=warranty"><span>📄</span><b data-t="warranty">خدمات ما</b><small data-t="warrantyDesc">تعمیرات تضمین‌شده</small></a>
+<a class="feature" href="?feature=oil"><span>🛢️</span><b data-t="oil">یادآوری مبلن</b><small data-t="oilDesc">زمان سرویس بعدی</small></a>
+<a class="feature" href="?feature=expenses"><span>💰</span><b data-t="expenses">مصارف موتر</b><small data-t="expensesDesc">حساب هزینه‌ها</small></a>
 <a class="feature" href="wheel/"><span>🎡</span><b data-t="wheel">گردونه شانس</b><small data-t="wheelDesc">چرخاندن گردونه و انتخاب جایزه</small></a>
-<button class="feature" data-panel="reminders"><span>🔔</span><b data-t="reminders">یادآوری‌ها</b><small data-t="remindersDesc">سرویس و نگهداری</small></button>
-<button class="feature" data-panel="history"><span>🛠️</span><b data-t="history">سوابق تعمیرات</b><small data-t="historyDesc">کارهای انجام‌شده و پرزه‌ها</small></button>
-<button class="feature" data-panel="discounts"><span>🎁</span><b data-t="discounts">تخفیف‌های من</b><small data-t="discountsDesc">پیشنهادهای ویژه</small></button>
-<button class="feature" data-panel="lights"><span>🚦</span><b data-t="lights">چراغ‌های داشبورد</b><small data-t="lightsDesc">معنی چراغ‌های هشدار</small></button>
-<button class="feature" data-panel="resale"><span>📋</span><b data-t="resale">تاریخچه برای فروش</b><small data-t="resaleDesc">گزارش سوابق موتر</small></button>
-<button class="feature" data-panel="estimate"><span>🧾</span><b data-t="estimate">تخمین تعمیر</b><small data-t="estimateDesc">برآورد اولیه قیمت</small></button>
-<button class="feature" data-panel="tires"><span>🛞</span><b data-t="tires">تایر و باد</b><small data-t="tiresDesc">یادآوری بررسی تایر</small></button>
+<a class="feature" href="?feature=reminders"><span>🔔</span><b data-t="reminders">یادآوری‌ها</b><small data-t="remindersDesc">سرویس و نگهداری</small></a>
+<a class="feature" href="?feature=history"><span>🛠️</span><b data-t="history">سوابق تعمیرات</b><small data-t="historyDesc">کارهای انجام‌شده و پرزه‌ها</small></a>
+<a class="feature" href="?feature=discounts"><span>🎁</span><b data-t="discounts">تخفیف‌های من</b><small data-t="discountsDesc">پیشنهادهای ویژه</small></a>
+<a class="feature" href="?feature=lights"><span>🚦</span><b data-t="lights">چراغ‌های داشبورد</b><small data-t="lightsDesc">معنی چراغ‌های هشدار</small></a>
+<a class="feature" href="?feature=resale"><span>📋</span><b data-t="resale">تاریخچه برای فروش</b><small data-t="resaleDesc">گزارش سوابق موتر</small></a>
+<a class="feature" href="?feature=estimate"><span>🧾</span><b data-t="estimate">تخمین تعمیر</b><small data-t="estimateDesc">برآورد اولیه قیمت</small></a>
+<a class="feature" href="?feature=tires"><span>🛞</span><b data-t="tires">تایر و باد</b><small data-t="tiresDesc">یادآوری بررسی تایر</small></a>
 <a class="feature emergency" href="tel:+93707610026"><span>🆘</span><b data-t="emergency">کمک فوری</b><small data-t="emergencyDesc">تماس با ورکشاپ</small></a>
 </section>
 <section class="panel" id="panel"><div class="panel-head"><h2 id="panelTitle">امکانات</h2><button class="close" id="panelClose">×</button></div><div id="panelContent"></div></section>
@@ -180,4 +180,4 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=14"></script><script src="notifications-bell.js?v=15"></script><script src="admin-panel.js"></script><script src="auth.js?v=14"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=16"></script><script src="notifications-bell.js?v=15"></script><script src="admin-panel.js"></script><script src="auth.js?v=14"></script></body></html>

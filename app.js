@@ -261,3 +261,22 @@ function updateDateTime(){
 }
 updateDateTime();
 setInterval(updateDateTime,1000);
+
+
+// Render feature widgets as full-page views, replacing the home screen.
+(function initStandaloneFeaturePage(){
+ const allowedFeatures = new Set(['warranty','oil','expenses','reminders','history','discounts','lights','resale','estimate','tires']);
+ const feature = new URLSearchParams(window.location.search).get('feature');
+ if (!allowedFeatures.has(feature)) return;
+ document.body.classList.add('feature-page');
+ if (typeof showPanel === 'function') showPanel(feature);
+ const closeButton = document.getElementById('panelClose');
+ if (closeButton) {
+   closeButton.setAttribute('aria-label', lang === 'en' ? 'Back to home' : lang === 'ps' ? 'بېرته کور ته' : 'بازگشت به صفحه اصلی');
+   closeButton.textContent = '←';
+   closeButton.addEventListener('click', function(){
+     const homeUrl = window.location.pathname + window.location.hash;
+     window.location.assign(homeUrl);
+   });
+ }
+})();
