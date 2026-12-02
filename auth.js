@@ -1,6 +1,8 @@
 (()=>{
 'use strict';
 const gate=document.getElementById('authGate'); if(!gate) return;
+const ownerOnlyMenuItem=document.querySelector('[data-action="admin"]');
+if(ownerOnlyMenuItem) ownerOnlyMenuItem.hidden=true;
 const cfg={url:window.BOST_SUPABASE_URL,key:window.BOST_SUPABASE_ANON_KEY};
 const T={
 fa:{hello:'سلام:',welcomeGreeting:'خوش آمدی',helloUser:'سلام کاربر',phoneShort:'تلیفون',language:'تغییر زبان',welcome:'موترت را بهتر نگهداری کن',contactUs:'تماس با ما',forgotPassword:'رمز را فراموش کرده‌اید؟',registerTitle:'ثبت‌نام کاربر',registerIntro:'نام، شماره تلفن، ایمیل و رمز عبور خود را وارد کنید.',loginTitle:'ورود به بست ورکشاپ',loginIntro:'با شماره موبایل یا ایمیل و رمز عبور وارد شوید.',nameLabel:'نام شخص',namePlaceholder:'نام و تخلص',phoneLabel:'شماره تلیفون',phonePlaceholder:'شماره تلیفون (۱۰ رقم)',emailLabel:'ایمیل',emailPlaceholder:'name@example.com',referralLabel:'کد معرف (اختیاری)',referralPlaceholder:'کد معرف',savedPhone:'شماره تلفن ثبت‌شده',passwordLabel:'رمز عبور (حداقل ۸ نویسه)',passwordPlaceholder:'حداقل ۸ نویسه',confirmPasswordLabel:'تکرار رمز عبور',confirmPasswordPlaceholder:'رمز را دوباره وارد کنید',passwordMismatch:'رمزها یکسان نیستند.',loginPasswordLabel:'رمز عبور',loginIdentifierLabel:'شماره موبایل یا ایمیل',loginIdentifierPlaceholder:'شماره موبایل یا ایمیل ثبت‌شده',existingAccountButton:'حساب دارید؟ ورود',registerButton:'ثبت‌نام',loginButton:'ورود به سایت',newRegisterButton:'ثبت‌نام کاربر جدید',note:'حساب‌ها در Supabase ثبت می‌شوند. شماره تلفن در پروفایل شما نگهداری می‌شود.',nameError:'نام را درست وارد کنید.',phoneError:'شماره تلیفون باید دقیقاً ۱۰ رقم باشد.',passwordError:'رمز باید حداقل ۸ نویسه داشته باشد.',loginError:'ورود انجام نشد. شماره موبایل یا ایمیل و رمز را بررسی کنید.',success:'ثبت‌نام موفق بود. اکنون می‌توانید وارد سایت شوید.',confirmStillOn:'حساب ساخته شد، اما تأیید ایمیل هنوز در Supabase فعال است. گزینه Confirm email را خاموش کنید.',emailError:'لطفاً یک ایمیل معتبر وارد کنید.',sendResetButton:'ارسال لینک بازیابی',backToLogin:'بازگشت به ورود',recoveryTitle:'بازیابی رمز عبور',recoveryIntro:'ایمیل حساب خود را وارد کنید تا لینک بازیابی برایتان ارسال شود.',resetSent:'اگر این ایمیل در سیستم ثبت باشد، لینک بازیابی ارسال می‌شود.',newPasswordTitle:'تنظیم رمز جدید',newPasswordLabel:'رمز عبور جدید',saveNewPassword:'ذخیره رمز جدید',passwordUpdated:'رمز عبور با موفقیت تغییر کرد.'},
@@ -13,9 +15,6 @@ const tr=k=>(T[lang]||T.fa)[k]||T.fa[k]||k;
 const setMessage=(s,bad=true)=>{message.textContent=s;message.style.color=bad?'#c0392b':'#16834a'};
 const client=(()=>{if(!cfg.url||!cfg.key||!window.supabase?.createClient){setMessage('تنظیمات Supabase کامل نیست. فایل supabase-config.js را بررسی کنید.');return null;}return window.supabase.createClient(cfg.url,cfg.key);})();
 let greetingUserName='',greetingUserPhone='',activeUserId=null;
-// Keep the workshop-management entry hidden unless the verified workshop owner is signed in.
-const adminMenuItem=document.querySelector('[data-action="admin"]');
-if(adminMenuItem)adminMenuItem.hidden=true;
 async function savePreferredLanguage(language){if(!activeUserId||!client||!['fa','ps','en'].includes(language))return;try{const {error}=await client.rpc('set_my_preferred_language',{language});if(error)console.warn('Could not save preferred language:',error.message);}catch(err){console.warn('Could not save preferred language:',err);}}
 function renderUserGreeting(){
  const greeting=$('userGreeting'),nameEl=$('greetingName'),phoneEl=$('greetingPhone');
@@ -41,9 +40,7 @@ function showRegister(){hideForms();$('authTitle').textContent=tr('registerTitle
 function showRecovery(){hideForms();$('authTitle').textContent=tr('recoveryTitle');$('authIntro').textContent=tr('recoveryIntro');recoveryForm.hidden=false;message.textContent='';}
 function showNewPassword(){hideForms();$('authTitle').textContent=tr('newPasswordTitle');$('authIntro').textContent='';newPasswordForm.hidden=false;message.textContent='';}
 async function afterLogin(user){
-  if(adminMenuItem)adminMenuItem.hidden=true;
-  const adminPanel=$('adminPanel');
-  if(adminPanel)adminPanel.hidden=true;
+  if(ownerOnlyMenuItem) ownerOnlyMenuItem.hidden=true;
   gate.remove();
   let profile=null;
   try{
@@ -68,6 +65,7 @@ async function afterLogin(user){
       if(!ownerError&&isOwner===true){
         const adminPanel=$('adminPanel');
         if(adminPanel)adminPanel.hidden=false;
+        const adminMenuItem=document.querySelector('[data-action="admin"]');
         if(adminMenuItem)adminMenuItem.hidden=false;
         window.dispatchEvent(new CustomEvent('bost-owner-ready',{detail:{userId:user.id}}));
       }else{

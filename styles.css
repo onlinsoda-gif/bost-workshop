@@ -711,3 +711,7 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
 .banner-info p{color:#000!important}
 .date-time .clock,.date-time #todayTime{color:#f28c18!important}
 .date-time #todayDate,.date-time #todayWeekday{color:#12345b!important;font-weight:800!important}
+
+
+/* Security UI: keep owner-only menu item hidden even when generic button styles apply. */
+.menu-pop button[data-action="admin"][hidden]{display:none!important;visibility:hidden!important;}
