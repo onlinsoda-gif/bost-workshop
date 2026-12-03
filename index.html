@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=16">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=18">
 </head><body>
 <header class="topbar"></header>
 <main>
@@ -63,6 +63,7 @@
     <button type="button" data-admin-tab="roles">نقش‌ها</button>
     <button type="button" data-admin-tab="permissions">سطح دسترسی</button>
     <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
+    <button type="button" data-admin-tab="services">خدمات ما</button>
     <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
   </nav>
   <div id="adminDashboard" class="admin-view">
@@ -95,6 +96,25 @@
   <div id="adminAuditView" class="admin-view" hidden>
     <h3>تاریخچه فعالیت‌ها</h3><div id="adminAudit">در حال بارگذاری...</div>
   </div>
+  <section id="adminServicesView" class="admin-view" hidden>
+    <h3>مدیریت خدمات ما</h3>
+    <p>برای هر خدمت عنوان و توضیحات فارسی، پشتو و انگلیسی را وارد کنید. عکس اختیاری است.</p>
+    <form id="serviceAdminForm" class="admin-role-form" enctype="multipart/form-data">
+      <input type="hidden" name="id">
+      <input name="title_fa" required maxlength="140" placeholder="عنوان فارسی">
+      <input name="title_ps" required maxlength="140" placeholder="عنوان پشتو">
+      <input name="title_en" required maxlength="140" placeholder="عنوان انگلیسی">
+      <textarea name="description_fa" maxlength="1200" placeholder="توضیحات فارسی"></textarea>
+      <textarea name="description_ps" maxlength="1200" placeholder="توضیحات پشتو"></textarea>
+      <textarea name="description_en" maxlength="1200" placeholder="توضیحات انگلیسی"></textarea>
+      <label class="admin-field-label">عکس خدمت <input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <input name="sort_order" type="number" value="0" placeholder="ترتیب نمایش">
+      <label><input name="is_published" type="checkbox" checked> نمایش برای کاربران</label>
+      <button class="primary" type="submit">ذخیره خدمت</button>
+      <button type="button" id="serviceFormReset">پاک‌کردن فرم</button>
+    </form>
+    <h3>خدمات ثبت‌شده</h3><div id="adminServicesList" aria-live="polite">برای بارگذاری، زبانه خدمات را باز کنید.</div>
+  </section>
   <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
 </section>
 <section class="quick-note"><b data-t="trust">اعتماد و شفافیت</b><p data-t="trustText">تمام سوابق تعمیر، هزینه و یادآوری‌ها به شما کمک می‌کند موترتان را بهتر مدیریت کنید.</p></section>
@@ -180,4 +200,4 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=17"></script><script src="notifications-bell.js?v=15"></script><script src="admin-panel.js"></script><script src="auth.js?v=14"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="app.js?v=18"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=18"></script><script src="auth.js?v=15"></script></body></html>
