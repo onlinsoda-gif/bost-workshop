@@ -148,7 +148,7 @@ function saveOilLog(){
  const future=document.getElementById('oilFutureKm')?.value.trim()||'';
  const when=solarInputToDate(date,time);
  if(current===''||rotation===''||future===''||!when){alert(t('oilLogInvalid'));return;}
- const entries=getOilLog();entries.push({id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,when:when.toISOString(),currentKm:current,rotationKm:rotation,futureKm:String(Number(current)+Number(rotation))});localStorage.setItem('bostOilLog',JSON.stringify(entries));showPanel('oil');alert(t('oilLogSaved'));
+ const entries=getOilLog();entries.push({id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,when:when.toISOString(),currentKm:current,rotationKm:rotation,futureKm:String(Number(current)+Number(rotation))});localStorage.setItem('bostOilLog',JSON.stringify(entries));showPanel('oil');
 }
 function renderNotificationManager(){
  const sorted=[...scheduledNotifications].sort((a,b)=>new Date(a.when)-new Date(b.when));
