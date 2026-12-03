@@ -124,11 +124,10 @@ async function loadPublicServices(){
  try{
   if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase unavailable');
   const client=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
-  const {data,error}=await client.from('workshop_services').select('id,title_fa,title_ps,title_en,description_fa,description_ps,description_en,image_url').eq('is_published',true).order('sort_order').order('created_at',{ascending:false});
+  const {data,error}=await client.from('workshop_services').select('id,title,description,image_url').eq('is_published',true).order('sort_order').order('created_at',{ascending:false});
   if(error)throw error;
   if(!data?.length){target.innerHTML=`<p>${lang==='en'?'No services have been published yet.':lang==='ps'?'تر اوسه کوم خدمت نه دی خپور شوی.':'هنوز خدمتی ثبت نشده است.'}</p>`;return;}
-  const titleKey='title_'+lang,descKey='description_'+lang;
-  target.innerHTML=data.map(item=>`<article class="public-service-card">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item[titleKey]||'')}" loading="lazy">`:''}<div><h3>${escapeHTML(item[titleKey]||item.title_fa||'')}</h3>${item[descKey]?`<p>${escapeHTML(item[descKey])}</p>`:''}</div></article>`).join('');
+  target.innerHTML=data.map(item=>`<article class="public-service-card">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.title||'')}" loading="lazy">`:''}<div><h3>${escapeHTML(item.title||'')}</h3>${item.description?`<p>${escapeHTML(item.description)}</p>`:''}</div></article>`).join('');
  }catch(error){target.innerHTML=`<p>${lang==='en'?'Services could not be loaded.':lang==='ps'?'د خدمتونو په بارولو کې ستونزه ده.':'بارگذاری خدمات ممکن نشد. لطفاً تنظیمات پایگاه داده را بررسی کنید.'}</p>`;console.error('Services load failed:',error);}
 }
 document.addEventListener('bost-language-change',()=>{if(document.getElementById('publicServicesList'))loadPublicServices();});

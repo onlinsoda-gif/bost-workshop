@@ -43,3 +43,6 @@ SECURITY
 - Keep the Supabase browser key public/publishable only. Never expose service_role.
 - Owner verification and database RLS remain enabled; visitors cannot manage
   services.
+
+
+مدیریت خدمات: فرم اکنون فقط یک عنوان و یک توضیح دارد. برای ارتقای پایگاه داده، فایل supabase/services-catalog.sql را دوباره در Supabase SQL Editor اجرا کنید. این تغییر فیلدهای قبلی را حذف نمی‌کند و اطلاعات قبلی را به فیلدهای جدید منتقل می‌کند. توجه: ترجمه خودکار متن‌های دلخواه نیازمند اتصال سرویس ترجمه است؛ در این نسخه متن واردشده بدون ترجمه خودکار نمایش داده می‌شود.
