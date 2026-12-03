@@ -89,8 +89,48 @@
     ['washing','شستشو','Washing'], ['parts','قطعات','Parts'], ['genuine','اصلی','Genuine'], ['quality','کیفیت','Quality'], ['free','رایگان','Free'],
     ['price','قیمت','Price'], ['cost','هزینه','Cost'], ['warranty','ضمانت','Warranty'], ['professional','تخصصی','Professional'], ['fast','سریع','Fast'], ['safe','ایمن','Safe'],
     ['skilled','ماهر','Skilled'], ['technician','تکنسین','Technician'], ['customer','مشتری','Customer'], ['contact','تماس','Contact'], ['appointment','نوبت','Appointment'],
-    ['book now','همین حالا نوبت بگیرید','Book now']
+    ['book now','همین حالا نوبت بگیرید','Book now'],
+    // Additional Dari/Persian service wording seen in real service cards.
+    // Keep these entries at the end so complete phrases take precedence over
+    // the shorter word entries above.
+    ['ترمیم قالیاق','د قالیاق ترمیم','Qaliq repair'],
+    ['در هر مورد قالیاق ترمیم میشود','قالیاق په هر مورد کې ترمیمېږي','Qaliq is repaired in each case'],
+    ['ترمیم شلنگ گاز','د ګاز نل ترمیم','Gas hose repair'],
+    ['گاز نشت میکند','ګاز لیک کوي','Gas is leaking'],
+    ['قالیاق','قالیاق','Qaliq'],
+    ['شلنگ','نل','Hose'],
+    ['شلنگ گاز','د ګاز نل','Gas hose'],
+    ['گاز','ګاز','Gas'],
+    ['نشت میکند','لیک کوي','Is leaking'],
+    ['نشت','لیک','Leak'],
+    ['در هر مورد','په هر مورد کې','In each case'],
+    ['هر مورد','هر مورد','Each case'],
+    ['مورد','مورد','Case'],
+    ['میشود','کېږي','Is done'],
+    ['می‌شود','کېږي','Is done'],
+    ['انجام میشود','ترسره کېږي','Is performed'],
+    ['انجام می‌شود','ترسره کېږي','Is performed'],
+    ['تعمیر میشود','ترمیمېږي','Is repaired'],
+    ['تعمیر می‌شود','ترمیمېږي','Is repaired'],
+    ['ترمیم می‌شود','ترمیمېږي','Is repaired'],
+    ['ترمیم میشود','ترمیمېږي','Is repaired'],
+    ['تعمیر و ترمیم','تعمیر او ترمیم','Repair and restoration'],
+    ['تعمیر','ترمیم','Repair'],
+    ['ترمیم','ترمیم','Repair'],
+    ['در','په','In'],
+    ['هر','هر','Every'],
+    ['مورد','مورد','Case'],
+    ['میکند','کوي','Does'],
+    ['می‌کند','کوي','Does'],
+    ['میباشد','دی','Is'],
+    ['می‌باشد','دی','Is'],
+    ['است','دی','Is'],
+    ['خدمت','خدمت','Service'],
+    ['خدمات','خدمتونه','Services'],
+    ['عنوان','سرلیک','Title'],
+    ['توضیحات','تشریحات','Description'],
   ];
+
 
   const normalize = value => String(value || '')
     .toLocaleLowerCase()
