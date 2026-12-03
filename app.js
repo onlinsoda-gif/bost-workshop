@@ -111,14 +111,26 @@ else if(type==='expenses'){title=t('expenses');const sum=records.filter(r=>r.typ
 else if(type==='oil'){title=t('oil');html=renderOilLog();}
 else if(type==='health'){title=t('health');html=`<div class="checklist">${t('checkItems').map((item,i)=>`<label><input type="checkbox" class="health-check"> ${item}</label>`).join('')}</div><button class="primary" onclick="alert(t('checked'))">${t('mark')}</button>`}
 else if(type==='reminders'){title=t('reminders');html=renderNotificationManager();}
-else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyText')}</p>${listRecords('warranty')}<button class="primary" onclick="addEntry('warranty')">${t('addRecord')}</button>`}
+else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p><div id="publicServicesList" class="public-services-grid"><p>${lang==='en'?'Loading services...':lang==='ps'?'خدمتونه بارېږي...':'در حال بارگذاری خدمات...'}</p></div>`}
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
 else if(type==='lights'){title=t('lights');html=`<p>${t('lightsText')}</p><ul><li>🔴 Red: stop safely and check urgently</li><li>🟠 Amber: arrange inspection soon</li><li>🟢/🔵 Indicator: usually informational</li></ul>`}
 else if(type==='resale'){title=t('resale');html=`<p>${t('resaleText')}</p>${listRecords('history')}`}
 else if(type==='estimate'){title=t('estimate');html=`<p>${t('estimateText')}</p><label>${t('repairLabel')}<textarea id="estimateNote" rows="3"></textarea></label><label>${t('amount')}<input id="estimateAmount" type="number"></label><button class="primary" onclick="sendEstimate()">${t('addRecord')}</button>`}
 else if(type==='tires'){title=t('tires');html=`<p>${t('tiresText')}</p>${listRecords('tires')}<button class="primary" onclick="addEntry('tires')">${t('addRecord')}</button>`}
-document.getElementById('panelTitle').textContent=title;content.innerHTML=html;panel.scrollIntoView({behavior:'smooth',block:'center'});}
+document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='warranty')loadPublicServices();panel.scrollIntoView({behavior:'smooth',block:'center'});}
 
+async function loadPublicServices(){
+ const target=document.getElementById('publicServicesList');if(!target)return;
+ try{
+  if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase unavailable');
+  const client=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
+  const {data,error}=await client.from('workshop_services').select('id,title_fa,title_ps,title_en,description_fa,description_ps,description_en,image_url').eq('is_published',true).order('sort_order').order('created_at',{ascending:false});
+  if(error)throw error;
+  if(!data?.length){target.innerHTML=`<p>${lang==='en'?'No services have been published yet.':lang==='ps'?'تر اوسه کوم خدمت نه دی خپور شوی.':'هنوز خدمتی ثبت نشده است.'}</p>`;return;}
+  const titleKey='title_'+lang,descKey='description_'+lang;
+  target.innerHTML=data.map(item=>`<article class="public-service-card">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item[titleKey]||'')}" loading="lazy">`:''}<div><h3>${escapeHTML(item[titleKey]||item.title_fa||'')}</h3>${item[descKey]?`<p>${escapeHTML(item[descKey])}</p>`:''}</div></article>`).join('');
+ }catch(error){target.innerHTML=`<p>${lang==='en'?'Services could not be loaded.':lang==='ps'?'د خدمتونو په بارولو کې ستونزه ده.':'بارگذاری خدمات ممکن نشد. لطفاً تنظیمات پایگاه داده را بررسی کنید.'}</p>`;console.error('Services load failed:',error);}
+}
 function getOilLog(){try{return JSON.parse(localStorage.getItem('bostOilLog')||'[]')}catch(e){return []}}
 function renderOilLog(){
  const entries=getOilLog().sort((a,b)=>new Date(b.when)-new Date(a.when));

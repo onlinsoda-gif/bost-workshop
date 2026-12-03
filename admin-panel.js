@@ -17,7 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','audit'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':'AuditView'));if(el)el.hidden=k!==name;});
+ ['dashboard','users','roles','permissions','audit','services'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':'AuditView'));if(el)el.hidden=k!==name;});
 }
 async function verifyOwner(){
  const {data,error}=await db.rpc('is_workshop_owner');

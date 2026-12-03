@@ -51,3 +51,10 @@ NOTIFICATIONS UPDATE
 - New page admin-notifications.html (button "🔔 مدیریت اعلان‌ها" in the admin panel) to
   create, edit and delete announcements in Persian / Pashto / English.
 - Run supabase/announcements.sql once in the Supabase SQL Editor.
+
+مدیریت پویا «خدمات ما»
+----------------------
+برای فعال‌کردن مدیریت خدمات، فایل supabase/services-catalog.sql را در SQL Editor پروژه Supabase اجرا کنید.
+پس از آن در پنل مدیر اصلی، زبانه «خدمات ما» ظاهر می‌شود. مدیر اصلی می‌تواند خدمت را با عنوان و توضیحات فارسی، پشتو و انگلیسی، عکس، ترتیب نمایش و وضعیت انتشار ایجاد، ویرایش و حذف کند.
+کاربران فقط خدمات منتشرشده را می‌بینند و محتوای آن با زبان انتخاب‌شده برنامه نمایش داده می‌شود.
+عکس‌ها در Storage bucket با نام service-images ذخیره می‌شوند؛ محدودیت حجم هر عکس ۵ مگابایت و فرمت‌های مجاز JPG، PNG و WebP است.
