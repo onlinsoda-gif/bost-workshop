@@ -754,3 +754,40 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
     column-gap:12px;
   }
 }
+
+
+/* Keep the current mileage field wide enough for nine digits and place the oil-date status on the left. */
+.service-checklist-home .service-mileage-fields{
+  direction:rtl;
+  grid-template-columns:minmax(150px, 42%) minmax(0, 1fr);
+  column-gap:20px;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields>.service-current-mileage-field{
+  grid-column:1;
+  width:100%;
+  min-width:0;
+}
+.service-checklist-home .service-current-mileage-field input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:6px 5px;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.2px;
+  direction:ltr;
+  text-align:center;
+}
+.service-checklist-home .service-mileage-fields>.service-oil-status{
+  grid-column:2;
+  justify-self:end;
+  min-width:0;
+  max-width:100%;
+}
+@media(max-width:380px){
+  .service-checklist-home .service-mileage-fields{
+    grid-template-columns:minmax(140px, 45%) minmax(0, 1fr);
+    column-gap:12px;
+  }
+}
