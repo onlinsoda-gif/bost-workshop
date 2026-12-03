@@ -53,3 +53,30 @@ SECURITY
 - عنوان و توضیحات خدمات در صفحه عمومی با تغییر زبان از این فرهنگ لغت ترجمه می‌شوند.
 - عبارت‌ها و واژه‌های ثبت‌شده در فرهنگ لغت ترجمه می‌شوند؛ متن یا واژه‌ای که هنوز در فرهنگ لغت وجود ندارد، بدون تغییر باقی می‌ماند.
 - برای افزودن اصطلاحات تازه، ردیف‌های سه‌زبانه را در آرایه rows فایل service-dictionary.js گسترش دهید.
+
+
+CLOUDFLARE WORKERS AI AUTO-TRANSLATION (NEW)
+- This archive now includes wrangler.jsonc and worker/index.js. Deploy the ZIP
+  contents from the repository root using the existing `npx wrangler deploy`
+  command. The Worker serves the same static site through its ASSETS binding
+  and handles POST /api/translate through Workers AI.
+- The Wrangler configuration declares the Workers AI binding named AI. After
+  deployment, open Worker > Settings > Variables and Secrets and add runtime
+  variables SUPABASE_URL and SUPABASE_ANON_KEY using the same public project URL
+  and publishable/anon key configured in supabase-config.js. These are not
+  service_role credentials. Redeploy after changing bindings or configuration.
+- Run the updated supabase/services-catalog.sql in the configured Supabase
+  project's SQL Editor. It adds the six stored translation columns and retains
+  existing service data and RLS policies.
+- The admin form now sends the single title and description to /api/translate.
+  The Worker checks the Supabase login and owner RPC, translates to fa/ps/en
+  using Cloudflare Workers AI Meta M2M100, then the browser saves all language
+  versions in Supabase. Public cards read the saved translation for the
+  selected language. The local dictionary remains a fallback for older rows.
+- Arabic-script source detection uses Pashto-specific letters to distinguish
+  Pashto; otherwise Arabic-script input is treated as Persian/Dari. Latin text
+  is treated as English. Review translations before publishing important
+  technical/legal wording.
+- If the project has been deployed from dashboard-only settings without the
+  Wrangler config being used, connect this repository build to the updated
+  root configuration and deploy. Do not remove the existing Supabase RLS.
