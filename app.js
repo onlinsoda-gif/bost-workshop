@@ -127,7 +127,7 @@ async function loadPublicServices(){
   const {data,error}=await client.from('workshop_services').select('id,title,description,image_url').eq('is_published',true).order('sort_order').order('created_at',{ascending:false});
   if(error)throw error;
   if(!data?.length){target.innerHTML=`<p>${lang==='en'?'No services have been published yet.':lang==='ps'?'تر اوسه کوم خدمت نه دی خپور شوی.':'هنوز خدمتی ثبت نشده است.'}</p>`;return;}
-  target.innerHTML=data.map(item=>`<article class="public-service-card">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.title||'')}" loading="lazy">`:''}<div><h3>${escapeHTML(item.title||'')}</h3>${item.description?`<p>${escapeHTML(item.description)}</p>`:''}</div></article>`).join('');
+  target.innerHTML=data.map(item=>{const title=window.translateWorkshopServiceText?window.translateWorkshopServiceText(item.title||'',lang):(item.title||'');const description=window.translateWorkshopServiceText?window.translateWorkshopServiceText(item.description||'',lang):(item.description||'');return `<article class="public-service-card">${item.image_url?`<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(title)}" loading="lazy">`:''}<div><h3>${escapeHTML(title)}</h3>${description?`<p>${escapeHTML(description)}</p>`:''}</div></article>`;}).join('');
  }catch(error){target.innerHTML=`<p>${lang==='en'?'Services could not be loaded.':lang==='ps'?'د خدمتونو په بارولو کې ستونزه ده.':'بارگذاری خدمات ممکن نشد. لطفاً تنظیمات پایگاه داده را بررسی کنید.'}</p>`;console.error('Services load failed:',error);}
 }
 document.addEventListener('bost-language-change',()=>{if(document.getElementById('publicServicesList'))loadPublicServices();});
