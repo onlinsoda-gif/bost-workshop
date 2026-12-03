@@ -17,9 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- const ids={dashboard:'adminDashboard',users:'adminUsersView',roles:'adminRolesView',permissions:'adminPermissionsView',audit:'adminAuditView',widgets:'adminWidgetsView'};
- Object.entries(ids).forEach(([key,id])=>{const el=$(id);if(el)el.hidden=key!==name;});
- if(name==='widgets')loadWidgets();
+ ['dashboard','users','roles','permissions','audit'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':'AuditView'));if(el)el.hidden=k!==name;});
 }
 async function verifyOwner(){
  const {data,error}=await db.rpc('is_workshop_owner');
@@ -144,65 +142,13 @@ async function loadAudit(){
   row.append(strong,small);box.append(row);
  });
 }
-
-async function loadWidgets(){
- const box=$('adminWidgetsList');if(!box)return;
- box.textContent=t('loading');
- try{
-  await verifyOwner();
-  const {data,error}=await db.from('service_widgets').select('id,title,description,image_url,created_at').order('created_at',{ascending:false});
-  if(error)throw error;
-  box.replaceChildren();
-  if(!data?.length){box.textContent='هنوز ویجتی اضافه نشده است.';return;}
-  data.forEach(w=>{
-   const item=document.createElement('article');item.className='admin-widget-row';
-   const img=document.createElement('img');img.src=w.image_url;img.alt=w.title;
-   const info=document.createElement('div');const title=document.createElement('strong');title.textContent=w.title;
-   const desc=document.createElement('p');desc.textContent=w.description;info.append(title,desc);
-   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';
-   del.addEventListener('click',async()=>{
-    if(!confirm('این ویجت حذف شود؟'))return;
-    del.disabled=true;
-    try{
-     await verifyOwner();
-     const result=await db.from('service_widgets').delete().eq('id',w.id);
-     if(result.error)throw result.error;
-     if(w.image_path){const rm=await db.storage.from('service-widget-images').remove([w.image_path]);if(rm.error)console.warn(rm.error);}
-     await loadWidgets();msg('ویجت حذف شد.');
-    }catch(e){del.disabled=false;msg(t('failed')+e.message,true);}
-   });
-   item.append(img,info,del);box.append(item);
-  });
- }catch(e){box.textContent=t('failed')+(e.message||e);}
-}
-async function createWidget(e){
- e.preventDefault();const form=e.currentTarget,fd=new FormData(form);
- const title=String(fd.get('title')||'').trim(),description=String(fd.get('description')||'').trim(),file=fd.get('image');
- if(!title||!description||!(file instanceof File)||!file.size){msg('عنوان، تصویر و تشریحات را کامل کنید.',true);return;}
- if(!file.type.startsWith('image/')){msg('لطفاً فایل تصویری انتخاب کنید.',true);return;}
- if(file.size>5*1024*1024){msg('حجم تصویر باید کمتر از ۵ مگابایت باشد.',true);return;}
- const submit=form.querySelector('button[type=submit]');submit.disabled=true;
- try{
-  await verifyOwner();
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-  const path=crypto.randomUUID()+'.'+ext;
-  const upload=await db.storage.from('service-widget-images').upload(path,file,{contentType:file.type,upsert:false});
-  if(upload.error)throw upload.error;
-  const {data:{publicUrl}}=db.storage.from('service-widget-images').getPublicUrl(path);
-  const result=await db.from('service_widgets').insert({title,description,image_url:publicUrl,image_path:path,created_by:currentUserId});
-  if(result.error){await db.storage.from('service-widget-images').remove([path]);throw result.error;}
-  form.reset();await loadWidgets();msg('ویجت با موفقیت اضافه شد.');
- }catch(err){msg(t('failed')+(err.message||err),true);}
- finally{submit.disabled=false;}
-}
 function bind(){
- document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='widgets')loadWidgets();}));
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();}));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
- $('adminWidgetForm')?.addEventListener('submit',createWidget);
  document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;/* labels refresh on next render */}});
 }
 async function startAdmin(userId){

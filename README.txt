@@ -51,11 +51,3 @@ NOTIFICATIONS UPDATE
 - New page admin-notifications.html (button "🔔 مدیریت اعلان‌ها" in the admin panel) to
   create, edit and delete announcements in Persian / Pashto / English.
 - Run supabase/announcements.sql once in the Supabase SQL Editor.
-
-
-SERVICE WIDGETS SETUP
-1. In Supabase Dashboard > SQL Editor, run supabase/service-widgets-setup.sql.
-2. The verified workshop owner can open Management > Widget Management.
-3. Add a title, image (up to 5 MB), and description, then save.
-4. Visitors open Our Services to see the published widgets; each widget opens on its own page with its full description.
-5. Database and Storage policies allow public read access only; create/update/delete are restricted to the verified workshop owner.

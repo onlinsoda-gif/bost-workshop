@@ -34,7 +34,6 @@
     <button type="button" data-admin-tab="roles">نقش‌ها</button>
     <button type="button" data-admin-tab="permissions">سطح دسترسی</button>
     <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
-    <button type="button" data-admin-tab="widgets">مدیریت ویجت‌ها</button>
     <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
   </nav>
   <div id="adminDashboard" class="admin-view">
@@ -63,17 +62,6 @@
     <select id="adminPermissionRole"></select>
     <div id="adminPermissionList"></div>
     <button id="adminSavePermissions" class="primary" type="button">ذخیره مجوزها</button>
-  </div>
-  <div id="adminWidgetsView" class="admin-view" hidden>
-    <h3>افزودن ویجت جدید</h3>
-    <form id="adminWidgetForm" class="admin-widget-form">
-      <label>عنوان ویجت<input name="title" type="text" maxlength="120" required placeholder="عنوان ویجت"></label>
-      <label>تصویر ویجت<input name="image" type="file" accept="image/*" required></label>
-      <label>تشریحات ویجت<textarea name="description" rows="5" maxlength="5000" required placeholder="تشریحات کامل برای کاربران"></textarea></label>
-      <button class="primary" type="submit">افزودن ویجت</button>
-    </form>
-    <h3>ویجت‌های ثبت‌شده</h3>
-    <div id="adminWidgetsList" aria-live="polite">در حال بارگذاری...</div>
   </div>
   <div id="adminAuditView" class="admin-view" hidden>
     <h3>تاریخچه فعالیت‌ها</h3><div id="adminAudit">در حال بارگذاری...</div>
