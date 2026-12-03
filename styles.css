@@ -732,3 +732,25 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 .oil-log{padding:5px 0 16px;direction:rtl}.oil-log-date-row,.oil-log-entry-row{display:grid;gap:9px;align-items:end;margin-bottom:12px}.oil-log-date-row{grid-template-columns:1fr 1fr}.oil-log-entry-row{grid-template-columns:repeat(3,minmax(0,1fr))}.oil-log label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px;font-weight:700}.oil-log input{width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;border:1px solid #d7dfe8;border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:14px;text-align:center;direction:ltr}.oil-log input:focus{outline:2px solid #f28a1340;border-color:var(--orange)}.oil-log input[readonly]{background:#eef6ff;border-color:#93c5fd;font-weight:800}.oil-log-save{display:block;width:100%;min-height:46px;white-space:nowrap;padding:10px 14px;margin:2px 0 12px;background:#16a34a!important;border-color:#16a34a!important}.oil-log h3{margin:20px 0 10px;color:var(--navy);font-size:15px}.oil-log-list{display:grid;gap:9px}.oil-log-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #e3eaf1;border-radius:11px;background:#fff}.oil-log-info{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px}.oil-log-info strong{color:var(--navy);font-size:13px}.oil-log-info b{color:var(--navy);direction:ltr;unicode-bidi:isolate}.oil-log-delete{flex:0 0 auto;padding:7px 10px;border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.oil-log-empty{font-size:13px}
 [dir=ltr] .oil-log{direction:ltr}
 @media(max-width:420px){.oil-log-entry-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.oil-log-entry-row label{font-size:10px}.oil-log-entry-row input{padding:9px 4px;font-size:12px}}
+
+/* Improved spacing and compact current-mileage field in the home service checklist */
+.service-checklist-home .service-mileage-fields{
+  grid-template-columns:minmax(0, 42%) minmax(0, 1fr);
+  column-gap:16px;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields>.service-current-mileage-field{
+  width:100%;
+  min-width:0;
+  grid-column:1;
+}
+.service-checklist-home .service-mileage-fields>.service-oil-status{
+  grid-column:2;
+  min-width:0;
+}
+@media(max-width:380px){
+  .service-checklist-home .service-mileage-fields{
+    grid-template-columns:minmax(0, 42%) minmax(0, 1fr);
+    column-gap:12px;
+  }
+}
