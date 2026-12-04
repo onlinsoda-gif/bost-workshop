@@ -16,9 +16,12 @@
 <label><span id="postImageLabel">لینک عکس (اختیاری)</span><input name="image_url" type="url" placeholder="https://..."></label>
 <button class="primary" id="publishButton" type="submit">انتشار پست</button>
 <p id="postMessage" role="status"></p>
-</form></section>
+</form><button class="primary" id="translateOldPosts" type="button" hidden>ترجمه پست‌های قدیمی</button>
+<p id="translationMessage" role="status"></p>
+</section>
 <div class="posts-list-head"><h2 id="listTitle">تازه‌ترین فعالیت‌ها</h2><span id="postsCount"></span></div>
 <section id="postsList" class="posts-list" aria-live="polite"><p id="loadingText">در حال بارگذاری...</p></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="posts.js?v=10"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="posts.js?v=11"></script>
+<script src="site-i18n.js?v=1"></script>
 </body></html>

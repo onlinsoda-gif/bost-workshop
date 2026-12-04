@@ -1,0 +1,28 @@
+BOST WORKSHOP — Multilingual posts setup
+
+What changed
+- Posts now store translations for Dari (fa), Pashto (ps), and English (en).
+- Visitors see the selected language's version of each post.
+- New posts are translated automatically after publishing.
+- Admins can translate existing posts using the "Translate old posts" button.
+- Existing design and page URL are retained.
+
+Required one-time Supabase setup
+1. Open Supabase Dashboard > SQL Editor.
+2. Run supabase/workshop-posts-multilingual.sql against the existing project.
+   (For a new database, supabase/workshop-posts.sql also includes the new columns.)
+3. Deploy the Edge Function:
+   supabase functions deploy translate-workshop-posts
+4. Configure the Edge Function secret:
+   supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY
+   Optional model override:
+   supabase secrets set OPENAI_TRANSLATION_MODEL=gpt-4.1-mini
+5. Open the website's posts page as an administrator and click "Translate old posts".
+   Keep the page open until it reports completion.
+
+Important
+- Translation requires a valid OpenAI API key and API billing/usage allowance.
+- The API key is stored only as a Supabase Edge Function secret; never put it in browser JavaScript.
+- Existing posts are assumed to have been originally written in Dari. New posts use the language selected in the post editor as their source language.
+- If translation service is temporarily unavailable, the original post remains saved and visible; an administrator can click "Translate old posts" again to retry.
+- Backups of the original edited files are in backup-before-multilingual/.

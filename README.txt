@@ -80,3 +80,34 @@ CLOUDFLARE WORKERS AI AUTO-TRANSLATION (NEW)
 - If the project has been deployed from dashboard-only settings without the
   Wrangler config being used, connect this repository build to the updated
   root configuration and deploy. Do not remove the existing Supabase RLS.
+
+FULL-SITE LANGUAGE LAYER (fa / ps / en)
+- A shared site-i18n.js layer is now loaded on every HTML page, including the
+  home page, posts, profile, admin pages, announcements and the lucky wheel.
+- The language preference is shared through localStorage keys
+  bostPreferredLanguage and bostAuthLanguage, so the selected language follows
+  the visitor between pages.
+- Existing page-specific dictionaries remain in place for the home dashboard,
+  authentication, posts and profile. The shared layer covers common static
+  controls and the wheel/admin screens without changing page layout.
+- Existing user-entered content (names, vehicle make/model, plate numbers,
+  expense descriptions and custom wheel prizes) is intentionally not changed.
+  To show user-generated post/announcement/service content in all languages,
+  the corresponding record must have its fa/ps/en fields saved; do not translate
+  identifiers, names, plates, or financial amounts.
+- The shared dictionary is finite and does not provide an external AI translation
+  service. Add translations to site-i18n.js for any new static UI wording.
+- A backup of source files before this pass is in backup-before-full-site-i18n/.
+
+POST TRANSLATIONS — REQUIRED SETUP
+- Run supabase/workshop-posts-multilingual.sql in the existing Supabase project.
+- Deploy the translation function:
+  supabase functions deploy translate-workshop-posts
+- Set the server-side secret (never place this key in browser files):
+  supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY
+- Optional model override:
+  supabase secrets set OPENAI_TRANSLATION_MODEL=gpt-4.1-mini
+- New posts are saved first, then the Edge Function creates and stores fa/ps/en
+  translations. If translation fails, the original post remains published.
+- Existing posts are treated as Dari and can be translated from the admin-only
+  "Translate old posts" button on the posts page.
