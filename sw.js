@@ -1,8 +1,105 @@
-/* BOST WORKSHOP service worker: static asset shell + Web Push display */
-const CACHE = 'bost-workshop-shell-v2';
-const CORE = ['./', './index.html', './manifest.json'];
-self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
-self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', event => { if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return; event.respondWith(fetch(event.request).catch(() => caches.match(event.request))); });
-self.addEventListener('push', event => { let data = {}; try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data?.text() || '' }; } const title = data.title || 'BOST WORKSHOP'; const options = { body: data.body || 'اطلاعیه جدیدی از بست ورکشاپ دارید.', icon: data.icon || './assets/banner.jpg', badge: data.badge || './assets/banner.jpg', data: { url: data.url || './index.html' }, tag: data.tag || 'bost-workshop-notification', renotify: false }; event.waitUntil(self.registration.showNotification(title, options)); });
-self.addEventListener('notificationclick', event => { event.notification.close(); const target = new URL(event.notification.data?.url || './index.html', self.location.origin).href; event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => { for (const client of list) { if (client.url.startsWith(self.location.origin) && 'focus' in client) { client.navigate(target); return client.focus(); } } return clients.openWindow(target); })); });
+/* BOST WORKSHOP offline support + Web Push notifications */
+const CACHE = 'bost-workshop-offline-v3';
+const CORE = [
+  './', './index.html', './admin.html', './admin-notifications.html',
+  './posts.html', './profile.html', './wheel/index.html', './manifest.json',
+  './styles.css', './posts.css', './profile.css',
+  './app.js', './auth.js', './admin-panel.js', './admin-notifications.js',
+  './notifications-bell.js', './posts.js', './profile.js', './pwa.js',
+  './service-dictionary.js', './service-widgets.js', './services-admin.js',
+  './supabase-config.js', './assets/icon-192.png', './assets/icon-512.png',
+  './assets/banner.jpg', './assets/whatsapp-business.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(CORE.map(async path => {
+      try {
+        const response = await fetch(path, { cache: 'reload' });
+        if (response.ok) await cache.put(path, response);
+      } catch (_) { /* keep installing; unavailable files can be cached later */ }
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('bost-workshop-') && key !== CACHE).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // Supabase and other online services need internet.
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        return (await caches.match(request, { ignoreSearch: true })) ||
+          (await caches.match('./index.html')) ||
+          new Response('برای بازشدن این صفحه، ابتدا یک‌بار با اینترنت آن را باز کنید.', {
+            status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+      }
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (_) {
+      return new Response('', { status: 504, statusText: 'Offline' });
+    }
+  })());
+});
+
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch (_) { data = { body: event.data?.text() || '' }; }
+  const title = data.title || 'BOST WORKSHOP';
+  const options = {
+    body: data.body || 'اطلاعیه جدیدی از بست ورکشاپ دارید.',
+    icon: data.icon || './assets/icon-192.png',
+    badge: data.badge || './assets/icon-192.png',
+    data: { url: data.url || './index.html' },
+    tag: data.tag || 'bost-workshop-notification',
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || './index.html', self.location.origin).href;
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const client of list) {
+      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+        client.navigate(target);
+        return client.focus();
+      }
+    }
+    return clients.openWindow(target);
+  }));
+});
