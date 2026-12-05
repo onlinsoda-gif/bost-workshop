@@ -8,24 +8,46 @@
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
   function refreshInstall() {
-    const supported = 'serviceWorker' in navigator;
     if (isStandalone()) { installBox.hidden = true; return; }
-    if (!supported) { installBox.hidden = true; return; }
-    installBox.hidden = false;
+    // Keep the install card visible on supported browsers, even before
+    // Chrome dispatches beforeinstallprompt (which can arrive later).
+    installBox.hidden = !('serviceWorker' in navigator);
     if (installPrompt) {
-      $('pwaPromptText').textContent = 'برای نصب سریع BOST WORKSHOP روی دکمه زیر بزنید.';
-      installButton.textContent = 'نصب اپلیکیشن';
+      $('pwaPromptText').textContent = 'برای نصب مستقیم BOST WORKSHOP روی دکمه زیر بزنید.';
     } else {
-      $('pwaPromptText').textContent = 'اگر دکمه نصب مستقیم نمایش داده نشد، از منوی مرورگر گزینهٔ Install app یا Add to Home Screen را انتخاب کنید.';
-      installButton.textContent = 'راهنمای نصب';
+      $('pwaPromptText').textContent = 'روی «نصب اپلیکیشن» بزنید. اگر پنجره نصب باز نشد، این مرورگر فعلاً نصب مستقیم را پشتیبانی نمی‌کند؛ در Chrome اندروید از منوی مرورگر گزینه Install app را انتخاب کنید.';
     }
+    installButton.textContent = '⬇ نصب اپلیکیشن';
   }
-  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; refreshInstall(); });
-  window.addEventListener('appinstalled', () => { installPrompt = null; installBox.hidden = true; });
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    refreshInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    installBox.hidden = true;
+  });
   installButton?.addEventListener('click', async () => {
-    if (!installPrompt) { $('pwaPromptText').textContent = 'در مرورگر موبایل، منوی سه‌نقطه را باز کنید و گزینهٔ Install app یا Add to Home Screen را بزنید.'; return; }
-    installPrompt.prompt();
-    try { await installPrompt.userChoice; } finally { installPrompt = null; refreshInstall(); }
+    if (!installPrompt) {
+      $('pwaPromptText').textContent = 'برای نصب مستقیم، سایت را با Google Chrome در اندروید باز کنید. سپس از منوی مرورگر گزینه Install app یا نصب برنامه را انتخاب کنید. اگر گزینه وجود ندارد، چند لحظه بعد دوباره امتحان کنید.';
+      return;
+    }
+    const promptEvent = installPrompt;
+    installPrompt = null;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome === 'accepted') {
+        $('pwaPromptText').textContent = 'درخواست نصب پذیرفته شد. کمی صبر کنید تا نصب کامل شود.';
+      } else {
+        $('pwaPromptText').textContent = 'نصب انجام نشد. هر زمان خواستید دوباره روی نصب اپلیکیشن بزنید.';
+      }
+    } catch (error) {
+      $('pwaPromptText').textContent = 'پنجره نصب باز نشد. سایت را با Google Chrome در اندروید باز کنید و دوباره تلاش کنید.';
+      console.warn('BOST PWA install prompt:', error);
+    }
+    refreshInstall();
   });
   async function setup() {
     if (!('serviceWorker' in navigator)) return;
