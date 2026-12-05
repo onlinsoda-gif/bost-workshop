@@ -17,8 +17,7 @@ function render(){
  items.forEach(a=>{
   const el=document.createElement('article');el.className='an-item';
   const small=document.createElement('small');small.textContent=solar(a.created_at);el.append(small);
-  const preferred=srcLang();
-  const k=a['title_'+preferred]?preferred:(['fa','ps','en'].find(k=>a['title_'+k])||'fa');
+  const k=['fa','ps','en'].find(k=>a['title_'+k])||'fa';
   const r=document.createElement('div');r.className='an-row';
   const b=document.createElement('b');b.textContent=a['title_'+k];r.append(b);
   if(a['body_'+k])r.append(document.createElement('br'),document.createTextNode(a['body_'+k]));
@@ -36,7 +35,6 @@ async function load(){
  if(error){$('anList').textContent='خطا: '+error.message+' — آیا فایل supabase/announcements.sql اجرا شده است؟';return;}
  items=data||[];render();
 }
-document.addEventListener('bost-site-language-change',()=>render());
 function startEdit(a){
  editingId=a.id;const f=$('anForm');
  const l=['fa','ps','en'].find(k=>a['title_'+k])||'fa';
