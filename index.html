@@ -23,6 +23,14 @@
 <span class="notification-badge" aria-hidden="true"></span>
 </button>
 </div><div class="dropdown-wrap account-menu"><button class="dropdown-trigger menu-trigger" id="menuTrigger" aria-expanded="false"><span class="hamburger">☰</span></button><div class="dropdown-pop menu-pop hidden" id="menuPop"><button data-action="home" data-t="home">صفحه اصلی</button><button data-action="services" data-t="services">خدمات ما</button><button data-action="posts" data-t="posts">اخبار و فعالیت‌های ورکشاپ</button><button data-action="register" data-t="addVehicle">ثبت موتر من</button><button data-action="profile" data-t="profile">پروفایل</button><button data-action="admin" data-t="admin" hidden>مدیریت ورکشاپ</button><button data-action="logout" data-t="logout">خروج</button></div></div></div>
+<section id="pwaPrompt" class="pwa-prompt" hidden aria-live="polite">
+  <div><strong id="pwaPromptTitle">اپلیکیشن BOST WORKSHOP را نصب کنید</strong><p id="pwaPromptText">برای دسترسی آسان‌تر، اپلیکیشن را به صفحه اصلی موبایل اضافه کنید.</p></div>
+  <button type="button" id="pwaInstallButton" class="primary">نصب اپلیکیشن</button>
+</section>
+<section id="pushPrompt" class="pwa-prompt" hidden aria-live="polite">
+  <div><strong>فعال‌سازی اعلان‌های موبایلی</strong><p id="pushPromptText">برای دریافت اطلاعیه‌های ورکشاپ، اجازه ارسال اعلان را فعال کنید.</p></div>
+  <button type="button" id="pushEnableButton" class="primary">فعال‌سازی اعلان</button>
+</section>
 <p class="workshop-address" id="workshopAddress">آدرس: لشکرگاه، منار چوک، بغل استیشن برق</p>
 <div class="user-greeting hidden" id="userGreeting" dir="rtl" aria-live="polite"><span class="user-greeting-name" id="greetingName"></span><span class="user-greeting-phone" id="greetingPhone" dir="auto"></span></div>
 <div class="breaking-news" id="breakingNews" role="status" aria-live="polite"><span class="breaking-news-label" data-t="breakingNewsLabel">خبر فوری</span><div class="breaking-news-viewport"><a class="breaking-news-text" id="breakingNewsText" href="posts.html" dir="rtl">هنوز خبری ثبت نشده است</a></div></div>
@@ -196,4 +204,4 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=20"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=19"></script><script src="auth.js?v=15"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=20"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=19"></script><script src="auth.js?v=15"></script><script src="pwa.js?v=1"></script></body></html>

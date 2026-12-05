@@ -1,0 +1,8 @@
+/* BOST WORKSHOP service worker: static asset shell + Web Push display */
+const CACHE = 'bost-workshop-shell-v1';
+const CORE = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
+self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', event => { if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return; event.respondWith(fetch(event.request).catch(() => caches.match(event.request))); });
+self.addEventListener('push', event => { let data = {}; try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data?.text() || '' }; } const title = data.title || 'BOST WORKSHOP'; const options = { body: data.body || 'اطلاعیه جدیدی از بست ورکشاپ دارید.', icon: data.icon || './assets/banner.jpg', badge: data.badge || './assets/banner.jpg', data: { url: data.url || './index.html' }, tag: data.tag || 'bost-workshop-notification', renotify: false }; event.waitUntil(self.registration.showNotification(title, options)); });
+self.addEventListener('notificationclick', event => { event.notification.close(); const target = new URL(event.notification.data?.url || './index.html', self.location.origin).href; event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => { for (const client of list) { if (client.url.startsWith(self.location.origin) && 'focus' in client) { client.navigate(target); return client.focus(); } } return clients.openWindow(target); })); });

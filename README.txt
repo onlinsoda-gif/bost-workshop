@@ -80,3 +80,20 @@ CLOUDFLARE WORKERS AI AUTO-TRANSLATION (NEW)
 - If the project has been deployed from dashboard-only settings without the
   Wrangler config being used, connect this repository build to the updated
   root configuration and deploy. Do not remove the existing Supabase RLS.
+
+
+PWA INSTALL + DEVICE PUSH SUBSCRIPTION (ADDED)
+- index.html loads pwa.js. The script registers sw.js, offers browser installation
+  when supported, and asks signed-in users for notification permission.
+- Each device subscription is saved to public.push_subscriptions under the
+  authenticated user's UUID. RLS allows users to manage only their own rows.
+- Run supabase/push-notifications.sql in the same Supabase project.
+- Before enabling subscriptions, insert the PUBLIC VAPID key into
+  public.push_settings (id=1). Keep the VAPID PRIVATE key secret; never put it
+  in the website or SQL.
+- This update registers subscriptions and displays incoming push payloads in
+  sw.js. A trusted server-side Web Push sender (VAPID signing + payload
+  encryption) is still required before admin announcements can be delivered
+  to devices. Do not expose a Supabase service_role key in browser code.
+- Installation detection is best-effort: browsers do not expose a universal
+  reliable API to inspect every installed app state.

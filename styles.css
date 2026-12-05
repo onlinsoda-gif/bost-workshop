@@ -811,3 +811,9 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 #serviceAdminForm label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #serviceAdminForm button{align-self:center}
 @media(max-width:560px){#serviceAdminForm{grid-template-columns:1fr}.admin-service-row{align-items:flex-start;flex-wrap:wrap}.admin-service-actions{width:100%}}
+
+
+/* PWA install and push permission prompts */
+.pwa-prompt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #f0c58d;border-radius:14px;background:#fff8ed;color:#263238}
+.pwa-prompt[hidden]{display:none!important}.pwa-prompt p{margin:5px 0 0;font-size:.9rem;color:#59636b}.pwa-prompt button{flex-shrink:0;white-space:nowrap}
+@media(max-width:600px){.pwa-prompt{align-items:stretch;flex-direction:column}.pwa-prompt button{width:100%}}
