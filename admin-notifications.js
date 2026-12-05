@@ -62,7 +62,7 @@ async function tr(text,from,to){
 async function submit(e){
  e.preventDefault();
  const f=e.currentTarget,src=srcLang();
- const title=f.elements.title.value.trim(),body=f.elements.body.value.trim();
+ const title=f.elements.title.value.trim(),body=f.elements.body.value.trim(),targetUserId=(f.elements.target_user_id?.value||'').trim();
  if(!title)return;
  const btn=$('anSave');btn.disabled=true;msg('در حال ترجمه و ارسال...');
  const row={};
@@ -74,9 +74,18 @@ async function submit(e){
   catch(err){failed=true;}
  }
  try{
+  const isNew=!editingId;
   const q=editingId?db.from('app_announcements').update(row).eq('id',editingId):db.from('app_announcements').insert({...row,created_by:userId});
   const {error}=await q;if(error)throw error;
-  msg(failed?'ارسال شد، اما ترجمهٔ برخی زبان‌ها انجام نشد.':'اعلان ارسال شد.',failed);
+  let pushNote='';
+  if(isNew){
+   const {data:{session}}=await db.auth.getSession();
+   const pushResponse=await fetch('/api/push/send',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title:row['title_'+src]||title,body:row['body_'+src]||body,target_user_id:targetUserId||null,url:'/index.html',translations:{fa:{title:row.title_fa,body:row.body_fa},ps:{title:row.title_ps,body:row.body_ps},en:{title:row.title_en,body:row.body_en}}})});
+   const pushResult=await pushResponse.json().catch(()=>({}));
+   if(!pushResponse.ok) pushNote=' اعلان داخلی ثبت شد، اما ارسال موبایلی انجام نشد: '+(pushResult.error||pushResponse.status);
+   else pushNote=` اعلان موبایلی: ${pushResult.sent} موفق، ${pushResult.failed} ناموفق از ${pushResult.total} دستگاه.`;
+  }
+  msg((failed?'ثبت شد، اما ترجمهٔ برخی زبان‌ها انجام نشد.':'اعلان ثبت شد.')+pushNote,failed||!!pushNote.includes('انجام نشد'));
   resetForm();await load();
  }catch(err){msg('خطا: '+(err.message||err),true);}
  finally{btn.disabled=false;}

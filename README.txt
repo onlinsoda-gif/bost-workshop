@@ -97,3 +97,49 @@ PWA INSTALL + DEVICE PUSH SUBSCRIPTION (ADDED)
   to devices. Do not expose a Supabase service_role key in browser code.
 - Installation detection is best-effort: browsers do not expose a universal
   reliable API to inspect every installed app state.
+
+
+PUSH SENDING — COMPLETE WORKER INTEGRATION
+1. Install dependencies at the project root: npm install. This installs the
+   Web-Crypto-based @block65/webcrypto-web-push library used by Cloudflare
+   Workers. Do not use the Node-only `web-push` package in this Worker.
+2. In the SAME Supabase project, run the complete updated
+   supabase/push-notifications.sql file in SQL Editor. It creates the device
+   subscription tables and two admin-only RPC functions used by the Worker.
+   The RPC functions verify public.is_workshop_admin() before returning any
+   subscriptions or pruning an expired endpoint.
+3. Insert/update the public VAPID key in Supabase (public key only):
+   insert into public.push_settings (id, vapid_public_key)
+   values (1, 'PASTE_PUBLIC_VAPID_KEY_HERE')
+   on conflict (id) do update set vapid_public_key = excluded.vapid_public_key,
+   updated_at = now();
+4. Configure Cloudflare Worker Settings > Variables and Secrets:
+   SUPABASE_URL = same URL in supabase-config.js
+   SUPABASE_ANON_KEY = same publishable/anon key in supabase-config.js
+   VAPID_PUBLIC_KEY = same public key stored in Supabase
+   VAPID_PRIVATE_KEY = private VAPID key (Secret; never expose it)
+   VAPID_SUBJECT = mailto:your-real-contact@example.com (or an https URL)
+   Keep AI binding enabled for the existing translation route.
+5. From the project root, deploy with: npx wrangler deploy
+   Ensure this deployment uses wrangler.jsonc and the root package.json.
+6. Sign in as a Supabase user, enable notifications on each device, and check
+   that a row appears in public.push_subscriptions. iPhone/iPad requires the
+   site to be added to the Home Screen and opened as the installed web app;
+   browser/OS support and permission settings still apply.
+7. Sign in as an account for which public.is_workshop_admin() returns true.
+   Open admin-notifications.html and send a new announcement. By default it
+   targets all subscribed devices. Optionally enter a user's Supabase UUID to
+   target that user's devices only. Editing an old announcement does not resend
+   a push. The admin page reports successful/failed delivery counts.
+
+SECURITY NOTES
+- Never put VAPID_PRIVATE_KEY or Supabase service_role in browser files, SQL,
+  GitHub, or screenshots. The Worker uses the administrator's short-lived
+  Supabase access token and the public anon key; admin-only SECURITY DEFINER
+  RPCs are guarded by public.is_workshop_admin().
+- The public key in Supabase must match VAPID_PUBLIC_KEY in Cloudflare exactly.
+  If you rotate the VAPID pair, users must subscribe again on each device.
+- Push services may accept a message but cannot guarantee that the OS displays
+  it; delivery depends on browser, device, network, and notification settings.
+- Test first with a single administrator device. Review Cloudflare Worker logs
+  and Supabase rows if sending reports failures.
