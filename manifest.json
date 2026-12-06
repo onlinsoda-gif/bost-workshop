@@ -1,6 +1,6 @@
 {
-  "name": "BOST WORKSHOP",
-  "short_name": "BOST",
+  "name": "بست ورکشاپ",
+  "short_name": "بست ورکشاپ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -19,5 +19,9 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "./",
+  "description": "اپلیکیشن رسمی بست ورکشاپ برای خدمات و اطلاعات ورکشاپ",
+  "lang": "fa-AF",
+  "dir": "rtl"
 }
