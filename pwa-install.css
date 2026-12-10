@@ -1,0 +1,11 @@
+/* Install-app prompt */
+.install-app-prompt{position:fixed;z-index:1200;inset:auto 14px 14px;max-width:560px;margin-inline:auto;padding:16px;border:1px solid #f0c27d;border-radius:16px;background:#fff;box-shadow:0 12px 38px rgba(0,0,0,.2);color:#20242a;direction:rtl}
+.install-app-prompt[hidden]{display:none!important}
+.install-app-copy strong{display:block;font-size:16px;margin-bottom:6px}
+.install-app-copy p{margin:0 0 10px;line-height:1.7;font-size:14px}
+.install-app-help{padding:10px;border-radius:10px;background:#fff6e8;color:#50330d}
+.install-app-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.install-app-actions button{min-height:42px;padding:9px 16px;border:0;border-radius:9px;font:inherit;cursor:pointer}
+.install-app-actions .primary{background:#f28a13;color:#fff}
+.install-app-later{background:#f1f2f4;color:#30343a}
+@media(min-width:700px){.install-app-prompt{inset:auto 24px 24px auto}}

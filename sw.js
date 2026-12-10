@@ -3,8 +3,8 @@ const CACHE = 'bost-workshop-offline-v7';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
-  './styles.css', './posts.css', './profile.css',
-  './app.js?v=21', './auth.js', './admin-panel.js', './admin-notifications.js',
+  './styles.css', './pwa-install.css', './pwa-install.js', './posts.css', './profile.css',
+  './app.js', './auth.js', './admin-panel.js', './admin-notifications.js',
   './notifications-bell.js', './posts.js', './profile.js', './pwa.js',
   './service-dictionary.js', './service-widgets.js', './services-admin.js',
   './supabase-config.js', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/favicon-48.png', './assets/apple-touch-icon.png',
