@@ -143,3 +143,19 @@ SECURITY NOTES
   it; delivery depends on browser, device, network, and notification settings.
 - Test first with a single administrator device. Review Cloudflare Worker logs
   and Supabase rows if sending reports failures.
+
+
+EMAIL ANNOUNCEMENTS — RESEND
+- The admin announcement form now sends both Web Push and email when a new
+  announcement is created. Email is sent through Resend from the Cloudflare
+  Worker; no provider secret is exposed in browser files.
+- Add these Worker secrets/variables in Cloudflare Settings > Variables and
+  Secrets: SUPABASE_SERVICE_ROLE_KEY (Secret), RESEND_API_KEY (Secret), and
+  EMAIL_FROM (verified sender, e.g. Bost Workshop <notice@your-domain.com>).
+  Keep the existing SUPABASE_URL, SUPABASE_ANON_KEY, VAPID_* values and AI
+  binding unchanged. Never commit service-role or Resend keys.
+- Verify the sender domain in Resend before sending. The Worker emails confirmed
+  Supabase Auth users; an optional target user UUID sends only to that account.
+  The email endpoint also requires a valid signed-in workshop administrator.
+- Existing app_announcements rows remain in Supabase even if an email or push
+  delivery fails; the admin UI reports those delivery outcomes separately.
