@@ -6,6 +6,13 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><link rel="stylesheet" href="styles.css?v=20">\n<link rel="stylesheet" href="pwa-install.css?v=1">
+<script>
+try {
+  if (sessionStorage.getItem('bostWorkshopIntroShown') === '1') {
+    document.documentElement.classList.add('intro-seen');
+  }
+} catch (_) {}
+</script>
 </head><body>
 <div id="introScreen" class="intro-screen" role="dialog" aria-label="مقدمه بست ورکشاپ">
   <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto">
@@ -228,6 +235,13 @@
   const skip = document.getElementById('introSkip');
   const sound = document.getElementById('introSound');
   if (!screen || !video) return;
+  if (document.documentElement.classList.contains('intro-seen')) {
+    screen.remove();
+    return;
+  }
+  try {
+    sessionStorage.setItem('bostWorkshopIntroShown', '1');
+  } catch (_) {}
   document.body.classList.add('intro-active');
   let closed = false;
   const closeIntro = () => {

@@ -827,3 +827,6 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 .intro-actions { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); display: flex; justify-content: space-between; gap: 10px; pointer-events: none; }
 .intro-button { pointer-events: auto; border: 0; border-radius: 10px; padding: 11px 17px; color: #fff; background: rgba(45,45,45,.82); font: inherit; font-size: 14px; cursor: pointer; }
 .intro-skip { background: #f28a13; font-weight: 700; }
+
+/* Do not replay the intro after navigating between app pages in the same session. */
+.intro-seen .intro-screen { display: none !important; }
