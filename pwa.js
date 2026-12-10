@@ -1,36 +1,13 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const installBox = $('pwaPrompt'), installButton = $('pwaInstallButton');
   const pushBox = $('pushPrompt'), pushButton = $('pushEnableButton');
-  if (!installBox || !pushBox) return;
-  let installPrompt = null, db = null, currentUser = null;
-  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (!pushBox) return;
+  let db = null, currentUser = null;
   const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
-  function refreshInstall() {
-    const supported = 'serviceWorker' in navigator;
-    if (isStandalone()) { installBox.hidden = true; return; }
-    if (!supported) { installBox.hidden = true; return; }
-    installBox.hidden = false;
-    if (installPrompt) {
-      $('pwaPromptText').textContent = 'برای نصب سریع BOST WORKSHOP روی دکمه زیر بزنید.';
-      installButton.textContent = 'نصب اپلیکیشن';
-    } else {
-      $('pwaPromptText').textContent = 'اگر دکمه نصب مستقیم نمایش داده نشد، از منوی مرورگر گزینهٔ Install app یا Add to Home Screen را انتخاب کنید.';
-      installButton.textContent = 'راهنمای نصب';
-    }
-  }
-  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; refreshInstall(); });
-  window.addEventListener('appinstalled', () => { installPrompt = null; installBox.hidden = true; });
-  installButton?.addEventListener('click', async () => {
-    if (!installPrompt) { $('pwaPromptText').textContent = 'در مرورگر موبایل، منوی سه‌نقطه را باز کنید و گزینهٔ Install app یا Add to Home Screen را بزنید.'; return; }
-    installPrompt.prompt();
-    try { await installPrompt.userChoice; } finally { installPrompt = null; refreshInstall(); }
-  });
   async function setup() {
     if (!('serviceWorker' in navigator)) return;
     try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { console.warn('BOST service worker registration failed:', e); }
-    refreshInstall();
     if (!window.supabase?.createClient || !window.BOST_SUPABASE_URL || !window.BOST_SUPABASE_ANON_KEY) return;
     db = window.supabase.createClient(window.BOST_SUPABASE_URL, window.BOST_SUPABASE_ANON_KEY);
     const { data: { session } } = await db.auth.getSession();
