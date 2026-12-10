@@ -2,10 +2,9 @@
   'use strict';
   const box = document.getElementById('installAppPrompt');
   const installButton = document.getElementById('installAppButton');
-  const laterButton = document.getElementById('installAppLater');
   const text = document.getElementById('installAppText');
   const help = document.getElementById('installAppHelp');
-  if (!box || !installButton || !laterButton) return;
+  if (!box || !installButton) return;
 
   let installEvent = null;
   const isInstalled = () =>
@@ -62,10 +61,6 @@
     installButton.textContent = 'راهنمای نصب';
   });
 
-  laterButton.addEventListener('click', () => {
-    sessionStorage.setItem('bostInstallPromptDismissed', '1');
-    hide();
-  });
 
   // Show a clear invitation even when the browser does not dispatch beforeinstallprompt.
   if (!isInstalled()) window.setTimeout(show, 1800);
