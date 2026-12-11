@@ -23,5 +23,11 @@
   "id": "./",
   "description": "اپلیکیشن رسمی بست ورکشاپ برای خدمات و اطلاعات ورکشاپ",
   "lang": "fa-AF",
-  "dir": "rtl"
+  "dir": "rtl",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "./manifest.json"
+    }
+  ]
 }

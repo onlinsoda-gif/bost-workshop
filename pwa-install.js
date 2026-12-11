@@ -7,53 +7,78 @@
   const help = document.getElementById('installAppHelp');
   if (!box || !installButton) return;
 
-  const INSTALLED_KEY = 'bostAppInstalled';
+  const INSTALL_FLAG = 'bostAppInstalled';
   let installEvent = null;
+  let installed = false;
+  let checking = false;
 
   const isStandalone = () =>
     window.matchMedia?.('(display-mode: standalone)').matches ||
     window.matchMedia?.('(display-mode: fullscreen)').matches ||
     window.navigator.standalone === true;
 
-  const readInstalledFlag = () => {
-    try { return localStorage.getItem(INSTALLED_KEY) === '1'; }
-    catch (_) { return false; }
-  };
-
-  const markInstalled = () => {
-    try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (_) {}
-    box.hidden = true;
-  };
-
-  const isInstalled = () => isStandalone() || readInstalledFlag();
-
   const hide = () => { box.hidden = true; };
-  const show = () => {
-    if (isInstalled() || sessionStorage.getItem('bostInstallPromptDismissed') === '1') {
+
+  // Chrome Android can detect an installed PWA through the related-apps API.
+  // The manifest declares this PWA as its own related web app.
+  async function checkInstalled() {
+    if (isStandalone()) return true;
+
+    if (typeof navigator.getInstalledRelatedApps === 'function') {
+      try {
+        const relatedApps = await navigator.getInstalledRelatedApps();
+        const found = Array.isArray(relatedApps) &&
+          relatedApps.some(app => app && app.platform === 'webapp');
+        try {
+          if (found) localStorage.setItem(INSTALL_FLAG, '1');
+          else localStorage.removeItem(INSTALL_FLAG);
+        } catch (_) {}
+        return found;
+      } catch (error) {
+        console.warn('BOST installed-app check:', error);
+      }
+    }
+
+    // Fallback for browsers that do not support getInstalledRelatedApps().
+    try { return localStorage.getItem(INSTALL_FLAG) === '1'; }
+    catch (_) { return false; }
+  }
+
+  async function refreshInstallPrompt() {
+    if (checking) return;
+    checking = true;
+    const alreadyInstalled = await checkInstalled();
+    checking = false;
+
+    installed = alreadyInstalled;
+    if (installed) {
       hide();
+      installEvent = null;
       return;
     }
-    box.hidden = false;
-  };
 
-  // If Chrome offers installation again, the app is not currently installed.
+    // Show only after the installed-app check has completed.
+    box.hidden = false;
+  }
+
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     installEvent = event;
-    try { localStorage.removeItem(INSTALLED_KEY); } catch (_) {}
     installButton.textContent = 'نصب اپلیکیشن';
-    if (help) help.hidden = true;
-    show();
+    refreshInstallPrompt();
   });
 
   window.addEventListener('appinstalled', () => {
+    installed = true;
     installEvent = null;
-    markInstalled();
+    try { localStorage.setItem(INSTALL_FLAG, '1'); } catch (_) {}
+    hide();
   });
 
   installButton.addEventListener('click', async () => {
-    if (isStandalone()) {
-      markInstalled();
+    if (await checkInstalled()) {
+      installed = true;
+      hide();
       return;
     }
 
@@ -64,9 +89,9 @@
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
         if (choice?.outcome === 'accepted') {
-          // Remember the successful install choice so a Chrome refresh
-          // does not show the invitation again.
-          markInstalled();
+          try { localStorage.setItem(INSTALL_FLAG, '1'); } catch (_) {}
+          installed = true;
+          hide();
         }
       } catch (error) {
         console.warn('BOST install prompt:', error);
@@ -74,8 +99,7 @@
       return;
     }
 
-    // No native install prompt: show the instruction in the same message,
-    // without opening a second warning/help box.
+    // Manual installation instructions for browsers without an install prompt.
     const ua = navigator.userAgent || '';
     if (/iphone|ipad|ipod/i.test(ua)) {
       text.textContent = 'برای نصب در آیفون، دکمه Share را در Safari بزنید و گزینه Add to Home Screen را انتخاب کنید.';
@@ -84,22 +108,19 @@
     } else {
       text.textContent = 'از منوی مرورگر گزینه Install app یا Add to Home screen را انتخاب کنید.';
     }
-    if (help) help.hidden = true;
+    if (help) {
+      help.hidden = false;
+      help.textContent = 'اگر گزینه نصب را نمی‌بینید، سایت را با Chrome یا Safari و از طریق نشانی HTTPS باز کنید.';
+    }
     installButton.textContent = 'راهنمای نصب';
   });
 
-  // Check on every page load and when returning to the tab.
-  if (isInstalled()) hide();
-  else window.setTimeout(show, 1200);
-
-  window.addEventListener('pageshow', () => {
-    if (isInstalled()) hide();
-  });
+  // Recheck when returning to Chrome after installing from its menu.
+  window.addEventListener('pageshow', refreshInstallPrompt);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && isInstalled()) hide();
+    if (!document.hidden) refreshInstallPrompt();
   });
+  window.addEventListener('focus', refreshInstallPrompt);
 
-  window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', event => {
-    if (event.matches) markInstalled();
-  });
+  refreshInstallPrompt();
 })();
