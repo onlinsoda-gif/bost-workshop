@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "140786798637",
+    "project_id": "bostwrokshop",
+    "storage_bucket": "bostwrokshop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140786798637:android:ddf9f05579166e69a268a4",
+        "android_client_info": {
+          "package_name": "dev.workers.bostworkshop.bost_workshop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhczr4YkxLvnKCILfpp-4awn9wfIlVglI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
