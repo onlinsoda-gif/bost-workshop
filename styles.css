@@ -469,6 +469,11 @@ input[data-jalali-picker]{cursor:pointer;background-color:#fff}
   line-height: 1;
   box-shadow: 0 1px 3px rgba(0,0,0,.10);
 }
+.below-banner .menu-pop button[data-action="install"]::before {
+  content: "⬇";
+  color: #fff;
+  background: #f28a13;
+}
 .below-banner .menu-pop button[data-action="home"]::before {
   content: "⌂";
   color: #fff;
