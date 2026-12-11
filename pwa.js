@@ -3,18 +3,25 @@
   const $ = id => document.getElementById(id);
   const installBox = $('pwaPrompt'), installButton = $('pwaInstallButton');
   const pushBox = $('pushPrompt'), pushButton = $('pushEnableButton');
-  if (!installBox || !pushBox) return;
+  if (!installBox) return;
   let installPrompt = null, db = null, currentUser = null;
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
   function refreshInstall() {
-    const supported = 'serviceWorker' in navigator;
-    installBox.hidden = isStandalone() || !supported || !installPrompt;
-    if (!isStandalone() && !installPrompt && supported) {
-      $('pwaPromptText').textContent = 'از منوی مرورگر گزینهٔ Add to Home Screen یا Install app را انتخاب کنید.';
-      installBox.hidden = false;
+    // Show the install message in a normal browser tab; hide it only in the
+    // installed standalone app. Do not wait for beforeinstallprompt, because
+    // Chrome may not dispatch that event on every visit/device.
+    const standalone = isStandalone();
+    installBox.hidden = standalone;
+    if (standalone) return;
+
+    if (installPrompt) {
+      $('pwaPromptText').textContent = 'برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را نصب کنید.';
+      installButton.textContent = 'نصب اپلیکیشن';
+    } else {
+      $('pwaPromptText').textContent = 'برای نصب، منوی سه‌نقطه مرورگر را باز کنید و گزینهٔ «Install app» یا «Add to Home screen» را انتخاب کنید.';
       installButton.textContent = 'راهنمای نصب';
-    } else installButton.textContent = 'نصب اپلیکیشن';
+    }
   }
   window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; refreshInstall(); });
   window.addEventListener('appinstalled', () => { installPrompt = null; installBox.hidden = true; });
@@ -35,6 +42,7 @@
   }
   async function setUser(user) {
     currentUser = user;
+    if (!pushBox) return;
     if (!user) { pushBox.hidden = true; return; }
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
       $('pushPromptText').textContent = 'این مرورگر از اعلان موبایلی پشتیبانی نمی‌کند.'; pushBox.hidden = false; pushButton.disabled = true; return;
