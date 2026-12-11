@@ -6,6 +6,8 @@
   let db = null, currentUser = null;
   // Android WebView does not provide the browser push service required by PushManager.
   const isAndroidWebView = /Android/i.test(navigator.userAgent) && (/;\s*wv\)/i.test(navigator.userAgent) || (window.AndroidBridge !== undefined));
+  // Show push activation only inside the installed app (PWA standalone or native Android app).
+  const isInstalledApp = isAndroidWebView || window.matchMedia?.('(display-mode: standalone)')?.matches === true || window.navigator.standalone === true;
   const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
   async function setup() {
     if (!('serviceWorker' in navigator)) return;
@@ -18,7 +20,8 @@
   }
   async function setUser(user) {
     currentUser = user;
-    if (!user) { pushBox.hidden = true; return; }
+    // Regular browser website: keep the mobile-notification activation card hidden.
+    if (!isInstalledApp || !user) { pushBox.hidden = true; return; }
     if (isAndroidWebView) {
       $('pushPromptText').textContent = 'برای دریافت اطلاعیه‌ها در اپلیکیشن بست ورکشاپ، اعلان را فعال کنید.';
       pushBox.hidden = false;
@@ -78,6 +81,7 @@
   };
 
   pushButton?.addEventListener('click', async () => {
+    if (!isInstalledApp) { pushBox.hidden = true; return; }
     if (!currentUser || !db) { $('pushPromptText').textContent = 'ابتدا وارد حساب کاربری خود شوید.'; return; }
     pushButton.disabled = true;
     if (isAndroidWebView) {
