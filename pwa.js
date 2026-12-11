@@ -4,6 +4,8 @@
   const pushBox = $('pushPrompt'), pushButton = $('pushEnableButton');
   if (!pushBox) return;
   let db = null, currentUser = null;
+  // Android WebView does not provide the browser push service required by PushManager.
+  const isAndroidWebView = /Android/i.test(navigator.userAgent) && (/;\s*wv\)/i.test(navigator.userAgent) || (window.AndroidBridge !== undefined));
   const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
   async function setup() {
     if (!('serviceWorker' in navigator)) return;
@@ -17,6 +19,13 @@
   async function setUser(user) {
     currentUser = user;
     if (!user) { pushBox.hidden = true; return; }
+    if (isAndroidWebView) {
+      $('pushPromptText').textContent = 'اعلان موبایلی در نسخه فعلی WebView پشتیبانی نمی‌شود. برای دریافت اعلان، سایت را با Chrome باز کنید. برای فعال‌سازی اعلان داخل خود اپلیکیشن، اتصال Firebase Cloud Messaging لازم است.';
+      pushBox.hidden = false;
+      pushButton.disabled = true;
+      pushButton.textContent = 'در این نسخه در دسترس نیست';
+      return;
+    }
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
       $('pushPromptText').textContent = 'این مرورگر از اعلان موبایلی پشتیبانی نمی‌کند.'; pushBox.hidden = false; pushButton.disabled = true; return;
     }
@@ -52,6 +61,8 @@
       const { data: keyRow, error: keyError } = await db.from('push_settings').select('vapid_public_key').eq('id', 1).maybeSingle();
       if (keyError) throw keyError;
       if (!keyRow?.vapid_public_key) throw new Error('کلید عمومی اعلان هنوز در Supabase ثبت نشده است.');
+      const applicationServerKey = b64ToBytes(keyRow.vapid_public_key.trim());
+      if (applicationServerKey.length !== 65 || applicationServerKey[0] !== 4) throw new Error('کلید عمومی VAPID معتبر نیست؛ کلید ۶۵ بایتی را در Supabase ثبت کنید.');
       let sub = await reg.pushManager.getSubscription();
       if (sub) {
         const existingKey = sub.options?.applicationServerKey;
@@ -60,7 +71,15 @@
           if (current !== keyRow.vapid_public_key) { await sub.unsubscribe(); sub = null; }
         }
       }
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(keyRow.vapid_public_key) });
+      if (!sub) {
+        try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }); }
+        catch (subscribeError) {
+          if (/push service error|registration failed/i.test(subscribeError?.message || '')) {
+            throw new Error('سرویس اعلان این مرورگر در دسترس نیست. اینترنت، Google Play services و پشتیبانی اعلان مرورگر را بررسی کنید؛ سپس دوباره تلاش کنید.');
+          }
+          throw subscribeError;
+        }
+      }
       const json = sub.toJSON();
       const { error } = await db.from('push_subscriptions').upsert({ user_id: currentUser.id, endpoint: json.endpoint, subscription: json, user_agent: navigator.userAgent, updated_at: new Date().toISOString() }, { onConflict: 'endpoint' });
       if (error) throw error;

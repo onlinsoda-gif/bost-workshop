@@ -159,3 +159,14 @@ EMAIL ANNOUNCEMENTS — RESEND
   The email endpoint also requires a valid signed-in workshop administrator.
 - Existing app_announcements rows remain in Supabase even if an email or push
   delivery fails; the admin UI reports those delivery outcomes separately.
+
+
+ANDROID WEBVIEW PUSH COMPATIBILITY
+- Android WebView does not provide the browser Push service required by
+  PushManager. The site now detects the Android WebView and disables the
+  unsupported browser-push action instead of showing a failed registration.
+- Browser Web Push remains available in supported browsers such as Chrome.
+- To deliver notifications inside the standalone Android WebView app, add
+  native Firebase Cloud Messaging (FCM) integration and register each FCM
+  device token with a secure server endpoint. This requires the workshop's
+  Firebase project configuration; Web Push VAPID keys alone are not enough.
