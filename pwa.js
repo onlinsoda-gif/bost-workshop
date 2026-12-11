@@ -11,13 +11,13 @@
   // Keep the install prompt in sync with the language selected by the site.
   const installTranslations = {
     fa: {
-      title: 'اپلیکیشن BOST WORKSHOP را نصب کنید',
+      title: 'اپلیکیشن بست ورکشاپ را نصب کنید',
       intro: 'برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را نصب کنید.',
       instructions: 'برای نصب، منوی سه‌نقطه مرورگر را باز کنید و گزینهٔ «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کنید.',
       button: 'نصب اپلیکیشن', guide: 'راهنمای نصب'
     },
     ps: {
-      title: 'د BOST WORKSHOP اپلېکېشن نصب کړئ',
+      title: 'د بست ورکشاپ اپلېکېشن نصب کړئ',
       intro: 'د اسانه لاسرسي لپاره د بست ورکشاپ اپلېکېشن نصب کړئ.',
       instructions: 'د نصبولو لپاره د براوزر درې‌ټکي مېنو پرانیزئ او «اپلېکېشن نصب کړئ» یا «کورپاڼې ته یې ورزیات کړئ» وټاکئ.',
       button: 'اپلېکېشن نصب کړئ', guide: 'د نصبولو لارښود'
@@ -37,7 +37,13 @@
 
   function translateInstallPrompt() {
     const tr = installTranslations[selectedLanguage()];
-    $('pwaPromptTitle').textContent = tr.title;
+    if (selectedLanguage() === 'fa') {
+      $('pwaPromptTitle').innerHTML = 'اپلیکیشن <span class="brand-orange">بست ورکشاپ</span> را نصب کنید';
+    } else if (selectedLanguage() === 'ps') {
+      $('pwaPromptTitle').innerHTML = 'د <span class="brand-orange">بست ورکشاپ</span> اپلېکېشن نصب کړئ';
+    } else {
+      $('pwaPromptTitle').textContent = tr.title;
+    }
     $('pwaPromptText').textContent = installPrompt ? tr.intro : tr.instructions;
     installButton.textContent = installPrompt ? tr.button : tr.guide;
     const isEnglish = selectedLanguage() === 'en';
