@@ -4,8 +4,21 @@
   const pushBox = $('pushPrompt'), pushButton = $('pushEnableButton');
   if (!pushBox) return;
   let db = null, currentUser = null;
-  // Android WebView does not provide the browser push service required by PushManager.
-  const isAndroidWebView = /Android/i.test(navigator.userAgent) && typeof window.AndroidBridge?.requestFcmToken === 'function';
+  // Push activation is available only in the installed PWA or the native Android app.
+  const isAndroidApp = /Android/i.test(navigator.userAgent) &&
+    typeof window.AndroidBridge?.requestFcmToken === 'function';
+  const isInstalledPWA =
+    window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
+    window.matchMedia?.('(display-mode: fullscreen)')?.matches === true ||
+    window.navigator.standalone === true;
+  const isInstalledApp = isAndroidApp || isInstalledPWA;
+  if (!isInstalledApp) {
+    pushBox.hidden = true;
+    pushBox.removeAttribute('data-installed-app');
+    return; // Do not initialize browser push or show the activation card in Chrome.
+  }
+  pushBox.setAttribute('data-installed-app', 'true');
+  const isAndroidWebView = isAndroidApp;
   const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
   async function setup() {
     if (!('serviceWorker' in navigator)) return;
