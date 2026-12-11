@@ -8,6 +8,42 @@
   let installPrompt = null, db = null, currentUser = null;
   let installCheckRunning = false;
 
+  // Keep the install prompt in sync with the language selected by the site.
+  const installTranslations = {
+    fa: {
+      title: 'اپلیکیشن BOST WORKSHOP را نصب کنید',
+      intro: 'برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را نصب کنید.',
+      instructions: 'برای نصب، منوی سه‌نقطه مرورگر را باز کنید و گزینهٔ «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کنید.',
+      button: 'نصب اپلیکیشن', guide: 'راهنمای نصب'
+    },
+    ps: {
+      title: 'د BOST WORKSHOP اپلېکېشن نصب کړئ',
+      intro: 'د اسانه لاسرسي لپاره د بست ورکشاپ اپلېکېشن نصب کړئ.',
+      instructions: 'د نصبولو لپاره د براوزر درې‌ټکي مېنو پرانیزئ او «اپلېکېشن نصب کړئ» یا «کورپاڼې ته یې ورزیات کړئ» وټاکئ.',
+      button: 'اپلېکېشن نصب کړئ', guide: 'د نصبولو لارښود'
+    },
+    en: {
+      title: 'Install the BOST WORKSHOP app',
+      intro: 'Install the Bost Workshop app for easier access.',
+      instructions: 'To install, open your browser’s three-dot menu and choose “Install app” or “Add to Home screen”.',
+      button: 'Install app', guide: 'Installation guide'
+    }
+  };
+
+  function selectedLanguage() {
+    const value = localStorage.getItem('bostPreferredLanguage') || localStorage.getItem('bostAuthLanguage') || 'fa';
+    return installTranslations[value] ? value : 'fa';
+  }
+
+  function translateInstallPrompt() {
+    const tr = installTranslations[selectedLanguage()];
+    $('pwaPromptTitle').textContent = tr.title;
+    $('pwaPromptText').textContent = installPrompt ? tr.intro : tr.instructions;
+    installButton.textContent = installPrompt ? tr.button : tr.guide;
+    const isEnglish = selectedLanguage() === 'en';
+    installBox.dir = isEnglish ? 'ltr' : 'rtl';
+  }
+
   // A WebView wrapper is the native Android app. A PWA opened from its icon
   // reports standalone display mode. Some Chromium browsers can also report
   // an installed related web app while the site is open in a browser tab.
@@ -52,14 +88,10 @@
     installBox.hidden = installed;
     if (installed) return;
 
-    if (installPrompt) {
-      $('pwaPromptText').textContent = 'برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را نصب کنید.';
-      installButton.textContent = 'نصب اپلیکیشن';
-    } else {
-      $('pwaPromptText').textContent = 'برای نصب، منوی سه‌نقطه مرورگر را باز کنید و گزینهٔ «Install app» یا «Add to Home screen» را انتخاب کنید.';
-      installButton.textContent = 'راهنمای نصب';
-    }
+    translateInstallPrompt();
   }
+
+  document.addEventListener('bost-language-change', translateInstallPrompt);
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
@@ -74,7 +106,7 @@
 
   installButton?.addEventListener('click', async () => {
     if (!installPrompt) {
-      $('pwaPromptText').textContent = 'در مرورگر موبایل، منوی سه‌نقطه را باز کنید و گزینهٔ Install app یا Add to Home Screen را بزنید.';
+      translateInstallPrompt();
       return;
     }
     const promptEvent = installPrompt;
