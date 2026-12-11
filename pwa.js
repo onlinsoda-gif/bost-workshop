@@ -4,16 +4,53 @@
   const installBox = $('pwaPrompt'), installButton = $('pwaInstallButton');
   const pushBox = $('pushPrompt'), pushButton = $('pushEnableButton');
   if (!installBox) return;
+
   let installPrompt = null, db = null, currentUser = null;
-  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  const b64ToBytes = value => { const pad = '='.repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
-  function refreshInstall() {
-    // Show the install message in a normal browser tab; hide it only in the
-    // installed standalone app. Do not wait for beforeinstallprompt, because
-    // Chrome may not dispatch that event on every visit/device.
-    const standalone = isStandalone();
-    installBox.hidden = standalone;
-    if (standalone) return;
+  let installCheckRunning = false;
+
+  // A WebView wrapper is the native Android app. A PWA opened from its icon
+  // reports standalone display mode. Some Chromium browsers can also report
+  // an installed related web app while the site is open in a browser tab.
+  const isStandalone = () => {
+    try {
+      return !!(window.matchMedia?.('(display-mode: standalone)').matches ||
+        window.matchMedia?.('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true);
+    } catch (_) { return window.navigator.standalone === true; }
+  };
+
+  async function isAppInstalled() {
+    if (isStandalone() || !!window.AndroidBridge) return true;
+
+    if (typeof navigator.getInstalledRelatedApps === 'function') {
+      try {
+        const apps = await navigator.getInstalledRelatedApps();
+        if (Array.isArray(apps) && apps.some(app => app && app.platform === 'webapp')) return true;
+      } catch (error) {
+        console.warn('BOST installed-app check:', error);
+      }
+    }
+    // Do not use a permanent localStorage flag: it can become stale after an
+    // uninstall and would incorrectly hide the install message forever.
+    return false;
+  }
+
+  const b64ToBytes = value => {
+    const pad = '='.repeat((4 - value.length % 4) % 4);
+    const raw = atob((value + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  };
+
+  async function refreshInstall() {
+    if (installCheckRunning) return;
+    installCheckRunning = true;
+    let installed = false;
+    try { installed = await isAppInstalled(); }
+    finally { installCheckRunning = false; }
+
+    // No close/dismiss control: on every non-installed visit, show the prompt.
+    installBox.hidden = installed;
+    if (installed) return;
 
     if (installPrompt) {
       $('pwaPromptText').textContent = 'برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را نصب کنید.';
@@ -23,35 +60,75 @@
       installButton.textContent = 'راهنمای نصب';
     }
   }
-  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; refreshInstall(); });
-  window.addEventListener('appinstalled', () => { installPrompt = null; installBox.hidden = true; });
-  installButton?.addEventListener('click', async () => {
-    if (!installPrompt) { $('pwaPromptText').textContent = 'در مرورگر موبایل، منوی سه‌نقطه را باز کنید و گزینهٔ Install app یا Add to Home Screen را بزنید.'; return; }
-    installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; refreshInstall();
-  });
-  async function setup() {
-    if (!('serviceWorker' in navigator)) return;
-    try { const registration = await navigator.serviceWorker.register('./sw.js?v=2', { scope: './', updateViaCache: 'none' });
-      registration.update().catch(() => {}); } catch (e) { console.warn('BOST service worker registration failed:', e); }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
     refreshInstall();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    installBox.hidden = true;
+  });
+
+  installButton?.addEventListener('click', async () => {
+    if (!installPrompt) {
+      $('pwaPromptText').textContent = 'در مرورگر موبایل، منوی سه‌نقطه را باز کنید و گزینهٔ Install app یا Add to Home Screen را بزنید.';
+      return;
+    }
+    const promptEvent = installPrompt;
+    installPrompt = null;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome !== 'accepted') await refreshInstall();
+      // On acceptance, hide only after the browser confirms installation via
+      // appinstalled or the installed-app check on the next page/focus event.
+    } catch (error) {
+      console.warn('BOST install prompt:', error);
+      await refreshInstall();
+    }
+  });
+
+  async function setup() {
+    // Run the install check immediately; do not wait for the service worker.
+    await refreshInstall();
+    if ('serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.register('./sw.js?v=16', { scope: './', updateViaCache: 'none' });
+        registration.update().catch(() => {});
+      } catch (e) { console.warn('BOST service worker registration failed:', e); }
+    }
+
     if (!window.supabase?.createClient || !window.BOST_SUPABASE_URL || !window.BOST_SUPABASE_ANON_KEY) return;
     db = window.supabase.createClient(window.BOST_SUPABASE_URL, window.BOST_SUPABASE_ANON_KEY);
     const { data: { session } } = await db.auth.getSession();
     await setUser(session?.user || null);
     db.auth.onAuthStateChange((_event, session) => { setTimeout(() => setUser(session?.user || null), 0); });
   }
+
   async function setUser(user) {
     currentUser = user;
     if (!pushBox) return;
     if (!user) { pushBox.hidden = true; return; }
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
-      $('pushPromptText').textContent = 'این مرورگر از اعلان موبایلی پشتیبانی نمی‌کند.'; pushBox.hidden = false; pushButton.disabled = true; return;
+      $('pushPromptText').textContent = 'این مرورگر از اعلان موبایلی پشتیبانی نمی‌کند.';
+      pushBox.hidden = false;
+      pushButton.disabled = true;
+      return;
     }
     pushButton.disabled = false;
     pushBox.hidden = Notification.permission === 'granted';
-    if (Notification.permission === 'denied') { $('pushPromptText').textContent = 'اجازه اعلان در تنظیمات مرورگر مسدود شده است؛ از تنظیمات سایت آن را فعال کنید.'; pushBox.hidden = false; pushButton.disabled = true; return; }
+    if (Notification.permission === 'denied') {
+      $('pushPromptText').textContent = 'اجازه اعلان در تنظیمات مرورگر مسدود شده است؛ از تنظیمات سایت آن را فعال کنید.';
+      pushBox.hidden = false;
+      pushButton.disabled = true;
+      return;
+    }
     if (Notification.permission === 'default') pushBox.hidden = false;
   }
+
   pushButton?.addEventListener('click', async () => {
     if (!currentUser || !db) { $('pushPromptText').textContent = 'ابتدا وارد حساب کاربری خود شوید.'; return; }
     pushButton.disabled = true;
@@ -74,5 +151,9 @@
       pushBox.hidden = false;
     } finally { pushButton.disabled = false; }
   });
+
+  window.addEventListener('pageshow', refreshInstall);
+  window.addEventListener('focus', refreshInstall);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshInstall(); });
   setup().catch(error => console.warn('BOST PWA setup:', error));
 })();

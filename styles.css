@@ -819,7 +819,6 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 
 
 /* PWA install and push permission prompts */
-.pwa-prompt{display:none!important;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #f0c58d;border-radius:14px;background:#fff8ed;color:#263238}
-.pwa-prompt[data-installed-app="true"]:not([hidden]){display:flex!important}
+.pwa-prompt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #f0c58d;border-radius:14px;background:#fff8ed;color:#263238}
 .pwa-prompt[hidden]{display:none!important}.pwa-prompt p{margin:5px 0 0;font-size:.9rem;color:#59636b}.pwa-prompt button{flex-shrink:0;white-space:nowrap}
-@media(max-width:600px){.pwa-prompt[data-installed-app="true"]:not([hidden]){align-items:stretch;flex-direction:column}.pwa-prompt button{width:100%}}
+@media(max-width:600px){.pwa-prompt:not([hidden]){align-items:stretch;flex-direction:column}.pwa-prompt button{width:100%}}
