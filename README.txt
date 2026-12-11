@@ -160,12 +160,13 @@ ANDROID FIREBASE CLOUD MESSAGING (FCM)
   in chat. Extract client_email and private_key from that downloaded JSON.
 - In Google Cloud Console, ensure the Firebase Cloud Messaging API is enabled
   for this Firebase project.
-- In Cloudflare Worker Settings > Variables and Secrets, configure:
-    FCM_PROJECT_ID = bostwrokshop (plain variable; exact Firebase project ID)
-    FCM_CLIENT_EMAIL = client_email from the service-account JSON (Secret)
-    FCM_PRIVATE_KEY = private_key from the service-account JSON (Secret)
-  Keep the existing VAPID settings for Chrome Web Push. The Worker can send to
-  Android FCM devices and browser Web Push subscriptions independently.
+- In Cloudflare Worker Settings > Variables and Secrets, configure one Secret
+  named FIREBASE_SERVICE_ACCOUNT. Its value must be the complete JSON text of
+  the Firebase service-account private-key file. Do not add that JSON file to
+  GitHub or share it in chat. The Worker reads project_id, client_email, and
+  private_key from this Secret. Keep existing VAPID settings for Chrome Web
+  Push. The Worker can send to Android FCM devices and browser Web Push
+  subscriptions independently.
 - Deploy the updated Worker after setting the values: npx wrangler deploy.
 - Run the GitHub Actions workflow “Build Best Workshop APK” to build a new APK.
   Install the new APK, sign in to the workshop site inside the app, and press

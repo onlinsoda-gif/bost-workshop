@@ -83,7 +83,7 @@ async function submit(e){
    const pushResponse=await fetch('/api/push/send',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title:row['title_'+src]||title,body:row['body_'+src]||body,target_user_id:targetUserId||null,url:'/index.html',translations:{fa:{title:row.title_fa,body:row.body_fa},ps:{title:row.title_ps,body:row.body_ps},en:{title:row.title_en,body:row.body_en}}})});
    const pushResult=await pushResponse.json().catch(()=>({}));
    if(!pushResponse.ok) pushNote=' اعلان داخلی ثبت شد، اما ارسال موبایلی انجام نشد: '+(pushResult.error||pushResponse.status);
-   else pushNote=` اعلان موبایلی: ${pushResult.sent} موفق، ${pushResult.failed} ناموفق از ${pushResult.total} دستگاه.`;
+   else { pushNote=` اعلان موبایلی: ${pushResult.sent} موفق، ${pushResult.failed} ناموفق از ${pushResult.total} دستگاه.`; if(pushResult.warnings?.length) pushNote+=' هشدار: '+pushResult.warnings.join(' | '); }
    const emailResponse=await fetch('/api/email/send',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title:row['title_'+src]||title,body:row['body_'+src]||body,target_user_id:targetUserId||null,translations:{fa:{title:row.title_fa,body:row.body_fa},ps:{title:row.title_ps,body:row.body_ps},en:{title:row.title_en,body:row.body_en}}})});
    const emailResult=await emailResponse.json().catch(()=>({}));
    if(!emailResponse.ok) pushNote+=' ایمیل ارسال نشد: '+(emailResult.error||emailResponse.status);
