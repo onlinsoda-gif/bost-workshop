@@ -20,10 +20,10 @@
     currentUser = user;
     if (!user) { pushBox.hidden = true; return; }
     if (isAndroidWebView) {
-      $('pushPromptText').textContent = 'اعلان موبایلی در نسخه فعلی WebView پشتیبانی نمی‌شود. برای دریافت اعلان، سایت را با Chrome باز کنید. برای فعال‌سازی اعلان داخل خود اپلیکیشن، اتصال Firebase Cloud Messaging لازم است.';
+      $('pushPromptText').textContent = 'برای دریافت اطلاعیه‌ها در اپلیکیشن بست ورکشاپ، اعلان را فعال کنید.';
       pushBox.hidden = false;
-      pushButton.disabled = true;
-      pushButton.textContent = 'در این نسخه در دسترس نیست';
+      pushButton.disabled = false;
+      pushButton.textContent = 'فعال‌سازی اعلان';
       return;
     }
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
@@ -50,9 +50,47 @@
     $('pushPromptText').textContent = 'برای دریافت اطلاعیه‌های ورکشاپ، اجازه ارسال اعلان را فعال کنید.';
     pushBox.hidden = false;
   }
+  window.onNativeFcmToken = async (token, nativeError) => {
+    if (nativeError || !token) {
+      $('pushPromptText').textContent = nativeError || 'فعال‌سازی اعلان انجام نشد.';
+      pushBox.hidden = false;
+      pushButton.disabled = false;
+      return;
+    }
+    if (!currentUser || !db) {
+      $('pushPromptText').textContent = 'برای ثبت اعلان، ابتدا وارد حساب کاربری خود شوید.';
+      pushBox.hidden = false;
+      pushButton.disabled = false;
+      return;
+    }
+    try {
+      const { error } = await db.from('fcm_tokens').upsert({
+        user_id: currentUser.id, token, platform: 'android',
+        user_agent: navigator.userAgent, updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,token' });
+      if (error) throw error;
+      $('pushPromptText').textContent = 'اعلان‌های اپلیکیشن بست ورکشاپ فعال شد.';
+      pushBox.hidden = true;
+    } catch (error) {
+      $('pushPromptText').textContent = 'شناسه اعلان دریافت شد، اما ثبت آن انجام نشد. فایل SQL اعلان Firebase باید در Supabase اجرا شود.';
+      pushBox.hidden = false;
+    } finally { pushButton.disabled = false; }
+  };
+
   pushButton?.addEventListener('click', async () => {
     if (!currentUser || !db) { $('pushPromptText').textContent = 'ابتدا وارد حساب کاربری خود شوید.'; return; }
     pushButton.disabled = true;
+    if (isAndroidWebView) {
+      $('pushPromptText').textContent = 'در حال فعال‌سازی اعلان‌های اپلیکیشن...';
+      try {
+        if (!window.AndroidBridge?.requestFcmToken) throw new Error('نسخه اپلیکیشن قدیمی است؛ APK جدید را نصب کنید.');
+        window.AndroidBridge.requestFcmToken();
+      } catch (error) {
+        $('pushPromptText').textContent = error.message || 'فعال‌سازی اعلان انجام نشد.';
+        pushButton.disabled = false;
+      }
+      return;
+    }
     try {
       if (!window.isSecureContext) throw new Error('اعلان موبایلی فقط روی HTTPS یا localhost فعال می‌شود.');
       const permission = await Notification.requestPermission();

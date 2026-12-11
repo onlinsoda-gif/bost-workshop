@@ -145,6 +145,40 @@ SECURITY NOTES
   and Supabase rows if sending reports failures.
 
 
+
+ANDROID FIREBASE CLOUD MESSAGING (FCM)
+- The Android WebView app now uses native Firebase Cloud Messaging. Browser Web
+  Push remains a separate path for Chrome and other supported browsers.
+- The Firebase Android config is stored at android-app/app/google-services.json.
+  Its package name must remain dev.workers.bostworkshop.bost_workshop.
+- In the SAME Supabase project used by supabase-config.js, run
+  supabase/fcm-notifications.sql. This creates per-user FCM token storage and
+  admin-only RPCs for the Cloudflare Worker.
+- In Firebase Console > Project settings > Service accounts, generate a new
+  private key for a service account with permission to send Firebase Cloud
+  Messaging messages. Do NOT upload that private-key JSON to GitHub or send it
+  in chat. Extract client_email and private_key from that downloaded JSON.
+- In Google Cloud Console, ensure the Firebase Cloud Messaging API is enabled
+  for this Firebase project.
+- In Cloudflare Worker Settings > Variables and Secrets, configure:
+    FCM_PROJECT_ID = bostwrokshop (plain variable; exact Firebase project ID)
+    FCM_CLIENT_EMAIL = client_email from the service-account JSON (Secret)
+    FCM_PRIVATE_KEY = private_key from the service-account JSON (Secret)
+  Keep the existing VAPID settings for Chrome Web Push. The Worker can send to
+  Android FCM devices and browser Web Push subscriptions independently.
+- Deploy the updated Worker after setting the values: npx wrangler deploy.
+- Run the GitHub Actions workflow “Build Best Workshop APK” to build a new APK.
+  Install the new APK, sign in to the workshop site inside the app, and press
+  “فعال‌سازی اعلان”. Allow Android notification permission when requested.
+  A row should then appear in public.fcm_tokens for that signed-in user.
+- To deliver a test notification, sign in as a workshop administrator and send
+  a new announcement from admin-notifications.html. The Worker reports combined
+  delivery totals for FCM and browser Web Push.
+- Android 13 and newer require the user to allow notification permission.
+  Chrome still requires its own Web Push permission and valid VAPID setup;
+  enabling FCM in the APK does not repair Chrome's browser push service.
+
+
 EMAIL ANNOUNCEMENTS — RESEND
 - The admin announcement form now sends both Web Push and email when a new
   announcement is created. Email is sent through Resend from the Cloudflare
