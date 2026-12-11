@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v7';
+const CACHE = 'bost-workshop-offline-v8';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
@@ -8,7 +8,7 @@ const CORE = [
   './notifications-bell.js', './posts.js', './profile.js', './pwa.js',
   './service-dictionary.js', './service-widgets.js', './services-admin.js',
   './supabase-config.js', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/favicon-48.png', './assets/apple-touch-icon.png',
-  './assets/banner.jpg', './assets/whatsapp-business.png', './assets/intro.mp4'
+  './assets/banner.jpg', './assets/whatsapp-business.png'
 ];
 
 self.addEventListener('install', event => {
