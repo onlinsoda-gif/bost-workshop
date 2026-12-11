@@ -98,110 +98,31 @@ PWA INSTALL + DEVICE PUSH SUBSCRIPTION (ADDED)
 - Installation detection is best-effort: browsers do not expose a universal
   reliable API to inspect every installed app state.
 
+PWA OFFLINE SUPPORT (ADDED)
+- sw.js now precaches the application shell (main, admin, profile, posts and wheel
+  pages), local JS/CSS, icons and images. It also attempts to cache the Supabase
+  JS CDN library during service-worker installation.
+- Same-origin pages use network-first navigation with cached-page fallback.
+  Static same-origin assets use cache-first with background refresh.
+- Public GET responses for workshop_services and workshop_posts are cached
+  after a successful online visit and can be read while offline.
+- Private account/profile data and all server mutations are deliberately not
+  cached or replayed by the service worker. This avoids exposing private data
+  on shared devices and avoids replaying expired authorization tokens.
+- Vehicle details, mileage, service checklist/history and reminders that the
+  existing app stores in localStorage remain available offline on that device.
+- offline.js displays a small connection status indicator.
 
-PUSH SENDING — COMPLETE WORKER INTEGRATION
-1. Install dependencies at the project root: npm install. This installs the
-   Web-Crypto-based @block65/webcrypto-web-push library used by Cloudflare
-   Workers. Do not use the Node-only `web-push` package in this Worker.
-2. In the SAME Supabase project, run the complete updated
-   supabase/push-notifications.sql file in SQL Editor. It creates the device
-   subscription tables and two admin-only RPC functions used by the Worker.
-   The RPC functions verify public.is_workshop_admin() before returning any
-   subscriptions or pruning an expired endpoint.
-3. Insert/update the public VAPID key in Supabase (public key only):
-   insert into public.push_settings (id, vapid_public_key)
-   values (1, 'PASTE_PUBLIC_VAPID_KEY_HERE')
-   on conflict (id) do update set vapid_public_key = excluded.vapid_public_key,
-   updated_at = now();
-4. Configure Cloudflare Worker Settings > Variables and Secrets:
-   SUPABASE_URL = same URL in supabase-config.js
-   SUPABASE_ANON_KEY = same publishable/anon key in supabase-config.js
-   VAPID_PUBLIC_KEY = same public key stored in Supabase
-   VAPID_PRIVATE_KEY = private VAPID key (Secret; never expose it)
-   VAPID_SUBJECT = mailto:your-real-contact@example.com (or an https URL)
-   Keep AI binding enabled for the existing translation route.
-5. From the project root, deploy with: npx wrangler deploy
-   Ensure this deployment uses wrangler.jsonc and the root package.json.
-6. Sign in as a Supabase user, enable notifications on each device, and check
-   that a row appears in public.push_subscriptions. iPhone/iPad requires the
-   site to be added to the Home Screen and opened as the installed web app;
-   browser/OS support and permission settings still apply.
-7. Sign in as an account for which public.is_workshop_admin() returns true.
-   Open admin-notifications.html and send a new announcement. By default it
-   targets all subscribed devices. Optionally enter a user's Supabase UUID to
-   target that user's devices only. Editing an old announcement does not resend
-   a push. The admin page reports successful/failed delivery counts.
-
-SECURITY NOTES
-- Never put VAPID_PRIVATE_KEY or Supabase service_role in browser files, SQL,
-  GitHub, or screenshots. The Worker uses the administrator's short-lived
-  Supabase access token and the public anon key; admin-only SECURITY DEFINER
-  RPCs are guarded by public.is_workshop_admin().
-- The public key in Supabase must match VAPID_PUBLIC_KEY in Cloudflare exactly.
-  If you rotate the VAPID pair, users must subscribe again on each device.
-- Push services may accept a message but cannot guarantee that the OS displays
-  it; delivery depends on browser, device, network, and notification settings.
-- Test first with a single administrator device. Review Cloudflare Worker logs
-  and Supabase rows if sending reports failures.
-
-
-
-ANDROID FIREBASE CLOUD MESSAGING (FCM)
-- The Android WebView app now uses native Firebase Cloud Messaging. Browser Web
-  Push remains a separate path for Chrome and other supported browsers.
-- The Firebase Android config is stored at android-app/app/google-services.json.
-  Its package name must remain dev.workers.bostworkshop.bost_workshop.
-- In the SAME Supabase project used by supabase-config.js, run
-  supabase/fcm-notifications.sql. This creates per-user FCM token storage and
-  admin-only RPCs for the Cloudflare Worker.
-- In Firebase Console > Project settings > Service accounts, generate a new
-  private key for a service account with permission to send Firebase Cloud
-  Messaging messages. Do NOT upload that private-key JSON to GitHub or send it
-  in chat. Extract client_email and private_key from that downloaded JSON.
-- In Google Cloud Console, ensure the Firebase Cloud Messaging API is enabled
-  for this Firebase project.
-- In Cloudflare Worker Settings > Variables and Secrets, configure one Secret
-  named FIREBASE_SERVICE_ACCOUNT. Its value must be the complete JSON text of
-  the Firebase service-account private-key file. Do not add that JSON file to
-  GitHub or share it in chat. The Worker reads project_id, client_email, and
-  private_key from this Secret. Keep existing VAPID settings for Chrome Web
-  Push. The Worker can send to Android FCM devices and browser Web Push
-  subscriptions independently.
-- Deploy the updated Worker after setting the values: npx wrangler deploy.
-- Run the GitHub Actions workflow “Build Best Workshop APK” to build a new APK.
-  Install the new APK, sign in to the workshop site inside the app, and press
-  “فعال‌سازی اعلان”. Allow Android notification permission when requested.
-  A row should then appear in public.fcm_tokens for that signed-in user.
-- To deliver a test notification, sign in as a workshop administrator and send
-  a new announcement from admin-notifications.html. The Worker reports combined
-  delivery totals for FCM and browser Web Push.
-- Android 13 and newer require the user to allow notification permission.
-  Chrome still requires its own Web Push permission and valid VAPID setup;
-  enabling FCM in the APK does not repair Chrome's browser push service.
-
-
-EMAIL ANNOUNCEMENTS — RESEND
-- The admin announcement form now sends both Web Push and email when a new
-  announcement is created. Email is sent through Resend from the Cloudflare
-  Worker; no provider secret is exposed in browser files.
-- Add these Worker secrets/variables in Cloudflare Settings > Variables and
-  Secrets: SUPABASE_SERVICE_ROLE_KEY (Secret), RESEND_API_KEY (Secret), and
-  EMAIL_FROM (verified sender, e.g. Bost Workshop <notice@your-domain.com>).
-  Keep the existing SUPABASE_URL, SUPABASE_ANON_KEY, VAPID_* values and AI
-  binding unchanged. Never commit service-role or Resend keys.
-- Verify the sender domain in Resend before sending. The Worker emails confirmed
-  Supabase Auth users; an optional target user UUID sends only to that account.
-  The email endpoint also requires a valid signed-in workshop administrator.
-- Existing app_announcements rows remain in Supabase even if an email or push
-  delivery fails; the admin UI reports those delivery outcomes separately.
-
-
-ANDROID WEBVIEW PUSH COMPATIBILITY
-- Android WebView does not provide the browser Push service required by
-  PushManager. The site now detects the Android WebView and disables the
-  unsupported browser-push action instead of showing a failed registration.
-- Browser Web Push remains available in supported browsers such as Chrome.
-- To deliver notifications inside the standalone Android WebView app, add
-  native Firebase Cloud Messaging (FCM) integration and register each FCM
-  device token with a secure server endpoint. This requires the workshop's
-  Firebase project configuration; Web Push VAPID keys alone are not enough.
+FIRST-TIME OFFLINE SETUP AND LIMITATIONS
+1. Deploy the full ZIP contents to the same site root.
+2. Open the installed PWA once while online and wait for the pages/content to
+   load. The service worker must finish installing before testing airplane mode.
+3. Reopen the app and test the home, profile shell, posts and wheel pages offline.
+4. The first visit to public posts/services requires internet to populate their
+   local cache. Images hosted on third-party domains may not be available until
+   they have been loaded online at least once and cached by the browser.
+5. Login, profile changes, admin operations, uploads, push subscription and
+   other Supabase writes still require internet. They are not queued for later
+   synchronization in this release. Do not treat an offline error as a saved
+   server change. A later release must add explicit per-feature IndexedDB
+   outboxes and conflict handling before claiming full offline editing/sync.

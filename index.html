@@ -2,15 +2,13 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f28a13"><meta name="application-name" content="بست ورکشاپ"><meta name="apple-mobile-web-app-title" content="بست ورکشاپ"><title>بست ورکشاپ</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png">
-<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><link rel="stylesheet" href="styles.css?v=22">\n<link rel="stylesheet" href="pwa-install.css?v=1">
+<meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=18">
 </head><body>
 <header class="topbar"></header>
 <main>
-<section class="hero"><img src="assets/banner.jpg" class="banner" alt="بنر بست ورکشاپ"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
-<div class="below-banner"><div class="dropdown-wrap lang" hidden><button class="dropdown-trigger lang-trigger" id="languageTrigger" aria-expanded="false" aria-label="Language">دری <span class="chevron">⌄</span></button><div class="dropdown-pop lang-pop hidden" id="languagePop"><button data-lang="fa">دری</button><button data-lang="ps">پښتو</button><button data-lang="en">English</button></div></div><div class="social-links" aria-label="شبکه‌های اجتماعی">
+<section class="hero"><img src="assets/banner.jpg" class="banner" alt="Best Workshop banner"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
+<div class="below-banner"><div class="dropdown-wrap lang"><button class="dropdown-trigger lang-trigger" id="languageTrigger" aria-expanded="false" aria-label="Language">دری <span class="chevron">⌄</span></button><div class="dropdown-pop lang-pop hidden" id="languagePop"><button data-lang="fa">دری</button><button data-lang="ps">پښتو</button><button data-lang="en">English</button></div></div><div class="social-links" aria-label="شبکه‌های اجتماعی">
 <a class="social-icon facebook" href="https://www.facebook.com/profile.php?id=61594178946967" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2v2.3H7.7V13h2.7v8z"/></svg>
 </a>
@@ -25,15 +23,9 @@
 <span class="notification-badge" aria-hidden="true"></span>
 </button>
 </div><div class="dropdown-wrap account-menu"><button class="dropdown-trigger menu-trigger" id="menuTrigger" aria-expanded="false"><span class="hamburger">☰</span></button><div class="dropdown-pop menu-pop hidden" id="menuPop"><button data-action="home" data-t="home">صفحه اصلی</button><button data-action="services" data-t="services">خدمات ما</button><button data-action="posts" data-t="posts">اخبار و فعالیت‌های ورکشاپ</button><button data-action="register" data-t="addVehicle">ثبت موتر من</button><button data-action="profile" data-t="profile">پروفایل</button><button data-action="admin" data-t="admin" hidden>مدیریت ورکشاپ</button><button data-action="logout" data-t="logout">خروج</button></div></div></div>
-<section id="installAppPrompt" class="install-app-prompt" hidden aria-live="polite" aria-labelledby="installAppTitle">
-  <div class="install-app-copy">
-    <strong id="installAppTitle">اپلیکیشن بست ورکشاپ را نصب کنید</strong>
-    <p id="installAppText">برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را به موبایل خود اضافه کنید.</p>
-    <p id="installAppHelp" class="install-app-help" hidden></p>
-  </div>
-  <div class="install-app-actions">
-    <button type="button" id="installAppButton" class="primary">نصب اپلیکیشن</button>
-  </div>
+<section id="pwaPrompt" class="pwa-prompt" hidden aria-live="polite">
+  <div><strong id="pwaPromptTitle">اپلیکیشن BOST WORKSHOP را نصب کنید</strong><p id="pwaPromptText">برای دسترسی آسان‌تر، اپلیکیشن را به صفحه اصلی موبایل اضافه کنید.</p></div>
+  <button type="button" id="pwaInstallButton" class="primary">نصب اپلیکیشن</button>
 </section>
 <section id="pushPrompt" class="pwa-prompt" hidden aria-live="polite">
   <div><strong>فعال‌سازی اعلان‌های موبایلی</strong><p id="pushPromptText">برای دریافت اطلاعیه‌های ورکشاپ، اجازه ارسال اعلان را فعال کنید.</p></div>
@@ -44,7 +36,7 @@
 <div class="breaking-news" id="breakingNews" role="status" aria-live="polite"><span class="breaking-news-label" data-t="breakingNewsLabel">خبر فوری</span><div class="breaking-news-viewport"><a class="breaking-news-text" id="breakingNewsText" href="posts.html" dir="rtl">هنوز خبری ثبت نشده است</a></div></div>
 <section class="banner-info"><p id="subwelcome">سوابق، یادآوری‌ها و خدمات موتر در یک جا</p><div class="date-time"><span id="todayDate"></span><span id="todayWeekday"></span><span class="clock" id="todayTime"></span></div></section>
 
-<section class="profile-card hidden" id="profile"><div class="profile-brand-mark">بست<br><span>ورکشاپ</span></div><div><h3 data-t="profile">پروفایل</h3><p data-t="profileNote">پروفایل و مشخصات موترهای شما</p></div><button class="close" data-close="profile">×</button></section>
+<section class="profile-card hidden" id="profile"><div class="profile-brand-mark">BOST<br><span>WORKSHOP</span></div><div><h3 data-t="profile">پروفایل</h3><p data-t="profileNote">پروفایل و مشخصات موترهای شما</p></div><button class="close" data-close="profile">×</button></section>
 
 <section class="oil-mileage-card" id="oilMileageCard" aria-label="Vehicle service checklist">
   <div class="oil-mileage-heading"><span>🔧</span><strong data-t="serviceChecklistTitle">چک‌لیست سرویس موتر</strong></div>
@@ -130,7 +122,7 @@
   <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
 </section>
 <section class="quick-note"><b data-t="trust">اعتماد و شفافیت</b><p data-t="trustText">تمام سوابق تعمیر، هزینه و یادآوری‌ها به شما کمک می‌کند موترتان را بهتر مدیریت کنید.</p></section>
-</main><footer>© بست ورکشاپ · <span data-t="footer">نگهداری بهتر، سفر مطمئن‌تر</span></footer>
+</main><footer>© BOST WORKSHOP · <span data-t="footer">نگهداری بهتر، سفر مطمئن‌تر</span></footer>
 <div class="modal hidden" id="vehicleModal"><form id="vehicleForm"><h2 data-t="vehicleFormTitle">ثبت موتر</h2><label><span data-t="make">برند و مدل</span><input name="make" required placeholder="Toyota Corolla"></label><label><span data-t="color">رنگ موتر</span><input name="color" required></label><label><span data-t="year">سال ساخت</span><input name="year" type="number" min="1980" max="2035"></label><div class="actions"><button class="primary" type="submit" data-t="save">ذخیره</button><button type="button" class="outline" id="modalCancel" data-t="cancel">لغو</button><button type="button" class="outline" id="vehicleDelete" data-t="deleteVehicle" hidden>حذف موتر</button></div></form></div>
 
 <div id="authGate" class="auth-gate">
@@ -147,7 +139,7 @@
         <a class="auth-whatsapp" href="https://wa.me/93704689507" target="_blank" rel="noopener noreferrer" aria-label="تماس با ما از طریق واتساپ" title="تماس با ما در واتساپ"><img src="assets/whatsapp-business.png" alt="WhatsApp Business"></a>
         <span class="auth-contact-caption" data-auth="contactUs">تماس با ما</span>
       </div>
-      <div class="auth-language" hidden>
+      <div class="auth-language">
         <label for="authLanguage" id="authLanguageLabel">تغییر زبان</label>
         <select id="authLanguage" aria-label="تغییر زبان">
           <option value="fa">دری</option>
@@ -212,4 +204,4 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=20"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=19"></script><script src="auth.js?v=15"></script><script src="pwa.js?v=7"></script><script src="pwa-install.js?v=2"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=20"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=19"></script><script src="auth.js?v=15"></script><script src="pwa.js?v=1"></script><script src="/offline.js?v=1"></script></body></html>
