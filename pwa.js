@@ -124,12 +124,21 @@
         }
       }
       if (!sub) {
-        try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }); }
-        catch (subscribeError) {
-          if (/push service error|registration failed/i.test(subscribeError?.message || '')) {
-            throw new Error('سرویس اعلان این مرورگر در دسترس نیست. اینترنت، Google Play services و پشتیبانی اعلان مرورگر را بررسی کنید؛ سپس دوباره تلاش کنید.');
-          }
-          throw subscribeError;
+        try {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+        } catch (subscribeError) {
+          // Preserve Chrome's actual error instead of replacing it with a generic message.
+          const errorName = subscribeError?.name || 'UnknownError';
+          const errorMessage = subscribeError?.message || String(subscribeError || 'No error detail');
+          console.error('BOST PushManager.subscribe failed:', {
+            name: errorName,
+            message: errorMessage,
+            code: subscribeError?.code || null,
+            permission: Notification.permission,
+            secureContext: window.isSecureContext,
+            serviceWorkerState: reg.active?.state || 'no-active-worker'
+          });
+          throw new Error(`خطای Chrome هنگام ثبت اعلان (${errorName}): ${errorMessage}`);
         }
       }
       const json = sub.toJSON();
