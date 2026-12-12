@@ -335,7 +335,7 @@
 .service-home-arrow{font-size:24px;color:var(--orange);line-height:1}
 .service-progress-track{height:9px;background:#edf1f5;border-radius:20px;overflow:hidden;margin:7px 2px 12px}
 .service-progress-fill{display:block;height:100%;border-radius:20px;transition:width .25s ease;background:#16a34a}
-.service-progress-fill.orange{background:#f59e0b}.service-progress-fill.red{background:#dc2626}
+.service-progress-fill.orange{background:#f59e0b}.service-progress-fill.yellow{background:#eab308}.service-progress-fill.red{background:#dc2626}
 .service-expand-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;border:1px solid #ead8c4;border-radius:10px;background:#fff7ed;color:#8a5725;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
 .service-expand-button span{font-size:19px;line-height:1}
 .service-detail-page{padding:4px 0 12px}
