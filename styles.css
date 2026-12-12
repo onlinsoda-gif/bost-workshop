@@ -908,3 +908,26 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
     background:#fff1f2;
   }
 }
+
+
+/* Remaining service mileage: green above 500 km; red blinking at 500 km or less. */
+.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-safe-green{
+  color:#15803d;
+  border:1px solid #86efac;
+  background:#f0fdf4;
+  font-weight:900;
+  animation:none;
+}
+.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
+  color:#dc2626;
+  border:1px solid #fca5a5;
+  background:#fff1f2;
+  animation:mileageBlinkRed 1s steps(2,start) infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
+    animation:none;
+    color:#dc2626;
+    background:#fff1f2;
+  }
+}
