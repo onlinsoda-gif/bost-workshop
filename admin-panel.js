@@ -17,7 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','audit','services'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':'AuditView'));if(el)el.hidden=k!==name;});
+ ['dashboard','users','roles','permissions','audit','services','wheel'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':'AuditView'));if(el)el.hidden=k!==name;});
 }
 async function verifyOwner(){
  const {data,error}=await db.rpc('is_workshop_owner');
@@ -130,6 +130,38 @@ async function savePermissions(){
  }
  msg(t('success'));
 }
+
+let wheelConfig=null;
+async function loadWheelAdmin(){
+ const box=$('adminWheelPrizes');if(!box)return;box.textContent=t('loading');
+ const {data,error}=await db.from('wheel_config').select('*').eq('id',true).single();
+ if(error){box.textContent='خطا در بارگذاری تنظیمات گردونه: '+error.message+' — فایل supabase/wheel-management.sql را در SQL Editor اجرا کنید.';return;}
+ wheelConfig=data;box.replaceChildren();
+ (data.prizes||[]).forEach((prize,index)=>{
+  const row=document.createElement('div');row.className='admin-user-row';
+  const info=document.createElement('div');info.className='admin-user-info';
+  const name=document.createElement('strong');name.textContent=prize.fa||prize.en||'—';
+  const detail=document.createElement('small');detail.textContent=`${prize.ps||''} · ${prize.en||''}`;info.append(name,detail);
+  const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';del.disabled=(data.prizes||[]).length<=2;
+  del.addEventListener('click',async()=>{const next=[...wheelConfig.prizes];next.splice(index,1);const result=await db.from('wheel_config').update({prizes:next,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true);if(result.error){msg(t('failed')+result.error.message,true);return;}await loadWheelAdmin();msg(t('success'));});
+  row.append(info,del);box.append(row);
+ });
+ $('wheelPeriod').value=data.period||'daily';$('wheelSpinLimit').value=data.spins_per_period??1;$('wheelEnabled').checked=!!data.enabled;
+}
+async function addWheelPrize(e){
+ e.preventDefault();if(!wheelConfig)return;const f=new FormData(e.currentTarget);
+ const prize={fa:String(f.get('fa')||'').trim(),ps:String(f.get('ps')||'').trim(),en:String(f.get('en')||'').trim()};
+ if(!prize.fa||!prize.ps||!prize.en)return;
+ if(wheelConfig.prizes.length>=16){msg('حداکثر ۱۶ جایزه مجاز است.',true);return;}
+ const {error}=await db.from('wheel_config').update({prizes:[...wheelConfig.prizes,prize],updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true);
+ if(error){msg(t('failed')+error.message,true);return;}e.currentTarget.reset();await loadWheelAdmin();msg(t('success'));
+}
+async function saveWheelSettings(){
+ const limit=Number($('wheelSpinLimit').value);if(!Number.isInteger(limit)||limit<0||limit>100){msg('تعداد دفعات باید بین صفر تا ۱۰۰ باشد.',true);return;}
+ const {error}=await db.from('wheel_config').update({period:$('wheelPeriod').value,spins_per_period:limit,enabled:$('wheelEnabled').checked,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true);
+ if(error){msg(t('failed')+error.message,true);return;}await loadWheelAdmin();msg(t('success'));
+}
+
 async function loadAudit(){
  const box=$('adminAudit');box.textContent=t('loading');
  const {data,error}=await db.from('workshop_audit_logs').select('id,actor_id,action,module,target_type,target_id,created_at').order('created_at',{ascending:false}).limit(100);
@@ -143,12 +175,14 @@ async function loadAudit(){
  });
 }
 function bind(){
- document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();}));
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel')loadWheelAdmin();}));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
+ $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);
+ $('adminWheelSave')?.addEventListener('click',saveWheelSettings);
  document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;/* labels refresh on next render */}});
 }
 async function startAdmin(userId){

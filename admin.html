@@ -35,6 +35,7 @@
     <button type="button" data-admin-tab="permissions">سطح دسترسی</button>
     <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
     <button type="button" data-admin-tab="services">خدمات ما</button>
+    <button type="button" data-admin-tab="wheel">🎁 مدیریت گردونه شانس</button>
     <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
   </nav>
   <div id="adminDashboard" class="admin-view">
@@ -82,11 +83,31 @@
     </form>
     <h3>خدمات ثبت‌شده</h3><div id="adminServicesList">در حال بارگذاری...</div>
   </section>
+  <section id="adminWheelView" class="admin-view" hidden>
+    <h3>🎁 مدیریت گردونه شانس</h3>
+    <p>جایزه‌ها فقط از این بخش مدیریت می‌شوند. برای هر جایزه، متن دری، پشتو و انگلیسی را وارد کنید.</p>
+    <div id="adminWheelPrizes"></div>
+    <form id="adminWheelPrizeForm" class="admin-role-form">
+      <input name="fa" required maxlength="40" placeholder="نام جایزه به دری">
+      <input name="ps" required maxlength="40" placeholder="نام جایزه به پشتو">
+      <input name="en" required maxlength="40" placeholder="Prize name in English">
+      <button class="primary" type="submit">＋ افزودن جایزه</button>
+    </form>
+    <hr>
+    <h3>مدت و سهمیه استفاده کاربران</h3>
+    <label class="admin-field-label" for="wheelPeriod">دوره سهمیه</label>
+    <select id="wheelPeriod"><option value="daily">روزانه</option><option value="weekly">هفتگی</option><option value="monthly">ماهانه</option><option value="yearly">سالانه</option></select>
+    <label class="admin-field-label" for="wheelSpinLimit">تعداد دفعات مجاز در هر دوره</label>
+    <input id="wheelSpinLimit" type="number" min="0" max="100" value="1">
+    <label><input id="wheelEnabled" type="checkbox" checked> گردونه برای کاربران فعال باشد</label>
+    <button id="adminWheelSave" class="primary" type="button">ذخیره تنظیمات گردونه</button>
+    <p class="hint">مثال: دوره هفتگی و تعداد ۳ یعنی هر کاربر در هر هفته سه بار اجازه چرخاندن دارد. مقدار صفر گردونه را برای کاربران غیرفعال می‌کند.</p>
+  </section>
   <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=19"></script>
+<script src="admin-panel.js?v=19"></script><script src="services-admin.js?v=19"></script>
 <script src="/offline.js?v=1"></script></body>
 </html>
