@@ -134,32 +134,63 @@ async function savePermissions(){
 let wheelConfig=null;
 async function loadWheelAdmin(){
  const box=$('adminWheelPrizes');if(!box)return;box.textContent=t('loading');
- const {data,error}=await db.from('wheel_config').select('*').eq('id',true).single();
- if(error){box.textContent='خطا در بارگذاری تنظیمات گردونه: '+error.message+' — فایل supabase/wheel-management.sql را در SQL Editor اجرا کنید.';return;}
- wheelConfig=data;box.replaceChildren();
- (data.prizes||[]).forEach((prize,index)=>{
-  const row=document.createElement('div');row.className='admin-user-row';
-  const info=document.createElement('div');info.className='admin-user-info';
-  const name=document.createElement('strong');name.textContent=prize.fa||prize.en||'—';
-  const detail=document.createElement('small');detail.textContent=`${prize.ps||''} · ${prize.en||''}`;info.append(name,detail);
-  const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';del.disabled=(data.prizes||[]).length<=2;
-  del.addEventListener('click',async()=>{const next=[...wheelConfig.prizes];next.splice(index,1);const result=await db.from('wheel_config').update({prizes:next,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true);if(result.error){msg(t('failed')+result.error.message,true);return;}await loadWheelAdmin();msg(t('success'));});
-  row.append(info,del);box.append(row);
- });
- $('wheelPeriod').value=data.period||'daily';$('wheelSpinLimit').value=data.spins_per_period??1;$('wheelEnabled').checked=!!data.enabled;
+ try{
+  const {data,error}=await db.from('wheel_config').select('*').eq('id',true).single();
+  if(error)throw error;if(!data)throw new Error('تنظیمات گردونه در پایگاه داده پیدا نشد.');
+  wheelConfig=data;box.replaceChildren();
+  (data.prizes||[]).forEach((prize,index)=>{
+   const row=document.createElement('div');row.className='admin-user-row';row.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-bottom:1px solid #e5e7eb';
+   const heading=document.createElement('strong');heading.textContent=`جایزه ${index+1}`;row.append(heading);
+   const fields={};
+   [['fa','نام جایزه به دری'],['ps','نام جایزه به پشتو'],['en','Prize name in English']].forEach(([key,placeholder])=>{
+    const input=document.createElement('input');input.type='text';input.maxLength=40;input.value=prize[key]||'';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);fields[key]=input;row.append(input);
+   });
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+   const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='ذخیره ویرایش';
+   save.addEventListener('click',async()=>{
+    const updated={fa:fields.fa.value.trim(),ps:fields.ps.value.trim(),en:fields.en.value.trim()};
+    if(!updated.fa||!updated.ps||!updated.en){msg('نام جایزه را در هر سه زبان وارد کنید.',true);return;}
+    const next=[...(wheelConfig.prizes||[])];next[index]=updated;save.disabled=true;save.textContent='در حال ذخیره...';
+    try{await saveWheelPrizes(next);msg('جایزه با موفقیت ویرایش و ثبت شد.');await loadWheelAdmin();}
+    catch(err){msg('ذخیره جایزه انجام نشد: '+err.message,true);save.disabled=false;save.textContent='ذخیره ویرایش';}
+   });
+   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';del.disabled=(data.prizes||[]).length<=2;
+   del.addEventListener('click',async()=>{
+    if(!confirm('این جایزه حذف شود؟'))return;
+    const next=[...(wheelConfig.prizes||[])];next.splice(index,1);del.disabled=true;
+    try{await saveWheelPrizes(next);await loadWheelAdmin();msg('جایزه حذف شد.');}
+    catch(err){msg('حذف جایزه انجام نشد: '+err.message,true);del.disabled=false;}
+   });
+   actions.append(save,del);row.append(actions);box.append(row);
+  });
+  $('wheelPeriod').value=data.period||'daily';$('wheelSpinLimit').value=data.spins_per_period??1;$('wheelEnabled').checked=!!data.enabled;
+ }catch(e){box.textContent='خطا در بارگذاری تنظیمات گردونه: '+(e.message||e)+' — فایل supabase/wheel-management.sql و دسترسی مدیر را بررسی کنید.';msg('بارگذاری تنظیمات گردونه ناموفق بود: '+e.message,true);}
+}
+async function saveWheelPrizes(prizes){
+ const {data,error}=await db.from('wheel_config').update({prizes,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true).select('id,prizes').single();
+ if(error)throw error;if(!data)throw new Error('هیچ ردیفی ذخیره نشد؛ مجوز مدیر یا وجود ردیف تنظیمات را بررسی کنید.');
+ wheelConfig={...wheelConfig,prizes:data.prizes};return data;
 }
 async function addWheelPrize(e){
- e.preventDefault();if(!wheelConfig)return;const f=new FormData(e.currentTarget);
+ e.preventDefault();if(!wheelConfig){msg('ابتدا تنظیمات گردونه را بارگذاری کنید.',true);return;}
+ const form=e.currentTarget,f=new FormData(form);
  const prize={fa:String(f.get('fa')||'').trim(),ps:String(f.get('ps')||'').trim(),en:String(f.get('en')||'').trim()};
- if(!prize.fa||!prize.ps||!prize.en)return;
+ if(!prize.fa||!prize.ps||!prize.en){msg('نام جایزه را در هر سه زبان وارد کنید.',true);return;}
  if(wheelConfig.prizes.length>=16){msg('حداکثر ۱۶ جایزه مجاز است.',true);return;}
- const {error}=await db.from('wheel_config').update({prizes:[...wheelConfig.prizes,prize],updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true);
- if(error){msg(t('failed')+error.message,true);return;}e.currentTarget.reset();await loadWheelAdmin();msg(t('success'));
+ const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent='در حال ثبت...';}
+ try{await saveWheelPrizes([...(wheelConfig.prizes||[]),prize]);form.reset();await loadWheelAdmin();msg('جایزه جدید با موفقیت ثبت شد و در فهرست نمایش داده می‌شود.');}
+ catch(err){msg('ثبت جایزه انجام نشد: '+err.message,true);}
+ finally{if(submit){submit.disabled=false;submit.textContent='＋ افزودن جایزه';}}
 }
 async function saveWheelSettings(){
  const limit=Number($('wheelSpinLimit').value);if(!Number.isInteger(limit)||limit<0||limit>100){msg('تعداد دفعات باید بین صفر تا ۱۰۰ باشد.',true);return;}
- const {error}=await db.from('wheel_config').update({period:$('wheelPeriod').value,spins_per_period:limit,enabled:$('wheelEnabled').checked,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true);
- if(error){msg(t('failed')+error.message,true);return;}await loadWheelAdmin();msg(t('success'));
+ const button=$('adminWheelSave');button.disabled=true;button.textContent='در حال ذخیره...';
+ try{
+  const {data,error}=await db.from('wheel_config').update({period:$('wheelPeriod').value,spins_per_period:limit,enabled:$('wheelEnabled').checked,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true).select('id,period,spins_per_period,enabled').single();
+  if(error)throw error;if(!data)throw new Error('هیچ ردیفی ذخیره نشد؛ مجوز مدیر را بررسی کنید.');
+  wheelConfig={...wheelConfig,...data};msg('تنظیمات گردونه با موفقیت ذخیره شد.');
+ }catch(e){msg('ذخیره تنظیمات ناموفق بود: '+e.message,true);}
+ finally{button.disabled=false;button.textContent='ذخیره تنظیمات گردونه';}
 }
 
 async function loadAudit(){
