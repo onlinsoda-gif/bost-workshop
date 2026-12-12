@@ -872,7 +872,7 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 /* Mileage fields: equal-width current and remaining values */
 .service-checklist-home .service-mileage-fields{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
   direction:rtl;
   align-items:end;
@@ -892,13 +892,26 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
   padding:8px 6px;
   font-size:16px;
 }
+.service-checklist-home .service-mileage-fields > .service-future-mileage-field{
+  grid-column:1 / -1;
+  width:100%;
+}
+.service-checklist-home .service-mileage-fields > .service-future-mileage-field input{
+  color:var(--navy);
+  background:#f4f8fc;
+  border:1px solid #d7e1eb;
+  font-weight:900;
+}
 .service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input{
+  color:#168b50;
+  border:1px solid #a7dfbf;
+  background:#effaf3;
+  font-weight:900;
+}
+.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
   color:#dc2626;
-  border:1px solid #fca5a5;
+  border-color:#fca5a5;
   background:#fff5f5;
-  font-weight:900;
-}
-.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
   animation:mileageBlinkRed 1s steps(2,start) infinite;
 }
 @media(prefers-reduced-motion:reduce){
@@ -908,34 +921,42 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
     background:#fff1f2;
   }
 }
+@media(max-width:420px){
+  .service-checklist-home .service-mileage-fields{gap:6px;}
+  .service-checklist-home .service-mileage-fields > label{font-size:10px;}
+  .service-checklist-home .service-mileage-fields > label input{font-size:14px;}
+}
+/* Keep the current and remaining mileage fields balanced beneath the read-only future mileage. */
+.service-checklist-home .service-mileage-fields > .service-current-mileage-field{
+  width:100%;
+  justify-self:stretch;
+  grid-column:auto;
+}
 
 
-/* Service remaining mileage status: >500 km green; <=500 km red and blinking. */
-.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input:not(.mileage-blink-red):not(.mileage-safe-green){
-  color:#334155;
-  border:1px solid #cbd5e1;
-  background:#ffffff;
-  font-weight:900;
-  animation:none;
+/* Future mileage is a visible, read-only full-width field above current and remaining mileage. */
+#serviceChecklistHome .service-mileage-fields{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  direction:rtl;
+  align-items:end;
+  gap:10px;
 }
-.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-safe-green{
-  color:#15803d;
-  border:1px solid #86efac;
-  background:#f0fdf4;
-  font-weight:900;
-  animation:none;
+#serviceChecklistHome .service-mileage-fields > .service-future-mileage-field{
+  display:grid !important;
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-width:0;
 }
-.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
-  color:#dc2626;
-  border:1px solid #fca5a5;
-  background:#fff1f2;
-  font-weight:900;
-  animation:mileageBlinkRed 1s steps(2,start) infinite;
+#serviceChecklistHome .service-mileage-fields > .service-current-mileage-field,
+#serviceChecklistHome .service-mileage-fields > .service-remaining-mileage-field{
+  display:grid !important;
+  grid-column:auto !important;
+  width:100% !important;
+  min-width:0;
 }
-@media(prefers-reduced-motion:reduce){
-  .service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
-    animation:none;
-    color:#dc2626;
-    background:#fff1f2;
-  }
+#serviceChecklistHome .service-future-mileage-field input{
+  width:100%;box-sizing:border-box;background:#f4f8fc;color:var(--navy);
+  border:1px solid #b8cde0;font-weight:900;text-align:center;direction:ltr;
 }
+@media(max-width:420px){#serviceChecklistHome .service-mileage-fields{gap:6px}}

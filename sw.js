@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v18';
+const CACHE = 'bost-workshop-offline-v19';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
@@ -59,6 +59,22 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith((async () => {
+    const pathname = url.pathname;
+    const refreshFirst = pathname.endsWith('/app.js') || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname === '/';
+    if (refreshFirst) {
+      try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        return (await caches.match(request, { ignoreSearch: true })) ||
+          (await caches.match(pathname.endsWith('/styles.css') ? './styles.css' : pathname.endsWith('/app.js') ? './app.js' : './index.html')) ||
+          new Response('', { status: 504, statusText: 'Offline' });
+      }
+    }
     const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
     try {
