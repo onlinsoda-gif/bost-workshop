@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v19';
+const CACHE = 'bost-workshop-offline-v20';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',

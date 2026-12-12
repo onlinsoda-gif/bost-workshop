@@ -335,7 +335,7 @@
 .service-home-arrow{font-size:24px;color:var(--orange);line-height:1}
 .service-progress-track{height:9px;background:#edf1f5;border-radius:20px;overflow:hidden;margin:7px 2px 12px}
 .service-progress-fill{display:block;height:100%;border-radius:20px;transition:width .25s ease;background:#16a34a}
-.service-progress-fill.orange{background:#f59e0b}.service-progress-fill.yellow{background:#eab308}.service-progress-fill.red{background:#dc2626}
+.service-progress-fill.orange{background:#f59e0b}.service-progress-fill.red{background:#dc2626}
 .service-expand-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;border:1px solid #ead8c4;border-radius:10px;background:#fff7ed;color:#8a5725;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
 .service-expand-button span{font-size:19px;line-height:1}
 .service-detail-page{padding:4px 0 12px}
@@ -960,3 +960,6 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
   border:1px solid #b8cde0;font-weight:900;text-align:center;direction:ltr;
 }
 @media(max-width:420px){#serviceChecklistHome .service-mileage-fields{gap:6px}}
+
+/* Vehicle expense tracker */
+.expenses-feature{position:relative;padding-left:112px}.feature-expense-total{position:absolute;left:12px;top:14px;color:#d92323;font-size:clamp(12px,3vw,16px);font-weight:900;direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.expense-form{display:grid;gap:10px;margin:14px 0 22px}.expense-form label{display:block;font-weight:700;color:var(--navy);margin:0}.expense-form input,.expense-form textarea{display:block;width:100%;margin:6px 0 0;padding:12px;border:1px solid #d7dfe8;border-radius:11px;background:#fff;font:inherit;color:var(--ink)}.expense-form input[readonly]{background:#fff2f2;border-color:#f2b7b7;color:#c82020;font-weight:900;text-align:center;font-size:19px}.expense-date-time{display:grid;grid-template-columns:1fr 1fr;gap:10px}.expense-description-label textarea{min-height:112px;resize:vertical}.expense-submit{width:100%;margin-top:4px}.expense-cancel{width:100%}.expense-history-title{margin:22px 0 12px;color:var(--navy)}.expense-record-list{display:grid;gap:10px}.expense-record{border:1px solid #e1e7ed;border-radius:13px;padding:13px;background:#fff}.expense-record-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.expense-record p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:var(--ink)}.expense-record-amount{display:block;color:#d92323;font-size:18px;margin:6px 0}.expense-record-actions{display:flex;gap:8px;margin-top:10px}.expense-record-actions button{flex:1;cursor:pointer;font:inherit;border-radius:9px;padding:8px 12px}.expense-delete{background:#fff0f0;border:1px solid #f4caca;color:#c62828;font-weight:700}@media(max-width:380px){.expenses-feature{padding-left:92px}.feature-expense-total{font-size:11px;left:8px}}
