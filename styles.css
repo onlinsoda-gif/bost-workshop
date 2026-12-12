@@ -822,3 +822,48 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 .pwa-prompt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #f0c58d;border-radius:14px;background:#fff8ed;color:#263238}
 .pwa-prompt[hidden]{display:none!important}.pwa-prompt p{margin:5px 0 0;font-size:.9rem;color:#59636b}.pwa-prompt button{flex-shrink:0;white-space:nowrap}
 @media(max-width:600px){.pwa-prompt:not([hidden]){align-items:stretch;flex-direction:column}.pwa-prompt button{width:100%}}
+
+
+/* Two compact mileage fields on the home service checklist */
+.service-checklist-home .service-mileage-fields{
+  direction:rtl;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields>label{
+  display:grid;
+  gap:6px;
+  min-width:0;
+  width:100%;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+}
+.service-checklist-home .service-mileage-fields input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:6px 4px;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+  direction:ltr;
+  text-align:center;
+}
+.service-checklist-home .service-remaining-mileage-field input{
+  color:#dc2626;
+  border:1px solid #fca5a5;
+  background:#fff5f5;
+  font-weight:900;
+}
+.service-checklist-home .service-remaining-mileage-field input.mileage-blink-red{
+  animation:mileageBlinkRed 1s steps(2,start) infinite;
+}
+@keyframes mileageBlinkRed{
+  0%,49%{color:#dc2626;background:#fff1f2;border-color:#ef4444;}
+  50%,100%{color:#fff;background:#dc2626;border-color:#dc2626;}
+}
+@media(prefers-reduced-motion:reduce){.service-checklist-home .service-remaining-mileage-field input.mileage-blink-red{animation:none;color:#dc2626;background:#fff1f2;}}
