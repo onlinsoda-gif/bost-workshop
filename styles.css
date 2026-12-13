@@ -981,3 +981,14 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
   font-size: clamp(11px, 3vw, 14px);
   line-height: 1.4;
 }
+
+/* Expense history date-range filter */
+.expense-filter-box{display:grid;gap:10px;margin:0 0 14px;padding:12px;border:1px solid #e1e7ed;border-radius:13px;background:#fff}
+.expense-filter-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.expense-filter-dates label{display:block;color:var(--navy);font-weight:700;font-size:14px}
+.expense-filter-dates input{display:block;width:100%;min-width:0;margin-top:6px;padding:10px 8px;border:1px solid #d7dfe8;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.expense-filter-total{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#fff2f2;color:var(--navy);font-weight:700}
+.expense-filter-total strong{color:#c82020;font-size:18px;white-space:nowrap}
+.expense-filter-message{color:#c62828;font-size:12px}
+.expense-filter-error{padding:12px;color:#c62828;background:#fff2f2;border-radius:10px}
+@media(max-width:380px){.expense-filter-dates{gap:7px}.expense-filter-dates input{font-size:12px;padding:9px 5px}.expense-filter-total{align-items:flex-start;flex-direction:column}.expense-filter-total strong{font-size:17px}}
