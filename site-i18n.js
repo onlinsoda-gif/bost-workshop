@@ -133,7 +133,13 @@
     const lead = base.match(/^\s*/)?.[0] || '';
     const trail = base.match(/\s*$/)?.[0] || '';
     const key = base.trim();
-    if (STRINGS[key]) node.nodeValue = lead + translate(key, lang) + trail;
+    if (STRINGS[key]) {
+      const translated = lead + translate(key, lang) + trail;
+      // Do not write an unchanged value: this file observes characterData.
+      // Re-writing the same text from inside its own MutationObserver can
+      // repeatedly enqueue records and freeze the entire page.
+      if (node.nodeValue !== translated) node.nodeValue = translated;
+    }
   }
   function applyAttrs(el, lang) {
     for (const a of ['placeholder','title','aria-label']) {

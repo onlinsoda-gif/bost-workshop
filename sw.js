@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v27';
+const CACHE = 'bost-workshop-offline-v28';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
@@ -60,7 +60,7 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const pathname = url.pathname;
-    const refreshFirst = pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname === '/';
+    const refreshFirst = pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname === '/';
     if (refreshFirst) {
       try {
         const response = await fetch(request, { cache: 'no-store' });
@@ -70,9 +70,14 @@ self.addEventListener('fetch', event => {
         }
         return response;
       } catch (_) {
-        return (await caches.match(request, { ignoreSearch: true })) ||
-          (await caches.match(pathname.endsWith('/styles.css') ? './styles.css' : pathname.endsWith('/app.js') ? './app.js' : './index.html')) ||
-          new Response('', { status: 504, statusText: 'Offline' });
+        const direct = await caches.match(request, { ignoreSearch: true });
+        if (direct) return direct;
+        const fallbackPath = pathname.endsWith('/styles.css') ? './styles.css' :
+          pathname.endsWith('/app.js') ? './app.js' :
+          pathname.endsWith('/wheel/index.html') ? './wheel/index.html' :
+          pathname.endsWith('/supabase-config.js') ? './supabase-config.js' :
+          pathname.endsWith('/site-i18n.js') ? './site-i18n.js' : './index.html';
+        return (await caches.match(fallbackPath)) || new Response('', { status: 504, statusText: 'Offline' });
       }
     }
     const cached = await caches.match(request, { ignoreSearch: true });
