@@ -44,7 +44,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <button id="retry" type="button" class="secondary" hidden>تلاش دوباره</button>
  </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../supabase-config.js"></script>
 <script src="../site-i18n.js"></script>
 <script>
@@ -148,6 +147,18 @@ function normalizeSpinResult(data){
  if(!Number.isInteger(index)||index<0||index>=prizes.length)throw new Error('شماره جایزه در پاسخ سرور معتبر نیست.');
  return {source:value,index,prize:chosen??prizes[index]};
 }
+function ensureSupabaseLibrary(){
+ if(window.supabase?.createClient)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.async=true;
+  script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه Supabase بارگذاری نشد.'));
+  script.onerror=()=>reject(new Error('اتصال به کتابخانه گردونه برقرار نشد. دکمه تلاش دوباره را بزنید.'));
+  document.head.appendChild(script);
+  setTimeout(()=>reject(new Error('بارگذاری کتابخانه گردونه بیش از حد طول کشید.')),12000);
+ });
+}
 async function load(){
  if(leaving)return;
  spinButton.disabled=true;$('retry').hidden=true;setText();$('winner').textContent=tr('loading');setStatus('');
@@ -209,7 +220,7 @@ async function spinWheel(){
  }finally{busy=false;if(!leaving&&spinButton.disabled&&!/سهمیه|Your allowed spins|په دې موده کې/.test($('status').textContent))spinButton.disabled=false;}
 }
 spinButton.addEventListener('click',spinWheel);
-$('retry').addEventListener('click',load);
+$('retry').addEventListener('click',()=>ensureSupabaseLibrary().then(load).catch(error=>{if(!leaving){$('winner').textContent=tr('error')+(error.message||error);$('retry').hidden=false;}}));
 if(backLink){
  backLink.addEventListener('click',event=>{
   event.preventDefault();leaving=true;busy=false;
@@ -226,7 +237,7 @@ window.addEventListener('pagehide',()=>{
 document.addEventListener('bost-language-change',event=>{
  if(event.detail?.language&&words[event.detail.language]){lang=event.detail.language;setText();draw();}
 });
-load();
+ensureSupabaseLibrary().then(load).catch(error=>{if(leaving)return;$("winner").textContent=tr("error")+(error.message||error);setStatus(tr("timeout"));$("retry").hidden=false;});
 })();
 </script>
 <script src="/offline.js?v=1"></script>
