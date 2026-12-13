@@ -338,30 +338,65 @@ setInterval(updateDateTime,1000);
 })();
 
 
-// GPS location tile on the home dashboard.
+// GPS location tile: detect, display, copy and prepare a WhatsApp message.
 (function initGpsLocationWidget(){
  const tile=document.getElementById('gpsLocationWidget');
  const label=document.getElementById('gpsLocationText');
  if(!tile||!label)return;
- let mapUrl='';
+ const whatsappNumber='93707610026';
+ let busy=false;
+ let lastMessage='';
+ let result=document.getElementById('gpsLocationResult');
+ if(!result){
+   result=document.createElement('div');
+   result.id='gpsLocationResult';
+   result.className='gps-location-result';
+   result.hidden=true;
+   result.innerHTML='<div class="gps-location-coords" id="gpsLocationCoords"></div><a class="gps-map-link" id="gpsLocationMap" target="_blank" rel="noopener"></a><div class="gps-location-actions"><button type="button" class="gps-copy-btn" id="gpsCopyLocation"></button><a class="gps-whatsapp-btn" id="gpsWhatsAppLocation" target="_blank" rel="noopener"></a></div>';
+   tile.insertAdjacentElement('afterend',result);
+ }
+ const coordsEl=result.querySelector('#gpsLocationCoords');
+ const mapEl=result.querySelector('#gpsLocationMap');
+ const copyBtn=result.querySelector('#gpsCopyLocation');
+ const waBtn=result.querySelector('#gpsWhatsAppLocation');
+ const labels={
+  fa:{copy:'کاپی موقعیت',copied:'موقعیت کاپی شد',copyFail:'کاپی انجام نشد؛ لینک نقشه را انتخاب کنید',wa:'ارسال موقعیت در واتساپ',map:'نمایش موقعیت در نقشه',message:'سلام، موقعیت فعلی من در این لینک است:',coords:'مختصات'},
+  ps:{copy:'موقعیت کاپي کړئ',copied:'موقعیت کاپي شو',copyFail:'کاپي ونه شوه؛ د نقشې لینک وټاکئ',wa:'په واټساپ کې موقعیت لېږل',map:'په نقشه کې موقعیت ښکاره کول',message:'سلام، زما اوسنی موقعیت په دې لینک کې دی:',coords:'مختصات'},
+  en:{copy:'Copy location',copied:'Location copied',copyFail:'Copy failed; select the map link',wa:'Send location on WhatsApp',map:'View location on map',message:'Hello, my current location is:',coords:'Coordinates'}
+ };
+ const tr=k=>(labels[lang]||labels.fa)[k];
  tile.addEventListener('click',function(event){
-   if(mapUrl){ event.preventDefault(); window.open(mapUrl,'_blank','noopener'); return; }
    event.preventDefault();
-   if(!navigator.geolocation){
-     label.textContent=t('gpsUnavailable'); return;
-   }
-   label.textContent=t('gpsLocating');
+   if(busy)return;
+   if(!window.isSecureContext){label.textContent=t('gpsSecureRequired')||'GPS requires HTTPS';return;}
+   if(!navigator.geolocation){label.textContent=t('gpsUnavailable');return;}
+   busy=true; label.textContent=t('gpsLocating');
    navigator.geolocation.getCurrentPosition(function(position){
+     busy=false;
      const lat=position.coords.latitude;
      const lon=position.coords.longitude;
-     mapUrl='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
+     const mapUrl='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
+     lastMessage=tr('message')+'\n'+mapUrl+'\n'+tr('coords')+': '+lat.toFixed(6)+', '+lon.toFixed(6);
+     coordsEl.textContent=tr('coords')+': '+lat.toFixed(6)+', '+lon.toFixed(6);
+     mapEl.href=mapUrl; mapEl.textContent=tr('map');
+     copyBtn.textContent='📋 '+tr('copy');
+     waBtn.href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(lastMessage);
+     waBtn.textContent='🟢 '+tr('wa');
+     result.hidden=false;
      label.textContent=t('gpsOpenMap');
-     tile.setAttribute('aria-label',t('gpsOpenMap'));
      tile.classList.add('gps-found');
-     tile.dataset.latitude=String(lat);
-     tile.dataset.longitude=String(lon);
+     tile.dataset.latitude=String(lat); tile.dataset.longitude=String(lon);
    },function(error){
-     label.textContent=error&&error.code===1?t('gpsDenied'):error&&error.code===2?t('gpsUnavailable'):t('gpsError');
-   },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+     busy=false;
+     label.textContent=error&&error.code===1?t('gpsDenied'):error&&error.code===2?t('gpsUnavailable'):error&&error.code===3?(t('gpsTimeout')||t('gpsError')):t('gpsError');
+   },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+ });
+ copyBtn.addEventListener('click',async function(){
+   if(!lastMessage)return;
+   try{
+     if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(lastMessage);
+     else {const area=document.createElement('textarea');area.value=lastMessage;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}
+     copyBtn.textContent='✓ '+tr('copied');
+   }catch(e){copyBtn.textContent=tr('copyFail');}
  });
 })();

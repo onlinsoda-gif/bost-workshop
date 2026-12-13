@@ -997,3 +997,13 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 .gps-feature{cursor:pointer;text-decoration:none}
 .gps-feature.gps-found{border-color:#b9dfc8;background:#fbfffc}
 .gps-feature.gps-found span{filter:drop-shadow(0 1px 2px #0002)}
+
+/* GPS result, clipboard and WhatsApp actions */
+.gps-location-result{grid-column:1/-1;margin:10px 0;padding:14px;border:1px solid #d8e2ec;border-radius:14px;background:var(--card,#fff);display:grid;gap:10px;direction:inherit}
+.gps-location-result[hidden]{display:none}
+.gps-location-coords{font-weight:700;overflow-wrap:anywhere;direction:ltr;text-align:center}
+.gps-map-link{display:block;text-align:center;color:#1674c8;text-decoration:underline}
+.gps-location-actions{display:flex;flex-wrap:wrap;gap:9px}
+.gps-location-actions button,.gps-location-actions a{flex:1 1 180px;min-height:44px;border:0;border-radius:10px;padding:10px;text-align:center;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
+.gps-copy-btn{background:#edf2f7;color:#243447}
+.gps-whatsapp-btn{background:#168b52;color:#fff}
