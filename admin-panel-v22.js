@@ -201,6 +201,48 @@ async function saveWheelSettings(){
  finally{button.disabled=false;button.textContent='ذخیره تنظیمات گردونه';}
 }
 
+
+let wheelWinnersCache=[];
+function winnerPrizeLabel(prize){
+ if(prize&&typeof prize==='object')return prize[lang]||prize.fa||prize.en||prize.ps||'';
+ return String(prize??'');
+}
+function renderWheelWinners(){
+ const box=$('wheelWinnersList');if(!box)return;
+ const q=String($('wheelWinnerSearch')?.value||'').trim().toLocaleLowerCase();
+ const rows=wheelWinnersCache.filter(row=>[row.full_name,row.phone,row.user_id,winnerPrizeLabel(row.prize)].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
+ box.replaceChildren();
+ if(!rows.length){box.textContent=wheelWinnersCache.length?'موردی با این جست‌وجو پیدا نشد.':'هنوز برنده‌ای ثبت نشده است.';return;}
+ rows.forEach((row,index)=>{
+  const item=document.createElement('article');item.className='admin-user-row';
+  item.style.cssText='display:grid;grid-template-columns:1fr;gap:5px;padding:12px;margin:8px 0;border:1px solid #e5e7eb;border-radius:12px';
+  const title=document.createElement('strong');title.textContent=`${index+1}. ${row.full_name||'کاربر بدون نام ثبت‌شده'} — ${winnerPrizeLabel(row.prize)}`;
+  const detail=document.createElement('small');detail.textContent=`${row.phone||'بدون شماره تلفن'} · ${new Date(row.created_at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR')} · ${row.period_key||''}`;
+  item.append(title,detail);box.append(item);
+ });
+}
+async function loadWheelWinners(){
+ const box=$('wheelWinnersList'),status=$('wheelWinnerStatus');if(!box)return;
+ box.textContent=t('loading');if(status)status.textContent='';
+ try{
+  const {data,error}=await db.from('wheel_winners').select('id,user_id,prize,period_key,spins_used,created_at').order('created_at',{ascending:false}).limit(500);
+  if(error)throw error;
+  const rows=data||[],ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
+  let profileMap=new Map();
+  if(ids.length){
+   const profilesResult=await db.from('profiles').select('id,full_name,phone').in('id',ids);
+   if(profilesResult.error)throw profilesResult.error;
+   profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
+  }
+  wheelWinnersCache=rows.map(r=>({...r,...(profileMap.get(r.user_id)||{})}));
+  if(status)status.textContent=`${wheelWinnersCache.length} سابقه دریافت شد.`;
+  renderWheelWinners();
+ }catch(error){
+  box.textContent='بارگذاری تاریخچه برندگان ناموفق بود: '+(error.message||error)+' — فایل supabase/wheel-management.sql را در SQL Editor اجرا کنید.';
+  if(status)status.textContent='';
+ }
+}
+
 async function loadAudit(){
  const box=$('adminAudit');box.textContent=t('loading');
  const {data,error}=await db.from('workshop_audit_logs').select('id,actor_id,action,module,target_type,target_id,created_at').order('created_at',{ascending:false}).limit(100);
@@ -214,7 +256,7 @@ async function loadAudit(){
  });
 }
 function bind(){
- document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel')loadWheelAdmin();}));
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}}));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminRoleForm')?.addEventListener('submit',createRole);
@@ -222,7 +264,9 @@ function bind(){
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
  $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);updateWheelFormLanguage();
  $('adminWheelSave')?.addEventListener('click',saveWheelSettings);
- document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();if(wheelConfig)loadWheelAdmin();}});
+ $('wheelWinnerRefresh')?.addEventListener('click',loadWheelWinners);
+ $('wheelWinnerSearch')?.addEventListener('input',renderWheelWinners);
+ document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();if(wheelConfig)loadWheelAdmin();if(wheelWinnersCache.length)renderWheelWinners();}});
 }
 async function startAdmin(userId){
  if(!userId)return;

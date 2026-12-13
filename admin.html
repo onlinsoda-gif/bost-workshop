@@ -100,6 +100,15 @@
     <label><input id="wheelEnabled" type="checkbox" checked> گردونه برای کاربران فعال باشد</label>
     <button id="adminWheelSave" class="primary" type="button">ذخیره تنظیمات گردونه</button>
     <p class="hint">مثال: دوره هفتگی و تعداد ۳ یعنی هر کاربر در هر هفته سه بار اجازه چرخاندن دارد. مقدار صفر گردونه را برای کاربران غیرفعال می‌کند.</p>
+    <hr>
+    <h3>📋 تاریخچه برندگان گردونه</h3>
+    <p>سوابق موفق چرخاندن گردونه از دیتابیس مرکزی نمایش داده می‌شود.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+      <input id="wheelWinnerSearch" type="search" placeholder="جست‌وجوی نام، شماره یا جایزه" style="flex:1;min-width:180px">
+      <button id="wheelWinnerRefresh" type="button" class="outline">↻ تازه‌سازی سوابق</button>
+    </div>
+    <p id="wheelWinnerStatus" class="hint" role="status" aria-live="polite"></p>
+    <div id="wheelWinnersList" aria-live="polite">برای دیدن سوابق، این بخش را باز کنید.</div>
   </section>
   <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
 </section>
