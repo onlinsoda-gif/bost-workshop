@@ -85,12 +85,10 @@
   </section>
   <section id="adminWheelView" class="admin-view" hidden>
     <h3>🎁 مدیریت گردونه شانس</h3>
-    <p>جایزه‌ها فقط از این بخش مدیریت می‌شوند. برای هر جایزه، متن دری، پشتو و انگلیسی را وارد کنید.</p>
+    <p>جایزه‌ها فقط از این بخش مدیریت می‌شوند. برای هر جایزه فقط یک نام وارد کنید.</p>
     <div id="adminWheelPrizes"></div>
     <form id="adminWheelPrizeForm" class="admin-role-form">
-      <input name="fa" required maxlength="40" placeholder="نام جایزه به دری">
-      <input name="ps" required maxlength="40" placeholder="نام جایزه به پشتو">
-      <input name="en" required maxlength="40" placeholder="Prize name in English">
+      <input name="name" required maxlength="40" placeholder="نام جایزه" aria-label="نام جایزه">
       <button class="primary" type="submit">＋ افزودن جایزه</button>
     </form>
     <hr>

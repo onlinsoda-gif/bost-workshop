@@ -5,14 +5,23 @@ if(!cfg.url||!cfg.key||!window.supabase?.createClient)return;
 const db=window.supabase.createClient(cfg.url,cfg.key);
 const $=id=>document.getElementById(id);
 const words={
-fa:{dashboard:'داشبورد',usersTab:'کاربران و کارمندان',rolesTab:'نقش‌ها',permsTab:'سطح دسترسی',auditTab:'تاریخچه فعالیت',users:'کاربران',roles:'نقش‌ها',permissions:'مجوزها',welcome:'خوش آمدید، مدیر اصلی',intro:'از این بخش حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.',search:'جست‌وجوی نام یا شماره تلفن',loading:'در حال بارگذاری...',none:'موردی پیدا نشد.',save:'ذخیره',assign:'ثبت نقش',remove:'بدون نقش',createRole:'ایجاد نقش',roleCode:'کد انگلیسی، مانند store_manager',roleTitle:'نام نقش، مانند مسئول گدام',roleDescription:'توضیح کوتاه',existingRoles:'نقش‌های موجود',selectRole:'انتخاب نقش',savePerms:'ذخیره مجوزها',noRole:'لطفاً ابتدا یک نقش انتخاب کنید.',success:'تغییرات با موفقیت ذخیره شد.',failed:'خطا: ',staffNotice:'حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.',baseAdmin:'مدیر سایت',baseUser:'کاربر',ownerRole:'مدیر اصلی (قابل واگذاری نیست)',noAudit:'هنوز فعالیتی ثبت نشده است.',refresh:'تازه‌سازی'},
-ps:{dashboard:'کورپاڼه',usersTab:'کارنان او کارکوونکي',rolesTab:'رولونه',permsTab:'د لاسرسي کچه',auditTab:'د فعالیتونو تاریخچه',users:'کارنان',roles:'رولونه',permissions:'اجازې',welcome:'ښه راغلاست، اصلي مدیر',intro:'ثبت شوي حسابونه کاري رولونو ته وتړئ او د هر رول اجازې تنظیم کړئ.',search:'د نوم یا ټیلیفون له مخې لټون',loading:'بارېږي...',none:'څه ونه موندل شول.',save:'خوندي کول',assign:'رول ثبتول',remove:'بې رول',createRole:'نوی رول جوړول',roleCode:'انګلیسي کوډ',roleTitle:'د رول نوم',roleDescription:'لنډ تشریح',existingRoles:'شته رولونه',selectRole:'رول وټاکئ',savePerms:'اجازې خوندي کړئ',noRole:'لومړی رول وټاکئ.',success:'بدلونونه خوندي شول.',failed:'تېروتنه: ',staffNotice:'کارکوونکی باید لومړی د وېبپاڼې له لارې حساب جوړ کړي.',baseAdmin:'د وېبپاڼې مدیر',baseUser:'کارن',ownerRole:'اصلي مالک (نه سپارل کېږي)',noAudit:'تر اوسه فعالیت نشته.',refresh:'تازه کول'},
+fa:{dashboard:'داشبورد',usersTab:'کاربران و کارمندان',rolesTab:'نقش‌ها',permsTab:'سطح دسترسی',auditTab:'تاریخچه فعالیت',users:'کاربران',roles:'نقش‌ها',permissions:'مجوزها',welcome:'خوش آمدید، مدیر اصلی',intro:'از این بخش حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.',search:'جست‌وجوی نام یا شماره تلفن',loading:'در حال بارگذاری...',none:'موردی پیدا نشد.',save:'ذخیره',assign:'ثبت نقش',remove:'بدون نقش',createRole:'ایجاد نقش',roleCode:'کد انگلیسی، مانند store_manager',roleTitle:'نام نقش، مانند مسئول گدام',roleDescription:'توضیح کوتاه',existingRoles:'نقش‌های موجود',selectRole:'انتخاب نقش',savePerms:'ذخیره مجوزها',noRole:'لطفاً ابتدا یک نقش انتخاب کنید.',success:'تغییرات با موفقیت ذخیره شد.',failed:'خطا: ',staffNotice:'حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.',baseAdmin:'مدیر سایت',baseUser:'کاربر',ownerRole:'مدیر اصلی (قابل واگذاری نیست)',noAudit:'هنوز فعالیتی ثبت نشده است.',refresh:'تازه‌سازی',wheelPrize:'نام جایزه',wheelPrizePlaceholder:'نام جایزه را وارد کنید',wheelSave:'ذخیره ویرایش',wheelDelete:'حذف',wheelAdd:'＋ افزودن جایزه',wheelSaving:'در حال ذخیره...',wheelAdding:'در حال ثبت...',wheelRequired:'نام جایزه را وارد کنید.'},
+ps:{dashboard:'کورپاڼه',usersTab:'کارنان او کارکوونکي',rolesTab:'رولونه',permsTab:'د لاسرسي کچه',auditTab:'د فعالیتونو تاریخچه',users:'کارنان',roles:'رولونه',permissions:'اجازې',welcome:'ښه راغلاست، اصلي مدیر',intro:'ثبت شوي حسابونه کاري رولونو ته وتړئ او د هر رول اجازې تنظیم کړئ.',search:'د نوم یا ټیلیفون له مخې لټون',loading:'بارېږي...',none:'څه ونه موندل شول.',save:'خوندي کول',assign:'رول ثبتول',remove:'بې رول',createRole:'نوی رول جوړول',roleCode:'انګلیسي کوډ',roleTitle:'د رول نوم',roleDescription:'لنډ تشریح',existingRoles:'شته رولونه',selectRole:'رول وټاکئ',savePerms:'اجازې خوندي کړئ',noRole:'لومړی رول وټاکئ.',success:'بدلونونه خوندي شول.',failed:'تېروتنه: ',staffNotice:'کارکوونکی باید لومړی د وېبپاڼې له لارې حساب جوړ کړي.',baseAdmin:'د وېبپاڼې مدیر',baseUser:'کارن',ownerRole:'اصلي مالک (نه سپارل کېږي)',noAudit:'تر اوسه فعالیت نشته.',refresh:'تازه کول',wheelPrize:'د جایزې نوم',wheelPrizePlaceholder:'د جایزې نوم ولیکئ',wheelSave:'بدلونونه خوندي کړئ',wheelDelete:'ړنګول',wheelAdd:'＋ جایزه زیاتول',wheelSaving:'خوندي کېږي...',wheelAdding:'ثبت کېږي...',wheelRequired:'د جایزې نوم ولیکئ.'},
 en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Permissions',auditTab:'Activity log',users:'Users',roles:'Roles',permissions:'Permissions',welcome:'Welcome, owner',intro:'Assign registered accounts to staff roles and configure each role permissions.',search:'Search name or phone',loading:'Loading...',none:'No records found.',save:'Save',assign:'Assign role',remove:'No role',createRole:'Create role',roleCode:'Code, e.g. store_manager',roleTitle:'Role title',roleDescription:'Short description',existingRoles:'Existing roles',selectRole:'Select role',savePerms:'Save permissions',noRole:'Select a role first.',success:'Changes saved successfully.',failed:'Error: ',staffNotice:'A staff account must first be registered through the website.',baseAdmin:'Site admin',baseUser:'User',ownerRole:'Owner (cannot be assigned)',noAudit:'No activity recorded yet.',refresh:'Refresh'}
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
 let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='';
 let initialized=false;
+function updateWheelFormLanguage(){
+ const form=$('adminWheelPrizeForm');if(!form)return;
+ const input=form.querySelector('input[name="name"]'),button=form.querySelector('button[type="submit"]');
+ if(input){input.placeholder=t('wheelPrizePlaceholder');input.setAttribute('aria-label',t('wheelPrize'));}
+ if(button)button.textContent=t('wheelAdd');
+}
+window.addEventListener('bost-language-change',e=>{
+ if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();if(wheelConfig)loadWheelAdmin();}
+});
 function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.className='admin-message '+(bad?'is-error':'is-ok');}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
@@ -141,20 +150,19 @@ async function loadWheelAdmin(){
   (data.prizes||[]).forEach((prize,index)=>{
    const row=document.createElement('div');row.className='admin-user-row';row.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-bottom:1px solid #e5e7eb';
    const heading=document.createElement('strong');heading.textContent=`جایزه ${index+1}`;row.append(heading);
-   const fields={};
-   [['fa','نام جایزه به دری'],['ps','نام جایزه به پشتو'],['en','Prize name in English']].forEach(([key,placeholder])=>{
-    const input=document.createElement('input');input.type='text';input.maxLength=40;input.value=prize[key]||'';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);fields[key]=input;row.append(input);
-   });
+   const input=document.createElement('input');input.type='text';input.maxLength=40;
+   input.value=typeof prize==='string'?prize:(prize?.[lang]||prize?.fa||prize?.en||prize?.ps||'');
+   input.placeholder=t('wheelPrizePlaceholder');input.setAttribute('aria-label',t('wheelPrize'));row.append(input);
    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-   const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='ذخیره ویرایش';
+   const save=document.createElement('button');save.type='button';save.className='primary';save.textContent=t('wheelSave');
    save.addEventListener('click',async()=>{
-    const updated={fa:fields.fa.value.trim(),ps:fields.ps.value.trim(),en:fields.en.value.trim()};
-    if(!updated.fa||!updated.ps||!updated.en){msg('نام جایزه را در هر سه زبان وارد کنید.',true);return;}
-    const next=[...(wheelConfig.prizes||[])];next[index]=updated;save.disabled=true;save.textContent='در حال ذخیره...';
+    const updated=input.value.trim();
+    if(!updated){msg(t('wheelRequired'),true);return;}
+    const next=[...(wheelConfig.prizes||[])];next[index]=updated;save.disabled=true;save.textContent=t('wheelSaving');
     try{await saveWheelPrizes(next);msg('جایزه با موفقیت ویرایش و ثبت شد.');await loadWheelAdmin();}
-    catch(err){msg('ذخیره جایزه انجام نشد: '+err.message,true);save.disabled=false;save.textContent='ذخیره ویرایش';}
+    catch(err){msg('ذخیره جایزه انجام نشد: '+err.message,true);save.disabled=false;save.textContent=t('wheelSave');}
    });
-   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';del.disabled=(data.prizes||[]).length<=2;
+   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent=t('wheelDelete');del.disabled=(data.prizes||[]).length<=2;
    del.addEventListener('click',async()=>{
     if(!confirm('این جایزه حذف شود؟'))return;
     const next=[...(wheelConfig.prizes||[])];next.splice(index,1);del.disabled=true;
@@ -174,13 +182,13 @@ async function saveWheelPrizes(prizes){
 async function addWheelPrize(e){
  e.preventDefault();if(!wheelConfig){msg('ابتدا تنظیمات گردونه را بارگذاری کنید.',true);return;}
  const form=e.currentTarget,f=new FormData(form);
- const prize={fa:String(f.get('fa')||'').trim(),ps:String(f.get('ps')||'').trim(),en:String(f.get('en')||'').trim()};
- if(!prize.fa||!prize.ps||!prize.en){msg('نام جایزه را در هر سه زبان وارد کنید.',true);return;}
+ const prize=String(f.get('name')||'').trim();
+ if(!prize){msg(t('wheelRequired'),true);return;}
  if(wheelConfig.prizes.length>=16){msg('حداکثر ۱۶ جایزه مجاز است.',true);return;}
- const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent='در حال ثبت...';}
+ const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent=t('wheelAdding');}
  try{await saveWheelPrizes([...(wheelConfig.prizes||[]),prize]);form.reset();await loadWheelAdmin();msg('جایزه جدید با موفقیت ثبت شد و در فهرست نمایش داده می‌شود.');}
  catch(err){msg('ثبت جایزه انجام نشد: '+err.message,true);}
- finally{if(submit){submit.disabled=false;submit.textContent='＋ افزودن جایزه';}}
+ finally{if(submit){submit.disabled=false;submit.textContent=t('wheelAdd');}}
 }
 async function saveWheelSettings(){
  const limit=Number($('wheelSpinLimit').value);if(!Number.isInteger(limit)||limit<0||limit>100){msg('تعداد دفعات باید بین صفر تا ۱۰۰ باشد.',true);return;}
@@ -212,7 +220,7 @@ function bind(){
  $('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
- $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);
+ $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);updateWheelFormLanguage();
  $('adminWheelSave')?.addEventListener('click',saveWheelSettings);
  document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;/* labels refresh on next render */}});
 }
