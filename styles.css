@@ -992,3 +992,8 @@ body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
 .expense-filter-message{color:#c62828;font-size:12px}
 .expense-filter-error{padding:12px;color:#c62828;background:#fff2f2;border-radius:10px}
 @media(max-width:380px){.expense-filter-dates{gap:7px}.expense-filter-dates input{font-size:12px;padding:9px 5px}.expense-filter-total{align-items:flex-start;flex-direction:column}.expense-filter-total strong{font-size:17px}}
+
+/* GPS location dashboard tile */
+.gps-feature{cursor:pointer;text-decoration:none}
+.gps-feature.gps-found{border-color:#b9dfc8;background:#fbfffc}
+.gps-feature.gps-found span{filter:drop-shadow(0 1px 2px #0002)}
