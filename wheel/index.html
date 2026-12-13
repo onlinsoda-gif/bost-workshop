@@ -45,7 +45,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  </section>
 </main>
 <script src="../supabase-config.js"></script>
-<script src="../site-i18n.js" defer></script>
+<script src="../site-i18n.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -147,33 +147,58 @@ function normalizeSpinResult(data){
  if(!Number.isInteger(index)||index<0||index>=prizes.length)throw new Error('شماره جایزه در پاسخ سرور معتبر نیست.');
  return {source:value,index,prize:chosen??prizes[index]};
 }
-function ensureSupabaseLibrary(){
- if(window.supabase?.createClient)return Promise.resolve();
- const sources=[
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-  'https://unpkg.com/@supabase/supabase-js@2'
- ];
- const loadSource=(index)=>new Promise((resolve,reject)=>{
-  if(window.supabase?.createClient){resolve();return;}
-  if(index>=sources.length){reject(new Error('کتابخانه اتصال گردونه از سرورها بارگذاری نشد. اینترنت یا دسترسی به CDN را بررسی کنید.'));return;}
+let supabaseLoadPromise=null;
+function loadSupabaseScript(url,timeoutMs=6500){
+ return new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   let settled=false;
-  const finish=(ok)=>{
+  const finish=(ok,error)=>{
    if(settled)return;settled=true;clearTimeout(timer);
-   if(ok&&window.supabase?.createClient)resolve();
-   else{script.remove();loadSource(index+1).then(resolve,reject);}
+   script.onload=null;script.onerror=null;
+   if(!ok)script.remove();
+   ok?resolve():reject(error||new Error('بارگذاری منبع کتابخانه ناموفق بود.'));
   };
-  const timer=setTimeout(()=>finish(false),8000);
-  script.src=sources[index];script.async=true;
-  script.onload=()=>finish(!!window.supabase?.createClient);
-  script.onerror=()=>finish(false);
+  const timer=setTimeout(()=>finish(false,new Error('مهلت بارگذاری منبع کتابخانه تمام شد.')),timeoutMs);
+  script.async=true;script.src=url;script.crossOrigin='anonymous';
+  script.onload=()=>window.supabase?.createClient?finish(true):finish(false,new Error('فایل دریافت شد، اما کتابخانه Supabase معتبر نبود.'));
+  script.onerror=()=>finish(false,new Error('این منبع کتابخانه در دسترس نیست.'));
   document.head.appendChild(script);
  });
- return loadSource(0);
+}
+async function importWithTimeout(url,timeoutMs=6500){
+ let timer;
+ try{
+  return await Promise.race([
+   import(url),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('مهلت دریافت منبع جایگزین تمام شد.')),timeoutMs);})
+  ]);
+ }finally{clearTimeout(timer);}
+}
+function ensureSupabaseLibrary(){
+ if(window.supabase?.createClient)return Promise.resolve();
+ if(supabaseLoadPromise)return supabaseLoadPromise;
+ supabaseLoadPromise=(async()=>{
+  const errors=[];
+  const scriptSources=[
+   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+   'https://unpkg.com/@supabase/supabase-js@2'
+  ];
+  for(const source of scriptSources){
+   try{await loadSupabaseScript(source);if(window.supabase?.createClient)return;}
+   catch(error){errors.push(error.message||String(error));}
+  }
+  try{
+   const module=await importWithTimeout('https://esm.sh/@supabase/supabase-js@2');
+   if(module?.createClient){window.supabase=module;return;}
+   errors.push('ماژول جایگزین تابع createClient را ارائه نکرد.');
+  }catch(error){errors.push(error.message||String(error));}
+  throw new Error('کتابخانه اتصال گردونه از هیچ‌یک از منابع دریافت نشد. اینترنت را بررسی کنید. '+errors.join(' | '));
+ })();
+ return supabaseLoadPromise.finally(()=>{supabaseLoadPromise=null;});
 }
 async function load(){
  if(leaving)return;
- spinButton.disabled=true;$('retry').hidden=true;setText();$('winner').textContent=tr('loading');setStatus('در حال دریافت تنظیمات گردونه...');
+ spinButton.disabled=true;$('retry').hidden=true;setText();$('winner').textContent=tr('loading');setStatus('');
  try{
   if(!window.supabase?.createClient)throw new Error('کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت یا CDN را بررسی کنید.');
   if(!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('تنظیمات Supabase در دسترس نیست.');
@@ -249,8 +274,17 @@ window.addEventListener('pagehide',()=>{
 document.addEventListener('bost-language-change',event=>{
  if(event.detail?.language&&words[event.detail.language]){lang=event.detail.language;setText();draw();}
 });
-setStatus('در حال اتصال به سرویس گردونه...');
-ensureSupabaseLibrary().then(load).catch(error=>{if(leaving)return;$("winner").textContent=tr("error")+(error.message||error);setStatus(tr("timeout"));$("retry").hidden=false;});
+setStatus(lang==='en'?'Connecting to the wheel service...':lang==='ps'?'د څرخ له خدمت سره نښلېږي...':'در حال اتصال به سرویس گردونه...');
+// Final safeguard: never leave the screen on the loading message indefinitely.
+setTimeout(()=>{
+ if(leaving)return;
+ if($('winner').textContent===tr('loading')){
+  $('winner').textContent=tr('error')+tr('timeout');
+  setStatus('اتصال گردونه بیش از حد طول کشید. اینترنت را بررسی کنید و «تلاش دوباره» را بزنید.');
+  $('retry').hidden=false;
+ }
+},35000);
+ensureSupabaseLibrary().then(load).catch(error=>{if(leaving)return;$("winner").textContent=tr("error")+(error.message||error);setStatus('اتصال کتابخانه گردونه برقرار نشد؛ اینترنت یا دسترسی به CDN را بررسی و دوباره تلاش کنید.');$("retry").hidden=false;});
 })();
 </script>
 <script src="/offline.js?v=1"></script>
