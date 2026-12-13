@@ -34,27 +34,73 @@ grant insert, update, delete on public.wheel_config to authenticated;
 grant select on public.wheel_usage to authenticated;
 
 create or replace function public.wheel_spin()
-returns jsonb language plpgsql security definer set search_path=public as $$
-declare cfg public.wheel_config%rowtype; v_period_start date; v_period_key text; v_used integer; prize jsonb; total integer; prize_index integer;
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  cfg public.wheel_config%rowtype;
+  v_period_start date;
+  v_period_key text;
+  v_used integer;
+  prize jsonb;
+  total integer;
+  prize_index integer;
 begin
-  if auth.uid() is null then raise exception 'برای چرخاندن گردونه وارد حساب خود شوید.'; end if;
-  select * into cfg from public.wheel_config where id=true;
-  if not found or not cfg.enabled then raise exception 'گردونه فعلاً فعال نیست.'; end if;
-  if jsonb_typeof(cfg.prizes) <> 'array' or jsonb_array_length(cfg.prizes)<2 then raise exception 'حداقل دو جایزه باید تنظیم شود.'; end if;
+  if auth.uid() is null then
+    raise exception using errcode = '42501', message = 'برای چرخاندن گردونه وارد حساب خود شوید.';
+  end if;
+
+  select * into cfg from public.wheel_config where id = true;
+  if not found or not cfg.enabled then
+    raise exception 'گردونه فعلاً فعال نیست.';
+  end if;
+  if cfg.prizes is null or jsonb_typeof(cfg.prizes) <> 'array' or jsonb_array_length(cfg.prizes) < 2 then
+    raise exception 'حداقل دو جایزه باید تنظیم شود.';
+  end if;
+
   v_period_start := case cfg.period
-    when 'daily' then date_trunc('day',now())::date
-    when 'weekly' then date_trunc('week',now())::date
-    when 'monthly' then date_trunc('month',now())::date
-    else date_trunc('year',now())::date end;
+    when 'daily' then date_trunc('day', now())::date
+    when 'weekly' then date_trunc('week', now())::date
+    when 'monthly' then date_trunc('month', now())::date
+    else date_trunc('year', now())::date
+  end;
   v_period_key := cfg.period || ':' || v_period_start::text;
-  insert into public.wheel_usage(user_id,period_key,spins_used) values(auth.uid(),v_period_key,0) on conflict(user_id,period_key) do nothing;
-  select wu.spins_used into v_used from public.wheel_usage as wu where wu.user_id=auth.uid() and wu.period_key=v_period_key for update;
-  if v_used >= cfg.spins_per_period then raise exception 'سهمیه چرخاندن گردونه در این دوره تمام شده است.'; end if;
+
+  insert into public.wheel_usage(user_id, period_key, spins_used)
+  values (auth.uid(), v_period_key, 0)
+  on conflict (user_id, period_key) do nothing;
+
+  select wu.spins_used into v_used
+  from public.wheel_usage as wu
+  where wu.user_id = auth.uid() and wu.period_key = v_period_key
+  for update;
+
+  if v_used >= cfg.spins_per_period then
+    raise exception using errcode = 'P0001', message = 'سهمیه چرخاندن گردونه در این دوره تمام شده است.';
+  end if;
+
   total := jsonb_array_length(cfg.prizes);
-  prize_index := floor(random()*total)::integer;
+  prize_index := floor(random() * total)::integer;
   prize := cfg.prizes -> prize_index;
-  update public.wheel_usage set spins_used=spins_used+1,updated_at=now() where user_id=auth.uid() and wheel_usage.period_key=v_period_key;
-  return jsonb_build_object('prize',prize,'index',prize_index,'used',v_used+1,'limit',cfg.spins_per_period,'period',cfg.period,'period_start',v_period_start);
-end; $$;
+
+  update public.wheel_usage
+  set spins_used = spins_used + 1, updated_at = now()
+  where user_id = auth.uid() and period_key = v_period_key
+  returning spins_used into v_used;
+
+  return jsonb_build_object(
+    'prize', prize,
+    'index', prize_index,
+    'used', v_used,
+    'limit', cfg.spins_per_period,
+    'period', cfg.period,
+    'period_start', v_period_start
+  );
+end;
+$$;
+
 revoke all on function public.wheel_spin() from public;
+revoke all on function public.wheel_spin() from anon;
 grant execute on function public.wheel_spin() to authenticated;
