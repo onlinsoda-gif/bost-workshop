@@ -13,7 +13,7 @@
 <section class="card"><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="900" height="900" aria-label="گردونه شانس"></canvas><div class="hub" data-wheel="hub">شانس</div></div>
 <button id="spin" class="primary" disabled data-wheel="spin">🎡 چرخاندن گردونه</button>
 <div id="result" aria-live="polite"><span data-wheel="result">نتیجه قرعه‌کشی</span><strong id="winner" data-wheel="waiting">در حال بارگذاری گردونه...</strong></div><p id="status" role="status" aria-live="polite"></p><button id="retry" type="button" class="secondary" hidden>تلاش دوباره</button>
-<p class="hint" data-wheel="hint">جایزه‌ها و سهمیه استفاده توسط مدیریت تعیین می‌شود.</p></section>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><script src="../site-i18n.js"></script>
 <script>
@@ -24,7 +24,23 @@ const words={fa:{back:'→ بازگشت به صفحه اصلی',title:'🎁 گر
 let lang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';if(!words[lang])lang='fa';let prizes=[],rotation=0,busy=false,db=null;
 const tr=k=>words[lang][k]||words.fa[k];function setText(){document.querySelectorAll('[data-wheel]').forEach(el=>{const k=el.dataset.wheel;if(words[lang][k])el.textContent=tr(k)});document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';}
 function label(p){return (p&&typeof p==='object'?(p[lang]||p.fa||p.en||p.ps):String(p||''));}
-function draw(){const n=prizes.length,w=canvas.width,c=w/2,r=w/2-8;ctx.clearRect(0,0,w,w);if(!n){ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fillStyle='#64748b';ctx.fill();return;}const step=Math.PI*2/n;for(let i=0;i<n;i++){const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.textAlign='right';ctx.textBaseline='middle';const size=Math.min(31,Math.max(18,230/n));ctx.font=`bold ${size}px Tahoma,Arial`;ctx.fillStyle='#fff';ctx.shadowColor='#222';ctx.shadowBlur=4;let txt=label(prizes[i]);while(ctx.measureText(txt).width>r*.72&&txt.length>5)txt=txt.slice(0,-2)+'…';ctx.fillText(txt,r-25,0);ctx.restore();}}
+function draw(){
+ const n=prizes.length,w=canvas.width,c=w/2,r=w/2-8;
+ ctx.clearRect(0,0,w,w);
+ if(!n){ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.fillStyle='#64748b';ctx.fill();return;}
+ const step=Math.PI*2/n;
+ for(let i=0;i<n;i++){
+  const start=-Math.PI/2+i*step,end=start+step;
+  ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
+  ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+  ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.textAlign='right';ctx.textBaseline='middle';
+  const size=Math.min(56,Math.max(32,420/n));
+  ctx.font=`bold ${size}px Tahoma,Arial`;ctx.fillStyle='#fff';ctx.shadowColor='#222';ctx.shadowBlur=5;
+  let txt=label(prizes[i]);
+  while(ctx.measureText(txt).width>r*.78&&txt.length>4)txt=txt.slice(0,-2)+'…';
+  ctx.fillText(txt,r-34,0);ctx.restore();
+ }
+}
 function setStatus(v){$('status').textContent=v||'';}
 async function load(){
  $('spin').disabled=true;$('retry').hidden=true;setText();$('winner').textContent=tr('loading');setStatus('');
@@ -44,7 +60,70 @@ async function load(){
  }catch(e){$('winner').textContent=tr('error')+(e.message||e);setStatus('برای رفع خطا، اتصال و اجرای SQL گردونه را بررسی کنید.');$('retry').hidden=false;}
 }
 $('retry').addEventListener('click',load);
-$('spin').addEventListener('click',async()=>{if(busy)return;busy=true;$('spin').disabled=true;$('winner').textContent=tr('spinning');setStatus('');try{const {data,error}=await db.rpc('wheel_spin');if(error)throw error;const chosen=data.prize,index=Number(data.index);if(!Number.isInteger(index)||index<0||index>=prizes.length)throw Error('Prize result mismatch');const n=prizes.length,step=360/n,current=((rotation%360)+360)%360,offset=(360-(index*step+step/2)-current+360)%360;rotation+=360*7+offset;canvas.style.transition='transform 5s cubic-bezier(.12,.72,.12,1)';canvas.style.transform=`rotate(${rotation}deg)`;setTimeout(()=>{$('winner').textContent=tr('won')+label(chosen);setStatus(lang==='fa'?`استفاده‌شده: ${data.used} از ${data.limit}`:lang==='ps'?`کارول شوي: ${data.used} له ${data.limit}`:`Used: ${data.used} of ${data.limit}`);busy=false;$('spin').disabled=Number(data.used)>=Number(data.limit);},5100);}catch(e){$('winner').textContent=tr('error')+(e.message||e);setStatus('چرخش انجام نشد؛ لطفاً پیام خطا را بررسی کنید.');busy=false;$('spin').disabled=false;}});
+function explainSpinError(error){
+ const message=String(error?.message||error?.details||error||'خطای ناشناخته');
+ const code=String(error?.code||'');
+ if(code==='PGRST202'||code==='42883'||/could not find the function|function .* does not exist|schema cache/i.test(message))
+  return lang==='en'?'The wheel_spin function is missing in Supabase. Run supabase/wheel-management.sql in the Supabase SQL Editor.':lang==='ps'?'د wheel_spin دنده په Supabase کې نشته. د supabase/wheel-management.sql فایل په SQL Editor کې اجرا کړئ.':'تابع چرخش در پایگاه داده نصب نیست. فایل supabase/wheel-management.sql را در بخش SQL Editor در Supabase اجرا کنید.';
+ if(code==='42501'||/permission denied|not authorized|permission/i.test(message))
+  return lang==='en'?'Supabase denied permission to run the wheel. Re-run the wheel SQL file to restore the execute permission.':lang==='ps'?'د څرخ د اجرا اجازه نشته. د څرخ SQL فایل بیا اجرا کړئ.':'مجوز اجرای گردونه در Supabase صادر نشده است. فایل SQL گردونه را دوباره اجرا کنید.';
+ if(/سهمیه|quota|limit.*reached|allowance.*finished/i.test(message))
+  return lang==='en'?'Your allowed spins for this period have been used.':lang==='ps'?'په دې موده کې ستاسو د څرخولو اجازه پای ته رسېدلې ده.':'سهمیه چرخاندن گردونه در این دوره تمام شده است.';
+ return message+(code?' ['+code+']':'');
+}
+function normalizeSpinResult(data){
+ let value=data;
+ if(typeof value==='string'){
+  try{value=JSON.parse(value);}catch(_){throw new Error('پاسخ سرور قابل خواندن نیست.');}
+ }
+ if(Array.isArray(value)&&value.length===1)value=value[0];
+ if(!value||typeof value!=='object')throw new Error('پاسخ معتبر از سرور دریافت نشد.');
+ const chosen=value.prize??value.winner??null;
+ let index=Number(value.index);
+ if(!Number.isInteger(index)||index<0||index>=prizes.length){
+  const chosenLabel=chosen==null?'':label(chosen);
+  index=prizes.findIndex(item=>chosenLabel&&label(item)===chosenLabel);
+ }
+ if(!Number.isInteger(index)||index<0||index>=prizes.length)throw new Error('شماره جایزه در پاسخ سرور معتبر نیست.');
+ return {source:value,index,prize:chosen??prizes[index]};
+}
+async function spinWheel(){
+ if(busy)return;
+ if(!db||prizes.length<2){await load();if(!db||prizes.length<2||$('spin').disabled)return;}
+ busy=true;$('spin').disabled=true;$('winner').textContent=tr('spinning');setStatus('');
+ try{
+  const {data,error}=await db.rpc('wheel_spin');
+  if(error)throw error;
+  const result=normalizeSpinResult(data);
+  const n=prizes.length,step=360/n,current=((rotation%360)+360)%360;
+  const offset=(360-(result.index*step+step/2)-current+360)%360;
+  const target=rotation+360*7+offset;
+  canvas.style.transition='none';canvas.style.transform=`rotate(${rotation}deg)`;
+  void canvas.offsetWidth;
+  await new Promise(resolve=>{
+   let finished=false;
+   const finish=()=>{if(finished)return;finished=true;canvas.removeEventListener('transitionend',onEnd);resolve();};
+   const onEnd=e=>{if(e.propertyName==='transform')finish();};
+   canvas.addEventListener('transitionend',onEnd);
+   requestAnimationFrame(()=>{canvas.style.transition='transform 5s cubic-bezier(.12,.72,.12,1)';canvas.style.transform=`rotate(${target}deg)`;});
+   setTimeout(finish,5600);
+  });
+  rotation=target;
+  $('winner').textContent=tr('won')+label(result.prize);
+  const used=Number(result.source.used),limit=Number(result.source.limit);
+  if(Number.isFinite(used)&&Number.isFinite(limit)){
+   setStatus(lang==='fa'?`استفاده‌شده: ${used} از ${limit}`:lang==='ps'?`کارول شوي: ${used} له ${limit}`:`Used: ${used} of ${limit}`);
+   $('spin').disabled=used>=limit;
+  }else{$('spin').disabled=false;setStatus('');}
+ }catch(error){
+  const detail=explainSpinError(error);
+  $('winner').textContent=lang==='en'?'Spin failed':lang==='ps'?'څرخ ونه تاوېده':'چرخش انجام نشد';
+  setStatus(detail);
+  $('spin').disabled=/سهمیه|Your allowed spins|اجازه.*پای ته/i.test(detail);
+  if(!$('spin').disabled)$('spin').disabled=false;
+ }finally{busy=false;}
+}
+$('spin').addEventListener('click',spinWheel);
 document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;setText();draw();}});
 load();
 })();
