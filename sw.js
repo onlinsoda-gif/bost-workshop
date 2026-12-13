@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v25';
+const CACHE = 'bost-workshop-offline-v26';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
@@ -41,7 +41,7 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: 'no-store' });
         if (response && response.ok) {
           const cache = await caches.open(CACHE);
           await cache.put(request, response.clone());
