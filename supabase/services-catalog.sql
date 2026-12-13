@@ -13,6 +13,13 @@ create table if not exists public.workshop_services (
 -- Upgrade an existing multilingual table safely; keep old columns for backward compatibility.
 alter table public.workshop_services add column if not exists title text not null default '';
 alter table public.workshop_services add column if not exists description text not null default '';
+-- Required by services-admin.js and the public multilingual service cards.
+alter table public.workshop_services add column if not exists title_fa text not null default '';
+alter table public.workshop_services add column if not exists title_ps text not null default '';
+alter table public.workshop_services add column if not exists title_en text not null default '';
+alter table public.workshop_services add column if not exists description_fa text not null default '';
+alter table public.workshop_services add column if not exists description_ps text not null default '';
+alter table public.workshop_services add column if not exists description_en text not null default '';
 update public.workshop_services
 set title = coalesce(nullif(title,''), nullif(title_fa,''), nullif(title_ps,''), nullif(title_en,''), ''),
     description = coalesce(nullif(description,''), nullif(description_fa,''), nullif(description_ps,''), nullif(description_en,''), '')
