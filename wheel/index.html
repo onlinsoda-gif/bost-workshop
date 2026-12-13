@@ -90,22 +90,45 @@ function normalizeSpinResult(data){
 async function spinWheel(){
  if(busy)return;
  if(!db||prizes.length<2){await load();if(!db||prizes.length<2||$('spin').disabled)return;}
- busy=true;$('spin').disabled=true;$('winner').textContent=tr('spinning');setStatus('');
+ busy=true;$('spin').disabled=true;$('winner').textContent=tr('spinning');
+ setStatus(lang==='en'?'Requesting the draw result...':lang==='ps'?'د قرعې پایله ترلاسه کېږي...':'در حال دریافت نتیجه قرعه‌کشی...');
+ // Start the visual rotation immediately. Previously the page waited for
+ // db.rpc('wheel_spin') to finish before applying any transform, so users saw
+ // the spinning message while the wheel itself remained motionless.
+ let frameId=0,lastFrame=0,visualRotation=rotation;
+ canvas.style.transition='none';
+ const tick=now=>{
+  if(!busy)return;
+  if(lastFrame)visualRotation+=(Math.min(now-lastFrame,50)*0.72); // 720deg/sec
+  lastFrame=now;
+  canvas.style.transform=`rotate(${visualRotation}deg)`;
+  frameId=requestAnimationFrame(tick);
+ };
+ frameId=requestAnimationFrame(tick);
+ const stopImmediateSpin=()=>{
+  if(frameId)cancelAnimationFrame(frameId);
+  frameId=0;rotation=visualRotation;
+  canvas.style.transition='none';
+  canvas.style.transform=`rotate(${rotation}deg)`;
+  void canvas.offsetWidth;
+ };
  try{
   const {data,error}=await db.rpc('wheel_spin');
   if(error)throw error;
   const result=normalizeSpinResult(data);
+  stopImmediateSpin();
   const n=prizes.length,step=360/n,current=((rotation%360)+360)%360;
   const offset=(360-(result.index*step+step/2)-current+360)%360;
   const target=rotation+360*7+offset;
-  canvas.style.transition='none';canvas.style.transform=`rotate(${rotation}deg)`;
-  void canvas.offsetWidth;
   await new Promise(resolve=>{
    let finished=false;
    const finish=()=>{if(finished)return;finished=true;canvas.removeEventListener('transitionend',onEnd);resolve();};
    const onEnd=e=>{if(e.propertyName==='transform')finish();};
    canvas.addEventListener('transitionend',onEnd);
-   requestAnimationFrame(()=>{canvas.style.transition='transform 5s cubic-bezier(.12,.72,.12,1)';canvas.style.transform=`rotate(${target}deg)`;});
+   requestAnimationFrame(()=>{
+    canvas.style.transition='transform 5s cubic-bezier(.12,.72,.12,1)';
+    canvas.style.transform=`rotate(${target}deg)`;
+   });
    setTimeout(finish,5600);
   });
   rotation=target;
@@ -116,6 +139,7 @@ async function spinWheel(){
    $('spin').disabled=used>=limit;
   }else{$('spin').disabled=false;setStatus('');}
  }catch(error){
+  stopImmediateSpin();
   const detail=explainSpinError(error);
   $('winner').textContent=lang==='en'?'Spin failed':lang==='ps'?'څرخ ونه تاوېده':'چرخش انجام نشد';
   setStatus(detail);
