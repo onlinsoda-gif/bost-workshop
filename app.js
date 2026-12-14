@@ -257,23 +257,30 @@ function saveOil(){const input=document.getElementById('oilDate').value;const cl
 function sendEstimate(){const note=document.getElementById('estimateNote').value,amount=document.getElementById('estimateAmount').value;records.push({type:'estimate',date:new Date().toISOString(),note,amount});persist();alert(t('done'));showPanel('estimate');}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}renderVehicle();window.setBostLanguage=setLang;setLang(lang);
 
-// Show the latest published workshop post titles in the home-page Breaking News ticker.
+// Show the latest published workshop post titles in the selected language.
 (function initWorkshopBreakingNews(){
  const ticker=document.getElementById('breakingNewsText');
  if(!ticker || !window.supabase?.createClient || !window.BOST_SUPABASE_URL || !window.BOST_SUPABASE_ANON_KEY)return;
  const newsDb=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
- const SPEED=45; // pixels per second, the same for any number of headlines
+ const SPEED=45;
  let items=[];
  const emptyText={fa:'هنوز خبری منتشر نشده است',ps:'تر اوسه خبر نه دی خپور شوی',en:'No news has been published yet'};
- // A date typed inside the headline would show up as a second date, so the ticker drops it and keeps only the published date.
  const D='[0-9\\u06F0-\\u06F9\\u0660-\\u0669]';
  const dateInTitle=new RegExp(D+'{1,4}\\s*[/\\-.]\\s*'+D+'{1,2}\\s*[/\\-.]\\s*'+D+'{1,4}','g');
  const cleanTitle=s=>String(s||'').replace(dateInTitle,' ').replace(/\s{2,}/g,' ').replace(/^[\s:\-–—|،,]+|[\s:\-–—|،,]+$/g,'').trim();
+ const localizedTitle=item=>{
+  const language=['fa','ps','en'].includes(lang)?lang:'fa';
+  const translated=item.translations?.[language]?.title;
+  if(translated)return translated;
+  // Backward compatibility for old rows and rows without a completed translation.
+  return item.title||'';
+ };
  const dateText=v=>typeof solarDateFromDate==='function'?solarDateFromDate(new Date(v)):new Date(v).toLocaleDateString();
  function render(){
   ticker.href='posts.html';
-  if(!items.length){ticker.classList.remove('is-scrolling');ticker.style.animationDuration='';ticker.textContent=emptyText[lang]||emptyText.fa;return;}
-  const one=items.map(n=>`<span class="bn-item"><b class="bn-date">${escapeHTML(dateText(n.created_at))}</b><span class="bn-title" dir="auto">${escapeHTML(n.title)}</span></span>`).join('');
+  const visible=items.map(n=>({...n,displayTitle:cleanTitle(localizedTitle(n))})).filter(n=>n.displayTitle);
+  if(!visible.length){ticker.classList.remove('is-scrolling');ticker.style.animationDuration='';ticker.textContent=emptyText[lang]||emptyText.fa;return;}
+  const one=visible.map(n=>`<span class="bn-item"><b class="bn-date">${escapeHTML(dateText(n.created_at))}</b><span class="bn-title" dir="auto">${escapeHTML(n.displayTitle)}</span></span>`).join('');
   ticker.classList.add('is-scrolling');
   ticker.innerHTML=`<div class="bn-group">${one}</div>`;
   const viewport=(ticker.parentElement&&ticker.parentElement.clientWidth)||360;
@@ -285,10 +292,10 @@ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
   ticker.style.animationDuration=Math.max(1,width/SPEED)+'s';
  }
  async function refresh(){
-  const {data,error}=await newsDb.from('workshop_posts').select('title,created_at').order('created_at',{ascending:false}).limit(10);
+  // translations is added by supabase/workshop-posts-multilingual.sql.
+  const {data,error}=await newsDb.from('workshop_posts').select('title,created_at,source_language,translations').order('created_at',{ascending:false}).limit(10);
   if(error){console.warn('Breaking news could not be loaded:',error.message);return;}
-  const next=(data||[]).map(r=>({title:cleanTitle(r.title),created_at:r.created_at})).filter(r=>r.title);
-  if(JSON.stringify(next)===JSON.stringify(items))return;
+  const next=(data||[]).map(r=>({...r,title:cleanTitle(r.title)})).filter(r=>r.title);
   items=next;render();
  }
  refresh();setInterval(refresh,60000);
