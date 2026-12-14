@@ -110,24 +110,44 @@
     installBox.hidden = true;
   });
 
-  installButton?.addEventListener('click', async () => {
-    if (!installPrompt) {
-      translateInstallPrompt();
+  // One shared installer is used by both the automatic banner and the menu item.
+  async function installBostApp() {
+    if (await isAppInstalled()) {
+      installBox.hidden = true;
       return;
     }
+
+    if (!installPrompt) {
+      // The browser did not provide the native install event. Keep the
+      // automatic prompt visible and show the browser's supported install steps.
+      installBox.hidden = false;
+      translateInstallPrompt();
+      installBox.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     const promptEvent = installPrompt;
     installPrompt = null;
     try {
       await promptEvent.prompt();
       const choice = await promptEvent.userChoice;
-      if (choice?.outcome !== 'accepted') await refreshInstall();
-      // On acceptance, hide only after the browser confirms installation via
-      // appinstalled or the installed-app check on the next page/focus event.
+      if (choice?.outcome !== 'accepted') {
+        await refreshInstall();
+      }
+      // appinstalled hides the banner after the browser confirms installation.
     } catch (error) {
-      console.warn('BOST install prompt:', error);
+      console.warn('BOST PWA install prompt:', error);
+      installBox.hidden = false;
+      translateInstallPrompt();
       await refreshInstall();
     }
-  });
+  }
+
+  // Expose the same action to the navigation menu; no separate download URL
+  // is appropriate for a PWA because installation is handled by the browser.
+  window.BOSTInstallApp = installBostApp;
+  installButton?.addEventListener('click', installBostApp);
+
 
   async function setup() {
     // Run the install check immediately; do not wait for the service worker.
