@@ -345,9 +345,9 @@ setInterval(updateDateTime,1000);
  if(!tile||!label)return;
  const whatsappNumber='93707610026';
  const labels={
-  fa:{title:'موقعیت فعلی',locating:'در حال دریافت موقعیت...',wa:'🟢 ارسال موقعیت در واتساپ',map:'نمایش موقعیت روی نقشه',close:'بستن و برگشت',coords:'مختصات',message:'سلام، موقعیت فعلی من:',denied:'اجازه دسترسی به موقعیت داده نشد',unavailable:'موقعیت‌یابی در دسترس نیست',timeout:'زمان تشخیص موقعیت تمام شد؛ دوباره ویجت را لمس کنید',error:'تشخیص موقعیت ناموفق بود'},
-  ps:{title:'اوسنی موقعیت',locating:'موقعیت ترلاسه کېږي...',wa:'🟢 موقعیت په واټساپ کې لېږل',map:'موقعیت په نقشه کې ښکاره کول',close:'بندول او بېرته تلل',coords:'مختصات',message:'سلام، زما اوسنی موقعیت:',denied:'د موقعیت اجازه نه ده ورکړل شوې',unavailable:'موقعیت موندنه شتون نه لري',timeout:'د موقعیت وخت پای ته ورسېد؛ ویجټ بیا کېکاږئ',error:'د موقعیت معلومول ناکام شول'},
-  en:{title:'Current location',locating:'Getting your location...',wa:'🟢 Send location on WhatsApp',map:'View location on map',close:'Close and go back',coords:'Coordinates',message:'Hello, my current location:',denied:'Location permission was denied',unavailable:'Location service is unavailable',timeout:'Location request timed out. Tap the tile to try again.',error:'Could not detect your location'}
+  fa:{title:'موقعیت فعلی',locating:'در حال دریافت موقعیت...',wa:'🟢 ارسال موقعیت در واتساپ',map:'نمایش موقعیت روی نقشه',close:'بستن و برگشت',coords:'مختصات',accuracy:'دقت تقریبی',message:'سلام، موقعیت فعلی من:',denied:'اجازه دسترسی به موقعیت داده نشد',unavailable:'موقعیت‌یابی در دسترس نیست',timeout:'زمان تشخیص موقعیت تمام شد؛ دوباره ویجت را لمس کنید',error:'تشخیص موقعیت ناموفق بود'},
+  ps:{title:'اوسنی موقعیت',locating:'موقعیت ترلاسه کېږي...',wa:'🟢 موقعیت په واټساپ کې لېږل',map:'موقعیت په نقشه کې ښکاره کول',close:'بندول او بېرته تلل',coords:'مختصات',accuracy:'نږدې دقت',message:'سلام، زما اوسنی موقعیت:',denied:'د موقعیت اجازه نه ده ورکړل شوې',unavailable:'موقعیت موندنه شتون نه لري',timeout:'د موقعیت وخت پای ته ورسېد؛ ویجټ بیا کېکاږئ',error:'د موقعیت معلومول ناکام شول'},
+  en:{title:'Current location',locating:'Getting your location...',wa:'🟢 Send location on WhatsApp',map:'View location on map',close:'Close and go back',coords:'Coordinates',accuracy:'Approx. accuracy',message:'Hello, my current location:',denied:'Location permission was denied',unavailable:'Location service is unavailable',timeout:'Location request timed out. Tap the tile to try again.',error:'Could not detect your location'}
  };
  const tr=k=>(labels[lang]||labels.fa)[k];
  let screen=document.getElementById('gpsLocationScreen');
@@ -366,20 +366,37 @@ setInterval(updateDateTime,1000);
   if(!window.isSecureContext){status.textContent='GPS requires HTTPS';return;}
   if(!navigator.geolocation){status.textContent=tr('unavailable');return;}
   busy=true;
-  navigator.geolocation.getCurrentPosition(position=>{
-   busy=false;
+  let watchId=null,best=null,finished=false;
+  const stop=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;activeWatchId=null;};
+  const showPosition=position=>{
+   if(finished)return;finished=true;busy=false;stop();
+   if(activeGpsTimer!==null){clearTimeout(activeGpsTimer);activeGpsTimer=null;}
    const lat=position.coords.latitude,lon=position.coords.longitude;
+   const accuracy=Math.max(1,Math.round(position.coords.accuracy||0));
    const mapUrl='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
-   const message=tr('message')+'\n'+mapUrl+'\n'+tr('coords')+': '+lat.toFixed(6)+', '+lon.toFixed(6);
-   coords.textContent=tr('coords')+': '+lat.toFixed(6)+', '+lon.toFixed(6);
+   const message=tr('message')+'\n'+mapUrl+'\n'+tr('accuracy')+': ±'+accuracy+' m';
+   coords.textContent=tr('coords')+': '+lat.toFixed(6)+', '+lon.toFixed(6)+' ('+tr('accuracy')+': ±'+accuracy+' m)';
    map.href=mapUrl;map.textContent='📍 '+tr('map');
    wa.href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);wa.textContent=tr('wa');
    result.hidden=false;status.textContent='';label.textContent=coords.textContent;tile.classList.add('gps-found');
-   tile.dataset.latitude=String(lat);tile.dataset.longitude=String(lon);
-  },error=>{
-   busy=false;
+   tile.dataset.latitude=String(lat);tile.dataset.longitude=String(lon);tile.dataset.accuracy=String(accuracy);
+  };
+  const timer=setTimeout(()=>{
+   if(finished)return;
+   if(best&&best.coords.accuracy<=500)showPosition(best);
+   else{finished=true;busy=false;stop();activeGpsTimer=null;status.textContent='موقعیت دقیق دریافت نشد. دسترسی Precise location را روشن کنید و در فضای باز دوباره تلاش کنید.';}
+  },60000);activeGpsTimer=timer;
+  const success=position=>{
+   if(finished)return;
+   if(!best||position.coords.accuracy<best.coords.accuracy)best=position;
+   if(position.coords.accuracy<=50)showPosition(position);
+   else status.textContent=tr('locating')+' دقت فعلی: ±'+Math.round(position.coords.accuracy)+' متر';
+  };
+  const failure=error=>{
+   if(finished)return;clearTimeout(timer);activeGpsTimer=null;finished=true;busy=false;stop();
    status.textContent=error&&error.code===1?tr('denied'):error&&error.code===2?tr('unavailable'):error&&error.code===3?tr('timeout'):tr('error');
-  },{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+  };
+  watchId=navigator.geolocation.watchPosition(success,failure,{enableHighAccuracy:true,timeout:65000,maximumAge:0});activeWatchId=watchId;
  }
  function openScreen(){updateText();screen.hidden=false;document.body.classList.add('gps-screen-open');detectLocation();}
  tile.addEventListener('click',e=>{e.preventDefault();openScreen();});
