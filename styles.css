@@ -1050,3 +1050,32 @@ body.gps-screen-open{overflow:hidden}
 .gps-minimal-card .gps-screen-map,.gps-minimal-card .gps-screen-wa{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:11px;padding:10px 14px;text-decoration:none;font-weight:750}
 .gps-minimal-card .gps-screen-map{background:#edf4fb;color:#1769a6}
 .gps-minimal-card .gps-screen-wa{background:#168b52;color:#fff}
+
+/* Complaint registration page */
+.complaints-page{max-width:680px;margin:8px auto 24px}
+.complaints-title{display:flex;align-items:center;gap:11px;padding:12px 14px;margin:4px 0 16px;background:#fff8ef;border:1px solid #f7dfc2;border-radius:14px}
+.complaints-title-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#fff0dc;font-size:25px}
+.complaints-title h3{margin:0;color:var(--navy);font-size:21px;font-weight:800}
+.complaint-form{padding:16px;background:#f8faff;border:1px solid #e2e9f1;border-radius:14px}
+.complaint-form label{display:block;margin:0 0 13px;color:var(--navy);font-weight:700}
+.complaint-form input,.complaint-form textarea{margin:7px 0 0!important;background:#fff;line-height:1.7}
+.complaint-form textarea{resize:vertical;min-height:125px}
+.complaint-submit{width:100%;margin-top:4px}
+.complaint-list-title{margin:22px 0 12px;color:var(--navy);font-size:17px}
+.complaint-item{padding:14px;margin:10px 0;background:#fff;border:1px solid #e5ebf2;border-radius:13px;box-shadow:0 2px 8px #193b5b08}
+.complaint-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.complaint-item-head strong{color:var(--navy);overflow-wrap:anywhere}
+.complaint-status{padding:4px 9px;border-radius:20px;background:#fff3df;color:#95600c;font-size:12px;white-space:nowrap}
+.complaint-status.is-sent{background:#e8f6ed;color:#237443}
+.complaint-item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#596678;line-height:1.8;margin:10px 0}
+.complaint-actions{display:flex;flex-wrap:wrap;gap:8px}
+.complaint-actions button{padding:8px 12px;font-size:13px}
+.complaint-delete{color:#a33232;border-color:#efcaca}
+.complaint-empty{padding:16px;text-align:center;color:var(--muted);background:#f7f9fc;border-radius:12px}
+[dir="ltr"] .complaints-title{flex-direction:row}
+@media(max-width:440px){.complaints-title h3{font-size:19px}.complaint-actions button{flex:1 1 auto}}
+/* Keep language selection available on standalone feature pages. */
+body.feature-page > main > .below-banner{display:flex!important;justify-content:flex-end;margin:0 0 10px}
+body.feature-page > main > .below-banner .social-links,
+body.feature-page > main > .below-banner .account-menu{display:none!important}
+body.feature-page > main > .below-banner .lang{display:flex!important}
