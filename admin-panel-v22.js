@@ -17,7 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','audit','services','wheel'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':'AuditView'));if(el)el.hidden=k!==name;});
+ ['dashboard','users','roles','permissions','audit','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':'AuditView'));if(el)el.hidden=k!==name;});
 }
 async function verifyOwner(){
  const {data,error}=await db.rpc('is_workshop_owner');
@@ -255,8 +255,47 @@ async function loadAudit(){
   row.append(strong,small);box.append(row);
  });
 }
+
+let adminComplaintsCache=[];
+function renderAdminComplaints(){
+ const box=$('adminComplaintsList');if(!box)return;
+ const from=$('complaintDateFrom')?.value||'',to=$('complaintDateTo')?.value||'',status=$('complaintStatusFilter')?.value||'all';
+ const rows=adminComplaintsCache.filter(c=>{
+  const day=String(c.created_at||'').slice(0,10);
+  return (!from||day>=from)&&(!to||day<=to)&&(status==='all'||c.status===status);
+ });
+ if(!rows.length){box.innerHTML='<p class="complaint-empty">برای این فیلتر شکایتی پیدا نشد.</p>';return;}
+ box.innerHTML=rows.map(c=>`<article class="admin-complaint-item">
+  <div class="admin-complaint-head"><strong>${esc(c.title)}</strong><span class="complaint-status ${c.status==='reviewed'?'is-sent':''}">${c.status==='reviewed'?'بررسی‌شده':c.status==='submitted'?'جدید':'پیش‌نویس'}</span></div>
+  <p>${esc(c.description)}</p><small>تاریخ ثبت: ${new Date(c.created_at).toLocaleString('fa-IR')} · شناسه کاربر: ${esc(c.user_id)}</small>
+  ${c.status!=='reviewed'?`<button type="button" class="primary" data-complaint-reviewed="${esc(c.id)}">علامت‌گذاری به‌عنوان بررسی‌شده</button>`:''}
+ </article>`).join('');
+}
+async function loadAdminComplaints(){
+ const box=$('adminComplaintsList'),status=$('adminComplaintsStatus');
+ if(box)box.textContent='در حال بارگذاری شکایات...';
+ try{
+  const {data,error}=await db.from('workshop_complaints').select('id,user_id,title,description,status,created_at,submitted_at').order('created_at',{ascending:false}).limit(1000);
+  if(error)throw error;
+  adminComplaintsCache=data||[];
+  if(status)status.textContent=`${adminComplaintsCache.length} شکایت دریافت شد.`;
+  renderAdminComplaints();
+ }catch(error){
+  if(box)box.textContent='بارگذاری شکایات ناموفق بود: '+(error.message||error)+' — فایل supabase/complaints.sql را در SQL Editor اجرا کنید.';
+  if(status)status.textContent='';
+ }
+}
+async function markComplaintReviewed(id){
+ try{
+  const {error}=await db.from('workshop_complaints').update({status:'reviewed',updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)throw error;
+  msg('وضعیت شکایت به بررسی‌شده تغییر کرد.');
+  await loadAdminComplaints();
+ }catch(error){msg('تغییر وضعیت شکایت ناموفق بود: '+(error.message||error),true);}
+}
+
 function bind(){
- document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}}));
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminRoleForm')?.addEventListener('submit',createRole);
@@ -266,6 +305,9 @@ function bind(){
  $('adminWheelSave')?.addEventListener('click',saveWheelSettings);
  $('wheelWinnerRefresh')?.addEventListener('click',loadWheelWinners);
  $('wheelWinnerSearch')?.addEventListener('input',renderWheelWinners);
+  $('complaintAdminRefresh')?.addEventListener('click',loadAdminComplaints);
+  ['complaintDateFrom','complaintDateTo','complaintStatusFilter'].forEach(id=>$(id)?.addEventListener('change',renderAdminComplaints));
+  $('adminComplaintsList')?.addEventListener('click',e=>{const b=e.target.closest('[data-complaint-reviewed]');if(b)markComplaintReviewed(b.dataset.complaintReviewed);});
  document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();if(wheelConfig)loadWheelAdmin();if(wheelWinnersCache.length)renderWheelWinners();}});
 }
 async function startAdmin(userId){

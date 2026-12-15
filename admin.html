@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13">
 <title>مدیریت ورکشاپ | BOST WORKSHOP</title>
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 <style>
 .admin-page-head{max-width:1000px;margin:18px auto 8px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .admin-page-head a{color:#12345b;text-decoration:none;font-weight:700}
@@ -36,6 +36,7 @@
     <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
     <button type="button" data-admin-tab="services">خدمات ما</button>
     <button type="button" data-admin-tab="wheel">🎁 مدیریت گردونه شانس</button>
+     <button type="button" data-admin-tab="complaints">📣 شکایات</button>
     <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
   </nav>
   <div id="adminDashboard" class="admin-view">
@@ -110,11 +111,28 @@
     <p id="wheelWinnerStatus" class="hint" role="status" aria-live="polite"></p>
     <div id="wheelWinnersList" aria-live="polite">برای دیدن سوابق، این بخش را باز کنید.</div>
   </section>
+  <section id="adminComplaintsView" class="admin-view" hidden>
+    <h3>📣 مدیریت شکایات</h3>
+    <div class="admin-complaint-filters">
+      <label>از تاریخ <input id="complaintDateFrom" type="date"></label>
+      <label>تا تاریخ <input id="complaintDateTo" type="date"></label>
+      <label>وضعیت
+        <select id="complaintStatusFilter">
+          <option value="all">همه شکایات</option>
+          <option value="submitted">شکایات جدید</option>
+          <option value="reviewed">شکایات بررسی‌شده</option>
+        </select>
+      </label>
+      <button id="complaintAdminRefresh" class="outline" type="button">↻ تازه‌سازی</button>
+    </div>
+    <p id="adminComplaintsStatus" class="hint" role="status"></p>
+    <div id="adminComplaintsList" aria-live="polite">برای دیدن شکایات، این بخش را باز کنید.</div>
+  </section>
   <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="admin-panel-v22.js"></script><script src="services-admin.js?v=19"></script>
+<script src="admin-panel-v22.js?v=23"></script><script src="services-admin.js?v=19"></script>
 <script src="/offline.js?v=1"></script></body>
 </html>

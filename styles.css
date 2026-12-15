@@ -1079,3 +1079,14 @@ body.feature-page > main > .below-banner{display:flex!important;justify-content:
 body.feature-page > main > .below-banner .social-links,
 body.feature-page > main > .below-banner .account-menu{display:none!important}
 body.feature-page > main > .below-banner .lang{display:flex!important}
+
+/* Admin complaints management */
+.admin-complaint-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;margin:14px 0}
+.admin-complaint-filters label{display:grid;gap:6px;font-weight:700;color:var(--navy)}
+.admin-complaint-filters input,.admin-complaint-filters select{width:100%;min-width:0}
+.admin-complaint-item{padding:15px;margin:12px 0;border:1px solid #e3e9f0;border-radius:13px;background:#fff}
+.admin-complaint-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-complaint-head strong{color:var(--navy);overflow-wrap:anywhere}
+.admin-complaint-item p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;color:#596678}
+.admin-complaint-item small{display:block;color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
+.admin-complaint-item button{margin-top:6px}
