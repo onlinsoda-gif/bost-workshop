@@ -1122,3 +1122,17 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 @keyframes complaintNoticeFade{from{opacity:0}to{opacity:1}}
 @keyframes complaintNoticeRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.complaint-notice-backdrop,.complaint-notice-card{animation:none}}
+
+
+/* Customer count card under the social links */
+.customer-count-card{
+  width:min(100%,560px);min-height:52px;margin:0 auto 14px;padding:8px 12px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  direction:rtl;background:#fff8ed;border:1px solid #f5dfc3;border-radius:15px;
+  box-shadow:0 3px 10px #172b430b;color:#173451;font-family:Tahoma,Arial,sans-serif;
+}
+.customer-count-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f28a13;display:grid;place-items:center}
+.customer-count-icon svg{width:22px;height:22px;fill:#fff}
+.customer-count-label{font-size:13px;font-weight:700}
+.customer-count-value{min-width:42px;padding:4px 9px;border-radius:9px;background:#f28a13;color:#fff;text-align:center;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:440px){.customer-count-card{min-height:46px;margin:0 auto 11px;padding:6px 10px}.customer-count-label{font-size:12px}.customer-count-value{font-size:16px}}

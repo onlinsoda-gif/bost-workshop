@@ -458,3 +458,34 @@ setInterval(updateDateTime,1000);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!screen.hidden)closeScreen();});
  document.addEventListener('bost-language-change',updateText);
 })();
+
+
+/* Live public customer counter (counts registered customer profiles only). */
+(()=>{
+ 'use strict';
+ const valueEl=document.getElementById('customerCountValue');
+ const labelEl=document.getElementById('customerCountLabel');
+ if(!valueEl||!labelEl)return;
+ const labels={fa:'تعداد مشتریان',ps:'د پېرودونکو شمېر',en:'Customer count'};
+ const currentLang=()=>localStorage.getItem('bostPreferredLanguage')||document.documentElement.lang||'fa';
+ const updateLabel=()=>{labelEl.textContent=labels[currentLang()]||labels.fa;};
+ updateLabel();
+ document.addEventListener('bost-language-change',updateLabel);
+ document.addEventListener('bost-site-language-change',updateLabel);
+ async function loadCustomerCount(){
+  try{
+   if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase unavailable');
+   const db=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
+   const {data,error}=await db.rpc('get_public_customer_count');
+   if(error)throw error;
+   const count=Number(data);
+   if(!Number.isSafeInteger(count)||count<0)throw new Error('Invalid customer count');
+   valueEl.textContent=count.toLocaleString(currentLang()==='ps'?'ps-AF':currentLang()==='en'?'en-US':'fa-AF');
+  }catch(error){
+   console.warn('Customer count could not be loaded:',error);
+   valueEl.textContent='—';
+  }
+ }
+ loadCustomerCount();
+ document.addEventListener('bost-language-change',loadCustomerCount);
+})();
