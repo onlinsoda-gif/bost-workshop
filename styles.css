@@ -1136,3 +1136,21 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .customer-count-label{font-size:13px;font-weight:700}
 .customer-count-value{min-width:42px;padding:4px 9px;border-radius:9px;background:#f28a13;color:#fff;text-align:center;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
 @media(max-width:440px){.customer-count-card{min-height:46px;margin:0 auto 11px;padding:6px 10px}.customer-count-label{font-size:12px}.customer-count-value{font-size:16px}}
+
+/* App-wide Solar Hijri calendar inputs and picker */
+.sh-date-wrap{display:block;width:100%;min-width:0}
+.sh-date-display{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #d7dfe8;border-radius:10px;background:#fff;color:var(--ink,#172033);font:inherit;cursor:pointer;direction:rtl;text-align:right}
+.sh-date-display:disabled{opacity:.55;cursor:not-allowed}
+#shCalendarHost{position:relative;z-index:12000}
+.sh-backdrop{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px;background:#0f172a80}
+.sh-dialog{width:min(100%,390px);padding:20px;border-radius:24px;background:#fff;color:#172033;box-shadow:0 18px 55px #0004;direction:rtl}
+.sh-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sh-dialog header strong{font-size:18px}
+.sh-dialog header button{width:42px;height:42px;border:0;border-radius:50%;background:#f1f4f7;color:#172033;font-size:28px;cursor:pointer}
+.sh-week,.sh-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.sh-week{margin-bottom:9px;color:#7b8492;font-size:13px;font-weight:700}.sh-week span{padding:8px 0}
+.sh-day,.sh-empty{min-width:0;aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:#263244;font:inherit;font-size:15px;cursor:pointer}
+.sh-day.is-selected{background:#f28c18;color:#fff;font-weight:800}.sh-day:active{background:#ffedd5}
+.sh-dialog footer{display:flex;gap:10px;margin-top:20px}.sh-dialog footer button{flex:1;min-height:46px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}.sh-cancel{background:#f0f2f5;color:#394454}.sh-confirm{background:#f28c18;color:#fff}
+
+.sh-date-storage{display:none!important}

@@ -14,7 +14,7 @@ function applyLanguage(){
  for(const [id,key] of Object.entries({backText:'back',pageTitle:'title',pageSubtitle:'subtitle',composeTitle:'compose',postTitleLabel:'titleLabel',postBodyLabel:'bodyLabel',postImageLabel:'imageLabel',publishButton:'publish',listTitle:'list',loadingText:'loading'}))$(id).textContent=t(key);
  $('postForm').elements.title.placeholder=t('titleHint');$('postForm').elements.body.placeholder=t('bodyHint');
 }
-function dateText(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';try{return new Intl.DateTimeFormat(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-AF',{year:'numeric',month:'long',day:'numeric'}).format(d)}catch{return d.toLocaleDateString()}}
+function dateText(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';if(window.BostJalaliCalendar)return window.BostJalaliCalendar.format(d);try{return new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Kabul',year:'numeric',month:'numeric',day:'numeric'}).format(d)}catch{return ''}}
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function localized(post,field){
  const translated=post.translations?.[lang]?.[field];

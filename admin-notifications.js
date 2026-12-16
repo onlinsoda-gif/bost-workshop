@@ -4,10 +4,11 @@ const $=id=>document.getElementById(id);
 const db=(window.supabase?.createClient&&window.BOST_SUPABASE_URL&&window.BOST_SUPABASE_ANON_KEY)?window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY):null;
 let userId='',items=[],editingId=null;
 const msg=(s,bad)=>{const m=$('anMsg');m.textContent=s;m.className=bad?'err':'ok';};
-function solar(v){ // numeric Solar Hijri date: YYYY/MM/DD HH:mm
- try{const p={};new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kabul'}).formatToParts(new Date(v)).forEach(x=>p[x.type]=x.value);
-  const z=n=>String(n).padStart(2,'0'),hh=p.hour==='24'?'00':p.hour;
-  return p.year+'/'+z(p.month)+'/'+z(p.day)+' '+hh+':'+p.minute;}catch(e){return new Date(v).toLocaleString();}
+function solar(v){ // Solar Hijri date and Kabul local time
+ const d=new Date(v);if(Number.isNaN(d.getTime()))return '';
+ const date=window.BostJalaliCalendar?window.BostJalaliCalendar.format(d):'';
+ const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kabul',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+ return date+' '+time;
 }
 const srcLang=()=>{const l=localStorage.getItem('bostPreferredLanguage');return ['fa','ps','en'].includes(l)?l:'fa';};
 function render(){
