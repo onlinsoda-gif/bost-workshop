@@ -472,7 +472,28 @@ setInterval(updateDateTime,1000);
  updateLabel();
  document.addEventListener('bost-language-change',updateLabel);
  document.addEventListener('bost-site-language-change',updateLabel);
- async function loadCustomerCount(){
+ const numberLocale=()=>currentLang()==='ps'?'ps-AF':currentLang()==='en'?'en-US':'fa-AF';
+ let finalCount=null;
+ let animationFrame=0;
+ function showNumber(number){valueEl.textContent=Math.floor(number).toLocaleString(numberLocale());}
+ function animateCustomerCount(count){
+  if(animationFrame)cancelAnimationFrame(animationFrame);
+  finalCount=count;
+  if(count<=1){showNumber(count);return;}
+  const startValue=1;
+  const duration=Math.min(3200,Math.max(1400,count*8));
+  const startTime=performance.now();
+  showNumber(startValue);
+  const tick=now=>{
+   const progress=Math.min(1,(now-startTime)/duration);
+   const eased=1-Math.pow(1-progress,3);
+   showNumber(startValue+(count-startValue)*eased);
+   if(progress<1)animationFrame=requestAnimationFrame(tick);
+   else{animationFrame=0;showNumber(count);}
+  };
+  animationFrame=requestAnimationFrame(tick);
+ }
+ async function loadCustomerCount(animate=false){
   try{
    if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase unavailable');
    const db=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
@@ -480,12 +501,17 @@ setInterval(updateDateTime,1000);
    if(error)throw error;
    const count=Number(data);
    if(!Number.isSafeInteger(count)||count<0)throw new Error('Invalid customer count');
-   valueEl.textContent=count.toLocaleString(currentLang()==='ps'?'ps-AF':currentLang()==='en'?'en-US':'fa-AF');
+   if(animate)animateCustomerCount(count);else showNumber(count);
   }catch(error){
    console.warn('Customer count could not be loaded:',error);
-   valueEl.textContent='—';
+   if(finalCount===null)valueEl.textContent='—';
   }
  }
- loadCustomerCount();
- document.addEventListener('bost-language-change',loadCustomerCount);
+ // Start visibly at 1 as soon as the page opens, then count up to the live database total.
+ showNumber(1);
+ loadCustomerCount(true);
+ document.addEventListener('bost-language-change',()=>{
+  if(finalCount!==null)showNumber(finalCount);
+  else loadCustomerCount(true);
+ });
 })();
