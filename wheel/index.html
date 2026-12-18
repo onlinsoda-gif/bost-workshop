@@ -78,7 +78,7 @@ function readPrizeHistory(){try{const v=JSON.parse(localStorage.getItem(HISTORY_
 function renderPrizeHistory(){
  const items=readPrizeHistory(),list=$('historyList'),empty=$('historyEmpty');
  list.replaceChildren();empty.hidden=items.length>0;
- items.forEach(item=>{const li=document.createElement('li');const when=new Date(item.at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');li.textContent=`${item.prize} — ${when}`;list.appendChild(li);});
+ items.slice().reverse().forEach(item=>{const li=document.createElement('li');const when=new Date(item.at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');li.textContent=`${item.prize} — ${when}`;list.appendChild(li);});
 }
 function recordPrize(prize){
  try{const items=readPrizeHistory();items.unshift({prize:label(prize),at:Date.now()});localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,100)));}catch(_){}
