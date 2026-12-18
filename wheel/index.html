@@ -76,9 +76,10 @@ const tr=k=>words[lang][k]||words.fa[k];
 const HISTORY_KEY='bostWheelPrizeHistory';
 function readPrizeHistory(){try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(v)?v:[];}catch(_){return [];}}
 function renderPrizeHistory(){
- const items=readPrizeHistory(),list=$('historyList'),empty=$('historyEmpty');
- list.replaceChildren();empty.hidden=items.length>0;
- items.slice().reverse().forEach(item=>{const li=document.createElement('li');const when=new Date(item.at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');li.textContent=`${item.prize} — ${when}`;list.appendChild(li);});
+  const items=readPrizeHistory(),list=$('historyList'),empty=$('historyEmpty');
+  list.replaceChildren();empty.hidden=items.length>0;
+  list.style.listStyle='none';
+  items.forEach((item,index)=>{const li=document.createElement('li');const when=new Date(item.at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');li.textContent=`${items.length-index}. ${item.prize} — ${when}`;list.appendChild(li);});
 }
 function recordPrize(prize){
  try{const items=readPrizeHistory();items.unshift({prize:label(prize),at:Date.now()});localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,100)));}catch(_){}
