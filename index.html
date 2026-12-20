@@ -47,7 +47,7 @@
   <div class="oil-mileage-heading"><span>🔧</span><strong data-t="serviceChecklistTitle">چک‌لیست سرویس موتر</strong></div>
   <div id="serviceChecklistHome" class="service-checklist-home"></div>
 </section>
-<section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><div><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small><select id="vehicleSelect" class="vehicle-select" hidden></select></div><button class="small" id="editVehicle" type="button" aria-label="ویرایش موتر">✎</button><button class="small" id="addVehicleBtn" type="button" aria-label="افزودن موتر">＋</button></section>
+<section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><button class="small" id="editVehicle" type="button" aria-label="ویرایش موتر">✎</button><div class="vehicle-details"><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small><select id="vehicleSelect" class="vehicle-select" hidden></select></div><button class="small" id="addVehicleBtn" type="button" aria-label="افزودن موتر">＋</button></section>
 <section class="grid" id="features">
 <a class="feature" href="?feature=warranty"><span>📄</span><b data-t="warranty">خدمات ما</b><small data-t="warrantyDesc">تعمیرات تضمین‌شده</small></a>
 <a class="feature" href="?feature=oil"><span>🛢️</span><b data-t="oil">یادآوری مبلن</b><small data-t="oilDesc">زمان سرویس بعدی</small></a>
@@ -63,69 +63,7 @@
 <a class="feature emergency" href="tel:+93707610026"><span>🆘</span><b data-t="emergency">کمک فوری</b><small data-t="emergencyDesc">تماس با ورکشاپ</small></a>
 </section>
 <section class="panel" id="panel"><div class="panel-head"><h2 id="panelTitle">امکانات</h2><button class="close" id="panelClose">×</button></div><div id="panelContent"></div></section>
-<section id="adminPanel" class="panel admin-panel" hidden aria-labelledby="adminPanelTitle">
-  <div class="panel-head"><div><h2 id="adminPanelTitle">مدیریت ورکشاپ</h2><p class="admin-subtitle">پنل مدیر اصلی</p></div><button class="close" id="adminRefresh" type="button" aria-label="تازه‌سازی">↻</button></div>
-  <div class="admin-stats" id="adminStats">
-    <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
-    <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
-    <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
-  </div>
-  <nav class="admin-tabs" aria-label="بخش‌های مدیریت">
-    <button type="button" class="active" data-admin-tab="dashboard">داشبورد</button>
-    <button type="button" data-admin-tab="users">کاربران و کارمندان</button>
-    <button type="button" data-admin-tab="roles">نقش‌ها</button>
-    <button type="button" data-admin-tab="permissions">سطح دسترسی</button>
-    <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
-    <button type="button" data-admin-tab="services">خدمات ما</button>
-    <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
-  </nav>
-  <div id="adminDashboard" class="admin-view">
-    <h3>خوش آمدید، مدیر اصلی</h3>
-    <p>از این بخش می‌توانید حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.</p>
-    <p class="admin-warning">ایجاد حساب کارمند و مدیریت داده‌های تعمیرگاه در گام‌های بعدی به این پنل اضافه می‌شود. فعلاً حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.</p>
-  </div>
-  <div id="adminUsersView" class="admin-view" hidden>
-    <h3>کاربران و کارمندان</h3>
-    <input id="adminSearch" type="search" placeholder="جست‌وجوی نام یا شماره تلفن">
-    <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
-  </div>
-  <div id="adminRolesView" class="admin-view" hidden>
-    <h3>ساخت نقش جدید</h3>
-    <form id="adminRoleForm" class="admin-role-form">
-      <input name="code" required pattern="[a-z][a-z0-9_]{1,49}" placeholder="کد انگلیسی، مانند store_manager">
-      <input name="title" required maxlength="100" placeholder="نام نقش، مانند مسئول گدام">
-      <input name="description" maxlength="300" placeholder="توضیح کوتاه">
-      <button class="primary" type="submit">ایجاد نقش</button>
-    </form>
-    <h3>نقش‌های موجود</h3><div id="adminRoles">در حال بارگذاری...</div>
-  </div>
-  <div id="adminPermissionsView" class="admin-view" hidden>
-    <h3>تنظیم مجوزهای نقش</h3>
-    <label class="admin-field-label" for="adminPermissionRole">انتخاب نقش</label>
-    <select id="adminPermissionRole"></select>
-    <div id="adminPermissionList"></div>
-    <button id="adminSavePermissions" class="primary" type="button">ذخیره مجوزها</button>
-  </div>
-  <div id="adminAuditView" class="admin-view" hidden>
-    <h3>تاریخچه فعالیت‌ها</h3><div id="adminAudit">در حال بارگذاری...</div>
-  </div>
-  <section id="adminServicesView" class="admin-view" hidden>
-    <h3>مدیریت خدمات ما</h3>
-    <p>برای هر خدمت فقط یک عنوان و یک توضیح وارد کنید. عکس اختیاری است.</p>
-    <form id="serviceAdminForm" class="admin-role-form" enctype="multipart/form-data">
-      <input type="hidden" name="id">
-      <input name="title" required maxlength="140" placeholder="عنوان خدمت">
-      <textarea name="description" maxlength="1200" placeholder="توضیحات خدمت"></textarea>
-      <label class="admin-field-label">عکس خدمت <input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <input name="sort_order" type="number" value="0" placeholder="ترتیب نمایش">
-      <label><input name="is_published" type="checkbox" checked> نمایش برای کاربران</label>
-      <button class="primary" type="submit">ذخیره خدمت</button>
-      <button type="button" id="serviceFormReset">پاک‌کردن فرم</button>
-    </form>
-    <h3>خدمات ثبت‌شده</h3><div id="adminServicesList" aria-live="polite">برای بارگذاری، زبانه خدمات را باز کنید.</div>
-  </section>
-  <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
-</section>
+
 <section class="quick-note"><b data-t="trust">اعتماد و شفافیت</b><p data-t="trustText">تمام سوابق تعمیر، هزینه و یادآوری‌ها به شما کمک می‌کند موترتان را بهتر مدیریت کنید.</p></section>
 </main><footer>© BOST WORKSHOP · <span data-t="footer">نگهداری بهتر، سفر مطمئن‌تر</span></footer>
 <div class="modal hidden" id="vehicleModal"><form id="vehicleForm"><h2 data-t="vehicleFormTitle">ثبت موتر</h2><label><span data-t="make">برند و مدل</span><input name="make" required placeholder="Toyota Corolla"></label><label><span data-t="color">رنگ موتر</span><input name="color" required></label><label><span data-t="year">سال ساخت</span><input name="year" type="number" min="1980" max="2035"></label><div class="actions"><button class="primary" type="submit" data-t="save">ذخیره</button><button type="button" class="outline" id="modalCancel" data-t="cancel">لغو</button><button type="button" class="outline" id="vehicleDelete" data-t="deleteVehicle" hidden>حذف موتر</button></div></form></div>
