@@ -23,11 +23,6 @@
 <main>
 <section id="adminPanel" class="panel admin-panel" hidden aria-labelledby="adminPanelTitle">
   <div class="panel-head"><div><h2 id="adminPanelTitle">مدیریت ورکشاپ</h2><p class="admin-subtitle">پنل مدیر اصلی</p></div><button class="close" id="adminRefresh" type="button" aria-label="تازه‌سازی">↻</button></div>
-  <div class="admin-stats" id="adminStats">
-    <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
-    <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
-    <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
-  </div>
   <section id="adminModulesHome" class="admin-modules-home" aria-label="فهرست مدیریت ورکشاپ">
     <div class="admin-modules-grid">
       <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">👥</span><strong>مدیریت کارمندان</strong></button>
@@ -71,6 +66,11 @@
   </div>
   <div id="adminUsersView" class="admin-view" hidden>
     <h3>کاربران و کارمندان</h3>
+  <div class="admin-stats" id="adminStats">
+    <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
+    <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
+    <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
+  </div>
     <input id="adminSearch" type="search" placeholder="جست‌وجوی نام یا شماره تلفن">
     <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
   </div>
