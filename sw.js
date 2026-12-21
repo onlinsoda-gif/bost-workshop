@@ -1,14 +1,15 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v40';
+const CACHE = 'bost-workshop-offline-v41';
 const CORE = [
   './', './index.html', './admin.html', './admin-notifications.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js', './posts.css', './profile.css',
-  './app.js', './auth.js', './admin-panel.js', './admin-panel-v22.js', './admin-notifications.js',
+  './app.js', './offline-sync.js', './auth.js', './admin-panel.js', './admin-panel-v22.js', './admin-notifications.js',
   './notifications-bell.js', './posts.js', './profile.js', './pwa.js',
   './service-dictionary.js', './service-widgets.js', './services-admin.js',
   './supabase-config.js', './site-i18n.js', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/favicon-48.png', './assets/apple-touch-icon.png',
-  './assets/banner.jpg', './assets/whatsapp-business.png'
+  './assets/banner.jpg', './assets/whatsapp-business.png',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
 self.addEventListener('install', event => {
@@ -36,7 +37,18 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // Supabase and other online services need internet.
+  // Keep the Supabase browser SDK available offline after its first successful load.
+  if (url.hostname === 'cdn.jsdelivr.net' && request.destination === 'script') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) { const cache = await caches.open(CACHE); await cache.put(request, response.clone()); }
+        return response;
+      } catch (_) { return (await caches.match(request)) || new Response('', { status: 504, statusText: 'Offline' }); }
+    })());
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // Other external services need internet.
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

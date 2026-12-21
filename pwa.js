@@ -154,7 +154,7 @@
     await refreshInstall();
     if ('serviceWorker' in navigator) {
       try {
-        const registration = await navigator.serviceWorker.register('./sw.js?v=19', { scope: './', updateViaCache: 'none' });
+        const registration = await navigator.serviceWorker.register('./sw.js?v=41', { scope: './', updateViaCache: 'none' });
         registration.update().catch(() => {});
       } catch (e) { console.warn('BOST service worker registration failed:', e); }
     }
