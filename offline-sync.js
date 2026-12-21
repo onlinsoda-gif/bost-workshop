@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline data layer.
- * Caches exact successful Supabase query results in IndexedDB and queues
+ * Caches successful Supabase query results per authenticated user in IndexedDB and queues
  * Supabase mutations while offline. Queued mutations replay in order for
  * the same authenticated user after connectivity returns.
  */
@@ -51,7 +51,7 @@
     try { return JSON.stringify(value, (_k, v) => v instanceof URLSearchParams ? v.toString() : v); }
     catch (_) { return String(value); }
   };
-  const queryKey = (table, steps) => `${table}::${stable(steps)}`;
+  const queryKey = (table, steps, userId) => `${userId || 'anonymous'}::${table}::${stable(steps)}`;
 
   function statusNode() {
     let node = document.getElementById(STATUS_ID);
@@ -92,6 +92,7 @@
 
   async function queueMutation(client, table, steps) {
     const userId = await currentUserId(client);
+    if (!userId) return { data: null, error: { message: 'برای ذخیره آفلاین ابتدا با حساب کاربری وارد شوید؛ تغییر ذخیره نشد.' }, count: null, status: 401 };
     const item = { table, steps, userId, createdAt: Date.now(), attempts: 0 };
     await put(QUEUE_STORE, item);
     await renderStatus();
@@ -110,9 +111,10 @@
       get(target, prop) {
         if (prop === 'then') {
           return (resolve, reject) => {
-            const key = queryKey(table, steps);
-            if (!navigator.onLine) {
-              const task = (async () => {
+            const task = (async () => {
+              const userId = await currentUserId(client);
+              const key = queryKey(table, steps, userId);
+              if (!navigator.onLine) {
                 if (isMutation(steps)) return queueMutation(client, table, steps);
                 if (isSelect(steps)) {
                   const cached = await get(CACHE_STORE, key);
@@ -120,12 +122,10 @@
                   return { data: null, error: { message: 'این نتیجه قبلاً در این دستگاه ذخیره نشده است؛ برای بارگذاری اولیه اینترنت لازم است.' }, count: null, status: 0 };
                 }
                 return { data: null, error: { message: 'این عملیات بدون اینترنت در دسترس نیست.' }, count: null, status: 0 };
-              })();
-              return task.then(resolve, reject);
-            }
-            const task = Promise.resolve(target).then(async result => {
+              }
+              const result = await Promise.resolve(target);
               if (!result?.error && isSelect(steps)) {
-                try { await put(CACHE_STORE, { key, table, result, savedAt: Date.now() }); } catch (e) { console.warn('BOST offline cache:', e); }
+                try { await put(CACHE_STORE, { key, table, userId, result, savedAt: Date.now() }); } catch (e) { console.warn('BOST offline cache:', e); }
               }
               if (!result?.error && isMutation(steps)) {
                 try {
@@ -134,7 +134,7 @@
                 } catch (_) {}
               }
               return result;
-            });
+            })();
             return task.then(resolve, reject);
           };
         }
@@ -223,10 +223,11 @@
         get(target, prop) {
           if (prop === 'from') return table => wrapBuilder(proxy, table, target.from(table), []);
           if (prop === 'rpc') return async (name, args = {}) => {
-            const key = `rpc::${name}::${stable(args)}`;
+            const userId = await currentUserId(proxy);
+            const key = `${userId || 'anonymous'}::rpc::${name}::${stable(args)}`;
             if (!navigator.onLine) {
               if (MUTATING_RPCS.has(name)) {
-                const userId = await currentUserId(proxy);
+                if (!userId) return { data: null, error: { message: 'برای ذخیره آفلاین ابتدا وارد حساب شوید؛ تغییر ذخیره نشد.' }, status: 401 };
                 await put(QUEUE_STORE, { type: 'rpc', name, args, userId, createdAt: Date.now(), attempts: 0 });
                 await renderStatus();
                 window.dispatchEvent(new CustomEvent('bost-offline-queued', { detail: { rpc: name } }));
@@ -269,7 +270,7 @@
     };
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('./sw.js?v=41', { scope: './', updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=42', { scope: './', updateViaCache: 'none' }).catch(() => {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => renderStatus(), { once: true }); else renderStatus();
   setInterval(() => window.__BOST_OFFLINE_SYNC_NOW__?.(), 30000);
