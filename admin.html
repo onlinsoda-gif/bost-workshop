@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13">
 <title>مدیریت ورکشاپ | BOST WORKSHOP</title>
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 <style>
 .admin-page-head{max-width:1000px;margin:18px auto 8px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .admin-page-head a{color:#12345b;text-decoration:none;font-weight:700}
@@ -28,6 +28,31 @@
     <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
     <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
   </div>
+  <section id="adminModulesHome" class="admin-modules-home" aria-label="فهرست مدیریت ورکشاپ">
+    <div class="admin-modules-grid">
+      <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">👥</span><strong>مدیریت کارمندان</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="roles"><span class="admin-module-icon">🛡️</span><strong>نقش‌ها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="permissions"><span class="admin-module-icon">🔑</span><strong>دسترسی‌ها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="audit"><span class="admin-module-icon">🕘</span><strong>تاریخچه</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">➕</span><strong>ثبت کارمند</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="settings"><span class="admin-module-icon">⚙️</span><strong>تنظیمات</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="notifications"><span class="admin-module-icon">🔔</span><strong>اعلان‌ها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="reports"><span class="admin-module-icon">📊</span><strong>گزارش‌ها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="audit"><span class="admin-module-icon">📋</span><strong>فعالیت‌ها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="finance"><span class="admin-module-icon">💰</span><strong>مالی</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="calendar"><span class="admin-module-icon">📅</span><strong>تقویم</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="services"><span class="admin-module-icon">🔧</span><strong>خدمات</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="vehicles"><span class="admin-module-icon">🚗</span><strong>موترها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="database"><span class="admin-module-icon">🗄️</span><strong>اطلاعات</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="documents"><span class="admin-module-icon">📄</span><strong>اسناد</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="messages"><span class="admin-module-icon">💬</span><strong>پیام‌ها</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="security"><span class="admin-module-icon">🔒</span><strong>امنیت</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">✅</span><strong>تأیید کاربران</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="wheel"><span class="admin-module-icon">🎁</span><strong>گردونه شانس</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="complaints"><span class="admin-module-icon">📣</span><strong>شکایات</strong></button>
+    </div>
+  </section>
+  <button type="button" id="adminModulesBack" class="admin-modules-back" hidden>← بازگشت به فهرست مدیریت</button>
   <nav class="admin-tabs" aria-label="بخش‌های مدیریت">
     <button type="button" class="active" data-admin-tab="dashboard">داشبورد</button>
     <button type="button" data-admin-tab="users">کاربران و کارمندان</button>
@@ -133,6 +158,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=24"></script><script src="services-admin.js?v=19"></script>
+<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=25"></script><script src="services-admin.js?v=19"></script>
 <script src="/offline.js?v=1"></script></body>
 </html>

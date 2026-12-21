@@ -18,6 +18,16 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
  ['dashboard','users','roles','permissions','audit','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':'AuditView'));if(el)el.hidden=k!==name;});
+ const home=$('adminModulesHome'),back=$('adminModulesBack');
+ if(home)home.hidden=name!=='modules';
+ if(back)back.hidden=name==='modules';
+ const tabs=document.querySelector('.admin-tabs');if(tabs)tabs.hidden=true;
+}
+function openAdminModule(name){
+ const available=['users','roles','permissions','audit','services','wheel','complaints'];
+ if(name==='notifications'){window.location.href='admin-notifications.html';return;}
+ if(available.includes(name)){setTab(name);if(name==='audit')loadAudit();if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
+ msg('این بخش در نسخه بعدی فعال می‌شود.');
 }
 async function verifyOwner(){
  const {data,error}=await db.rpc('is_workshop_owner');
@@ -305,6 +315,8 @@ async function markComplaintReviewed(id){
 
 function bind(){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
+ document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
+ $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminRoleForm')?.addEventListener('submit',createRole);
@@ -327,7 +339,7 @@ async function startAdmin(userId){
  if(panel){panel.hidden=false;panel.classList.add('open');}
  const menuItem=document.querySelector('[data-action="admin"]');
  if(menuItem)menuItem.hidden=false;
- setTab('dashboard');
+ setTab('modules');
  await refreshAll();
 }
 window.addEventListener('bost-owner-ready',e=>startAdmin(e.detail?.userId));
