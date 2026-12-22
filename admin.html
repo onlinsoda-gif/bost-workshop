@@ -40,7 +40,11 @@
       <button type="button" class="admin-module-card" data-admin-open="vehicles"><span class="admin-module-icon">🚗</span><strong>موترها</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="database"><span class="admin-module-icon">🗄️</span><strong>اطلاعات</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="documents"><span class="admin-module-icon">📄</span><strong>اسناد</strong></button>
-      <button type="button" class="admin-module-card" data-admin-open="messages"><span class="admin-module-icon">💬</span><strong>پیام‌ها</strong></button>
+      <div class="admin-module-card admin-users-launcher" aria-label="کاربران">
+        <span class="admin-module-icon">👥</span><strong>کاربران</strong>
+        <button type="button" class="admin-user-shortcut all" data-admin-user-list="all">👤 همه کاربران</button>
+        <button type="button" class="admin-user-shortcut customers" data-admin-user-list="customers">👤 مشتریان</button>
+      </div>
       <button type="button" class="admin-module-card" data-admin-open="security"><span class="admin-module-icon">🔒</span><strong>امنیت</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">✅</span><strong>تأیید کاربران</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="wheel"><span class="admin-module-icon">🎁</span><strong>گردونه شانس</strong></button>
@@ -59,6 +63,16 @@
      <button type="button" data-admin-tab="complaints">📣 شکایات</button>
     <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
   </nav>
+  <div id="adminDirectoryView" class="admin-view" hidden>
+    <h3 id="adminDirectoryTitle">همه کاربران</h3>
+    <p id="adminDirectoryDescription">فهرست حساب‌های ثبت‌نام‌شده همراه نام و شماره تلفن.</p>
+    <div class="admin-directory-tools">
+      <input id="adminDirectorySearch" type="search" placeholder="جست‌وجوی نام یا شماره تلفن">
+      <button type="button" class="outline" id="adminDirectoryRefresh">↻ تازه‌سازی</button>
+    </div>
+    <p id="adminDirectoryStatus" class="hint" role="status" aria-live="polite">برای نمایش فهرست، یکی از دکمه‌های کاربران را انتخاب کنید.</p>
+    <div id="adminDirectoryList" aria-live="polite"></div>
+  </div>
   <div id="adminDashboard" class="admin-view">
     <h3>خوش آمدید، مدیر اصلی</h3>
     <p>از این بخش می‌توانید حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.</p>
@@ -158,6 +172,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script>
-<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=25"></script><script src="services-admin.js?v=19"></script>
+<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=26"></script><script src="services-admin.js?v=19"></script>
 <script src="/offline.js?v=1"></script></body>
 </html>

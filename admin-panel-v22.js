@@ -17,7 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','audit','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':'AuditView'));if(el)el.hidden=k!==name;});
+ ['dashboard','directory','users','roles','permissions','audit','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='directory'?'DirectoryView':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':'AuditView'));if(el)el.hidden=k!==name;});
  const home=$('adminModulesHome'),back=$('adminModulesBack');
  if(home)home.hidden=name!=='modules';
  if(back)back.hidden=name==='modules';
@@ -313,9 +313,70 @@ async function markComplaintReviewed(id){
  }catch(error){msg('تغییر وضعیت شکایت ناموفق بود: '+(error.message||error),true);}
 }
 
+let directoryMode='all';
+let directoryProfiles=[];
+function openUserDirectory(mode){
+ directoryMode=mode==='customers'?'customers':'all';
+ const title=$('adminDirectoryTitle'),description=$('adminDirectoryDescription'),search=$('adminDirectorySearch');
+ if(title)title.textContent=directoryMode==='customers'?'مشتریان':'همه کاربران';
+ if(description)description.textContent=directoryMode==='customers'
+  ?'فهرست حساب‌های مشتریان ثبت‌نام‌شده همراه نام و شماره تلفن.'
+  :'فهرست تمام حساب‌های ثبت‌نام‌شده همراه نام و شماره تلفن.';
+ if(search)search.value='';
+ setTab('directory');
+ loadUserDirectory();
+}
+async function loadUserDirectory(){
+ const box=$('adminDirectoryList'),status=$('adminDirectoryStatus');
+ if(box)box.replaceChildren();
+ if(status)status.textContent='در حال بارگذاری کاربران...';
+ try{
+  await verifyOwner();
+  const all=[];
+  const pageSize=1000;
+  for(let from=0;;from+=pageSize){
+   const {data,error}=await db.from('profiles')
+    .select('id,full_name,phone,role,created_at')
+    .order('created_at',{ascending:false})
+    .range(from,from+pageSize-1);
+   if(error)throw error;
+   all.push(...(data||[]));
+   if(!data||data.length<pageSize)break;
+  }
+  directoryProfiles=directoryMode==='customers'?all.filter(p=>p.role==='user'):all;
+  renderUserDirectory();
+ }catch(error){
+  if(status)status.textContent='بارگذاری فهرست ناموفق بود: '+(error.message||error);
+ }
+}
+function renderUserDirectory(){
+ const box=$('adminDirectoryList'),status=$('adminDirectoryStatus');
+ if(!box)return;
+ const q=($('adminDirectorySearch')?.value||'').trim().toLowerCase();
+ const list=directoryProfiles.filter(p=>(p.full_name||'').toLowerCase().includes(q)||(p.phone||'').toLowerCase().includes(q));
+ box.replaceChildren();
+ if(status)status.textContent=`${list.length} نفر نمایش داده می‌شود.`;
+ if(!list.length){box.textContent='کاربری پیدا نشد.';return;}
+ const fragment=document.createDocumentFragment();
+ list.forEach((p,index)=>{
+  const row=document.createElement('article');row.className='admin-directory-row';
+  const number=document.createElement('span');number.className='admin-directory-number';number.textContent=String(index+1);
+  const info=document.createElement('div');info.className='admin-directory-info';
+  const name=document.createElement('strong');name.textContent=p.full_name||'نام ثبت نشده';
+  const phone=document.createElement('a');phone.className='admin-directory-phone';phone.dir='ltr';phone.textContent=p.phone||'شماره ثبت نشده';
+  if(p.phone)phone.href='tel:'+String(p.phone).replace(/[^\d+]/g,'');
+  info.append(name,phone);
+  const type=document.createElement('small');type.className='admin-directory-role';type.textContent=p.role==='admin'?'مدیر':'مشتری';
+  row.append(number,info,type);fragment.append(row);
+ });
+ box.append(fragment);
+}
 function bind(){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
+ document.querySelectorAll('[data-admin-user-list]').forEach(b=>b.addEventListener('click',()=>openUserDirectory(b.dataset.adminUserList)));
+ $('adminDirectorySearch')?.addEventListener('input',renderUserDirectory);
+ $('adminDirectoryRefresh')?.addEventListener('click',loadUserDirectory);
  $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
