@@ -11,13 +11,14 @@ en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Pe
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
-let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='';
+let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all';
 let initialized=false;
 function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.className='admin-message '+(bad?'is-error':'is-ok');}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
  ['dashboard','users','roles','permissions','audit','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':'AuditView'));if(el)el.hidden=k!==name;});
+ if(name==='users'){const choice=$('adminUsersChoice'),view=$('adminUsersView');if(choice)choice.hidden=false;if(view)view.hidden=true;}
  const home=$('adminModulesHome'),back=$('adminModulesBack');
  if(home)home.hidden=name!=='modules';
  if(back)back.hidden=name==='modules';
@@ -318,11 +319,19 @@ function bind(){
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
  document.querySelectorAll('[data-admin-user-filter]').forEach(b=>b.addEventListener('click',()=>{
   userListFilter=b.dataset.adminUserFilter;
-  const heading=$('adminUsersView')?.querySelector('h3');
-  if(heading)heading.textContent=userListFilter==='customers'?'مشتریان':'همه کاربران';
+  const choice=$('adminUsersChoice'),view=$('adminUsersView');
+  if(choice)choice.hidden=true;
+  if(view)view.hidden=false;
+  const heading=$('adminUsersHeading');
+  if(heading)heading.textContent=userListFilter==='customers'?'مشتریان':'کاربران';
   const search=$('adminSearch');if(search)search.value='';
-  setTab('users');renderUsers();
+  renderUsers();
  }));
+ $('adminUsersChoiceBack')?.addEventListener('click',()=>{
+  const choice=$('adminUsersChoice'),view=$('adminUsersView');
+  if(choice)choice.hidden=false;
+  if(view)view.hidden=true;
+ });
  $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);

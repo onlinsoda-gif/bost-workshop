@@ -13,13 +13,9 @@
 .admin-panel{display:block!important;max-width:972px;margin:12px auto}
 .admin-panel[hidden]{display:none!important}
 
-.admin-users-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px!important}
-.admin-users-tile .admin-module-icon{font-size:34px;line-height:1.2}
-.admin-users-tile-title{display:block;margin-bottom:2px}
-.admin-users-action{width:100%;border:0;border-radius:22px;padding:9px 7px;font:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
-.admin-users-all{background:#1688e8}
-.admin-users-customers{background:#269b43}
-.admin-users-action:active{transform:scale(.98)}
+
+.admin-users-choice-actions{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}
+.admin-users-choice-actions button{min-width:145px;flex:1;padding:14px 18px;border-radius:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -48,12 +44,7 @@
       <button type="button" class="admin-module-card" data-admin-open="vehicles"><span class="admin-module-icon">🚗</span><strong>موترها</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="database"><span class="admin-module-icon">🗄️</span><strong>اطلاعات</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="documents"><span class="admin-module-icon">📄</span><strong>اسناد</strong></button>
-      <div class="admin-module-card admin-users-tile">
-        <span class="admin-module-icon">👥</span>
-        <strong class="admin-users-tile-title">کاربران</strong>
-        <button type="button" class="admin-users-action admin-users-all" data-admin-user-filter="all">همه کاربران</button>
-        <button type="button" class="admin-users-action admin-users-customers" data-admin-user-filter="customers">مشتریان</button>
-      </div>
+      <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">👥</span><strong>کاربران</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="security"><span class="admin-module-icon">🔒</span><strong>امنیت</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">✅</span><strong>تأیید کاربران</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="wheel"><span class="admin-module-icon">🎁</span><strong>گردونه شانس</strong></button>
@@ -77,8 +68,16 @@
     <p>از این بخش می‌توانید حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.</p>
     <p class="admin-warning">ایجاد حساب کارمند و مدیریت داده‌های تعمیرگاه در گام‌های بعدی به این پنل اضافه می‌شود. فعلاً حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.</p>
   </div>
+  <div id="adminUsersChoice" class="admin-view" hidden>
+    <h3>مدیریت کاربران</h3>
+    <div class="admin-users-choice-actions">
+      <button type="button" class="primary" data-admin-user-filter="all">کاربران</button>
+      <button type="button" class="primary" data-admin-user-filter="customers">مشتریان</button>
+    </div>
+  </div>
   <div id="adminUsersView" class="admin-view" hidden>
-    <h3>کاربران و کارمندان</h3>
+    <button type="button" class="outline" id="adminUsersChoiceBack">← بازگشت</button>
+    <h3 id="adminUsersHeading">کاربران و کارمندان</h3>
   <div class="admin-stats" id="adminStats">
     <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
     <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
