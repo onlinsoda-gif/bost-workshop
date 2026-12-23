@@ -40,13 +40,14 @@ async function refreshAll(){
  try{
   await verifyOwner();
   const [p,r,per]=await Promise.all([
-   db.from('profiles').select('id,phone,full_name,role,created_at').order('created_at',{ascending:false}).limit(500),
+   db.from('profiles').select('id,phone,full_name,role,is_customer,created_at').order('created_at',{ascending:false}).limit(500),
    db.from('workshop_roles').select('id,code,title,description,is_system,is_active').order('created_at'),
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
   profiles=p.data||[];roles=r.data||[];permissions=per.data||[];
-  $('adminStatUsers').textContent=profiles.length;
+  $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
+  if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
   $('adminStatRoles').textContent=roles.length;
   $('adminStatPermissions').textContent=permissions.length;
   renderUsers();renderRoles();renderPermissionRoleSelect();renderPermissions();
@@ -56,7 +57,7 @@ async function refreshAll(){
 function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
- const list=profiles.filter(u=>(userListFilter!=='customers'||u.role==='user')&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)));
+ const list=profiles.filter(u=>(userListFilter==='customers'?!!u.is_customer:(!u.is_customer&&u.role==='user'))&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)));
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
  Promise.all(list.map(async u=>{
@@ -68,6 +69,23 @@ function renderUsers(){
   const detail=document.createElement('small');detail.textContent=(u.phone||'—')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   info.append(name,detail);
   const controls=document.createElement('div');controls.className='admin-user-controls';
+  const customerLabel=document.createElement('label');customerLabel.className='admin-customer-check';
+  const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
+  const customerText=document.createElement('span');customerText.textContent='مشتری واقعی';
+  customerCheck.setAttribute('aria-label','تأیید مشتری واقعی');
+  customerCheck.addEventListener('change',async()=>{
+   customerCheck.disabled=true;
+   try{
+    const {error}=await db.from('profiles').update({is_customer:customerCheck.checked}).eq('id',u.id);
+    if(error)throw error;
+    u.is_customer=customerCheck.checked;
+    if($('adminStatUsers'))$('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
+    if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
+    msg(customerCheck.checked?'این کاربر به مشتری واقعی منتقل شد.':'این شخص به فهرست کاربران عادی برگشت.');
+    renderUsers();
+   }catch(e){customerCheck.checked=!customerCheck.checked;customerCheck.disabled=false;msg('تغییر وضعیت مشتری ناموفق بود: '+e.message,true);}
+  });
+  customerLabel.append(customerCheck,customerText);
   const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
   const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
   roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
@@ -81,7 +99,7 @@ function renderUsers(){
     msg(t('success'));save.disabled=false;
    }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
   });
-  controls.append(select,save);row.append(info,controls);box.append(row);
+  controls.append(customerLabel,select,save);row.append(info,controls);box.append(row);
  }));
 }
 function renderRoles(){

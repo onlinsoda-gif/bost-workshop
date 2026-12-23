@@ -16,6 +16,8 @@
 
 .admin-users-choice-actions{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}
 .admin-users-choice-actions button{min-width:145px;flex:1;padding:14px 18px;border-radius:14px;font-weight:700}
+.admin-customer-check{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #dce5ec;border-radius:10px;background:#f7fafc;font-weight:700;white-space:nowrap}
+.admin-customer-check input{width:21px;height:21px;accent-color:#16a36a}
 </style>
 </head>
 <body>
@@ -79,7 +81,8 @@
     <button type="button" class="outline" id="adminUsersChoiceBack">← بازگشت</button>
     <h3 id="adminUsersHeading">کاربران و کارمندان</h3>
   <div class="admin-stats" id="adminStats">
-    <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
+    <article><span>کاربران عادی</span><strong id="adminStatUsers">—</strong></article>
+    <article><span>مشتریان واقعی</span><strong id="adminStatCustomers">—</strong></article>
     <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
     <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
   </div>
@@ -170,6 +173,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script>
-<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=25"></script><script src="services-admin.js?v=19"></script>
+<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=26"></script><script src="services-admin.js?v=19"></script>
 <script src="/offline.js?v=1"></script></body>
 </html>
