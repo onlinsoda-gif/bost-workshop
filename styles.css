@@ -1186,3 +1186,8 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .admin-directory-phone{font-size:13px;color:#2876ae;text-decoration:none;text-align:right;width:max-content;max-width:100%}
 .admin-directory-role{color:#758294;white-space:nowrap}
 @media(max-width:420px){.admin-users-launcher{min-height:174px;padding:9px 5px}.admin-user-shortcut{font-size:11px;padding:7px 3px}.admin-directory-row{padding:9px;gap:7px}}
+
+/* WhatsApp Business question card */
+.ask-question-feature{ text-decoration:none; cursor:pointer; }
+.ask-question-feature>img{width:29px;height:29px;object-fit:contain;align-self:flex-start;margin-bottom:3px}
+.ask-question-feature>b,.ask-question-feature>small{display:block}
