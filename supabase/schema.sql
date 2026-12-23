@@ -5,6 +5,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   phone text unique not null,
   full_name text not null default '',
+  email text,
   preferred_language text not null default 'fa' check (preferred_language in ('fa','ps','en')),
   photo_data_url text,
   role text not null default 'user' check (role in ('user','admin')),
@@ -83,16 +84,18 @@ grant execute on function public.set_my_preferred_language(text) to authenticate
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, phone, full_name, preferred_language)
+  insert into public.profiles (id, phone, full_name, email, preferred_language)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'phone', new.phone),
     coalesce(new.raw_user_meta_data->>'full_name', ''),
+    new.email,
     case when new.raw_user_meta_data->>'preferred_language' in ('fa','ps','en') then new.raw_user_meta_data->>'preferred_language' else 'fa' end
   )
   on conflict (id) do update set
     phone = excluded.phone,
     full_name = excluded.full_name,
+    email = excluded.email,
     preferred_language = excluded.preferred_language,
     updated_at = now();
   return new;
@@ -101,7 +104,7 @@ $$;
 
 drop trigger if exists on_auth_user_created_bost on auth.users;
 create trigger on_auth_user_created_bost
-after insert or update of phone, raw_user_meta_data on auth.users
+after insert or update of email, phone, raw_user_meta_data on auth.users
 for each row execute function public.handle_new_user();
 
 -- After registering the intended manager account, copy that account's UUID
