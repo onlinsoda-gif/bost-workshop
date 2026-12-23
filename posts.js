@@ -45,7 +45,8 @@ document.addEventListener('bost-language-change',e=>{
 });
 let publishing=false;
 async function makeTranslations(title,body,source,session){
- const response=await fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title,description:body})});
+ const sourceLanguage=['fa','ps','en'].includes(source)?source:'fa';
+ const response=await fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({title,description:body,source_language:sourceLanguage})});
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||'Translation service failed');
  const result={};
@@ -69,7 +70,7 @@ $('translateOldPostsButton').addEventListener('click',async()=>{
   if(!pending.length){$('postMessage').textContent=t('oldNone');return;}
   let completed=0;
   for(const post of pending){
-   const translations=await makeTranslations(post.title,post.body,'fa',session);
+   const translations=await makeTranslations(post.title,post.body,post.source_language||'fa',session);
    const {error:updateError}=await db.from('workshop_posts').update({translations}).eq('id',post.id);
    if(updateError)throw updateError;
    completed++;

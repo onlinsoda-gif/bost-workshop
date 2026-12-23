@@ -26,3 +26,15 @@ Important
 - Existing posts are assumed to have been originally written in Dari. New posts use the language selected in the post editor as their source language.
 - If translation service is temporarily unavailable, the original post remains saved and visible; an administrator can click "Translate old posts" again to retry.
 - Backups of the original edited files are in backup-before-multilingual/.
+
+
+FIX FOR BREAKING NEWS LANGUAGE TRANSLATION
+- News translations are stored in workshop_posts.translations as fa/ps/en title/body.
+- The translation request now sends the language selected by the editor to the Worker.
+  This avoids misidentifying short Pashto titles as Dari when they do not contain
+  distinctive Pashto letters.
+- For older posts that have no translations, sign in as a workshop administrator,
+  open Workshop News & Activities, and use "Translate older news". The home-page
+  Breaking News ticker reads those saved translations and updates when the site
+  language changes.
+- The updated Worker must be deployed for the source-language fix to take effect.
