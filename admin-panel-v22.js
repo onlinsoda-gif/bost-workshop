@@ -40,7 +40,7 @@ async function refreshAll(){
  try{
   await verifyOwner();
   const [p,r,per]=await Promise.all([
-   db.from('profiles').select('id,phone,full_name,role,is_customer,created_at').order('created_at',{ascending:false}).limit(500),
+   db.from('profiles').select('id,phone,full_name,email,role,is_customer,created_at').order('created_at',{ascending:false}).limit(500),
    db.from('workshop_roles').select('id,code,title,description,is_system,is_active').order('created_at'),
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
@@ -57,7 +57,7 @@ async function refreshAll(){
 function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
- const list=profiles.filter(u=>(userListFilter==='customers'?!!u.is_customer:(!u.is_customer&&u.role==='user'))&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)));
+ const list=profiles.filter(u=>(userListFilter==='customers'?!!u.is_customer:(!u.is_customer&&u.role==='user'))&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)));
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
  Promise.all(list.map(async u=>{
@@ -66,8 +66,9 @@ function renderUsers(){
   const row=document.createElement('div');row.className='admin-user-row';
   const info=document.createElement('div');info.className='admin-user-info';
   const name=document.createElement('strong');name.textContent=u.full_name||'—';
-  const detail=document.createElement('small');detail.textContent=(u.phone||'—')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
-  info.append(name,detail);
+  const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
+  const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
+  info.append(name,detail,email);
   const controls=document.createElement('div');controls.className='admin-user-controls';
   const customerLabel=document.createElement('label');customerLabel.className='admin-customer-check';
   const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
