@@ -40,12 +40,12 @@ async function refreshAll(){
  try{
   await verifyOwner();
   const [p,r,per]=await Promise.all([
-   db.from('profiles').select('id,phone,full_name,email,role,is_customer,created_at').order('created_at',{ascending:false}).limit(500),
+   db.rpc('owner_list_registered_users'),
    db.from('workshop_roles').select('id,code,title,description,is_system,is_active').order('created_at'),
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
-  profiles=p.data||[];roles=r.data||[];permissions=per.data||[];
+  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
   $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
   $('adminStatRoles').textContent=roles.length;
@@ -77,7 +77,7 @@ function renderUsers(){
   customerCheck.addEventListener('change',async()=>{
    customerCheck.disabled=true;
    try{
-    const {error}=await db.from('profiles').update({is_customer:customerCheck.checked}).eq('id',u.id);
+    const {error}=await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:customerCheck.checked});
     if(error)throw error;
     u.is_customer=customerCheck.checked;
     if($('adminStatUsers'))$('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
