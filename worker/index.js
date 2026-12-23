@@ -52,8 +52,13 @@ async function translate(request, env, origin) {
     const description = String(body.description || "").trim();
     if (!title) return response({ error: "عنوان خدمت الزامی است." }, 400, origin);
     if (title.length > 140 || description.length > 1200) return response({ error: "متن طولانی‌تر از حد مجاز است." }, 400, origin);
-    const titleSource = detectSource(title);
-    const descriptionSource = description ? detectSource(description) : titleSource;
+    // Prefer the editor's selected language. Automatic script detection is only
+    // a fallback because short Pashto titles may not contain Pashto-specific letters.
+    const requestedSource = ["fa", "ps", "en"].includes(body.source_language)
+      ? body.source_language
+      : null;
+    const titleSource = requestedSource || detectSource(title);
+    const descriptionSource = requestedSource || (description ? detectSource(description) : titleSource);
     async function translateText(text, target, source) {
       if (!text || source === target) return text;
       const result = await env.AI.run(MODEL, { text, source_lang: LANGS[source], target_lang: LANGS[target] });
