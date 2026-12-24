@@ -64,9 +64,9 @@ $('translateOldPostsButton').addEventListener('click',async()=>{
  btn.disabled=true;const original=btn.textContent;btn.textContent=t('translatingOld');
  try{
   const {data:{session}}=await db.auth.getSession();
-  const {data,error}=await db.from('workshop_posts').select('id,title,body,translations').order('created_at',{ascending:false}).limit(100);
+  const {data,error}=await db.from('workshop_posts').select('id,title,body,source_language,translations').order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
-  const pending=(data||[]).filter(post=>!['fa','ps','en'].every(k=>post.translations?.[k]?.title&&post.translations?.[k]?.body!==undefined));
+  const pending=(data||[]).filter(post=>!['fa','ps','en'].every(k=>String(post.translations?.[k]?.title||'').trim() && typeof post.translations?.[k]?.body==='string'));
   if(!pending.length){$('postMessage').textContent=t('oldNone');return;}
   let completed=0;
   for(const post of pending){
