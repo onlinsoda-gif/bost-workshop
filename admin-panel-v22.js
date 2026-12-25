@@ -27,7 +27,7 @@ function setTab(name){
 function openAdminModule(name){
  const available=['users','roles','permissions','audit','services','wheel','complaints'];
  if(name==='notifications'){window.location.href='admin-notifications.html';return;}
- if(available.includes(name)){setTab(name);if(name==='audit')loadAudit();if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
+ if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='audit')loadAudit();if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
  msg('این بخش در نسخه بعدی فعال می‌شود.');
 }
 async function verifyOwner(){
