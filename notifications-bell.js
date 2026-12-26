@@ -5,9 +5,9 @@
  const badge=bell.querySelector('.notification-badge');
  const SEEN_KEY='bostNotifSeenAt';
  const T={
-  fa:{title:'اعلان‌ها',news:'اعلان‌های ورکشاپ',mine:'یادآوری‌های من',empty:'اعلان جدیدی نیست',manage:'مدیریت یادآوری‌ها',close:'بستن'},
-  ps:{title:'خبرتیاوې',news:'د ورکشاپ خبرتیاوې',mine:'زما یادونې',empty:'نوې خبرتیا نشته',manage:'د یادونو مدیریت',close:'بند'},
-  en:{title:'Notifications',news:'Workshop announcements',mine:'My reminders',empty:'No new notifications',manage:'Manage reminders',close:'Close'}
+  fa:{title:'اعلان‌ها',news:'اعلان‌های ورکشاپ',mine:'یادآوری‌های من',empty:'اعلان جدیدی نیست',close:'بستن'},
+  ps:{title:'خبرتیاوې',news:'د ورکشاپ خبرتیاوې',mine:'زما یادونې',empty:'نوې خبرتیا نشته',close:'بند'},
+  en:{title:'Notifications',news:'Workshop announcements',mine:'My reminders',empty:'No new notifications',close:'Close'}
  };
  const L=()=>T[document.documentElement.lang]||T.fa;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,11 +33,10 @@
   const el=document.createElement('div');el.id='bellBackdrop';el.className='bell-backdrop';
   el.innerHTML=`<section class="bell-panel" role="dialog" aria-label="${l.title}"><header><h3>🔔 ${l.title}</h3><button type="button" class="bell-close" aria-label="${l.close}">×</button></header>
    ${mine?`<h4>${l.mine}</h4>${mine}`:''}${news?`<h4>${l.news}</h4>${news}`:''}${(mine||news)?'':`<p class="muted">${l.empty}</p>`}
-   <footer><button type="button" class="bell-manage">${l.manage}</button></footer></section>`;
+   </section>`;
   document.body.appendChild(el);
   el.addEventListener('click',e=>{
    if(e.target===el||e.target.closest('.bell-close'))close();
-   else if(e.target.closest('.bell-manage')){close();if(typeof showPanel==='function')showPanel('reminders');}
   });
   localStorage.setItem(SEEN_KEY,String(Date.now()));updateBadge();
  }
