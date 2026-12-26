@@ -11,8 +11,18 @@
 <section class="post-compose" id="postCompose" hidden>
 <h2 id="composeTitle">انتشار پست جدید</h2>
 <form id="postForm">
-<label><span id="postTitleLabel">عنوان پست</span><input name="title" maxlength="140" required placeholder="عنوان خبر یا فعالیت"></label>
-<label><span id="postBodyLabel">متن پست</span><textarea name="body" rows="4" maxlength="5000" required placeholder="درباره فعالیت ورکشاپ بنویسید..."></textarea></label>
+<div class="post-language-fields" dir="rtl">
+<div class="post-language-group">
+<h3 id="dariPostFieldsTitle">متن دری</h3>
+<label><span id="postTitleFaLabel">عنوان پست به دری</span><input name="title_fa" maxlength="140" required placeholder="عنوان خبر یا فعالیت به دری"></label>
+<label><span id="postBodyFaLabel">توضیحات پست به دری</span><textarea name="body_fa" rows="4" maxlength="5000" required placeholder="توضیحات خبر یا فعالیت را به دری بنویسید..."></textarea></label>
+</div>
+<div class="post-language-group">
+<h3 id="pashtoPostFieldsTitle">پښتو متن</h3>
+<label><span id="postTitlePsLabel">د پوسټ سرلیک په پښتو</span><input name="title_ps" maxlength="140" required placeholder="د خبر یا فعالیت سرلیک په پښتو"></label>
+<label><span id="postBodyPsLabel">د پوسټ تشریحات په پښتو</span><textarea name="body_ps" rows="4" maxlength="5000" required placeholder="د خبر یا فعالیت په اړه په پښتو ولیکئ..."></textarea></label>
+</div>
+</div>
 <label><span id="postImageLabel">لینک عکس (اختیاری)</span><input name="image_url" type="url" placeholder="https://..."></label>
  <label><span id="postFacebookLabel">لینک پست فیسبوک (اختیاری)</span><input name="facebook_url" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></label>
 <div class="post-form-actions"><button class="primary" id="publishButton" type="submit">انتشار پست</button><button class="outline" id="cancelEditButton" type="button" hidden>لغو ویرایش</button></div>
@@ -22,5 +32,5 @@
 <div class="posts-list-head"><h2 id="listTitle">تازه‌ترین فعالیت‌ها</h2><span id="postsCount"></span></div>
 <section id="postsList" class="posts-list" aria-live="polite"><p id="loadingText">در حال بارگذاری...</p></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script><script src="jalali-calendar.js?v=2"></script><script src="posts.js?v=15"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script><script src="jalali-calendar.js?v=2"></script><script src="posts.js?v=16"></script>
 <script src="/offline.js?v=1"></script></body></html>
