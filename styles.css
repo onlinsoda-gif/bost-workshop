@@ -1205,3 +1205,39 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .home-shortcuts>.feature>b{font-size:1.08rem}
 .home-shortcuts>.feature>small{margin-top:5px}
 .home-shortcuts>.appointment-feature{background:#fffaf2;border-color:#ead9bd}
+
+/* Compact quick-service cards with a trailing arrow */
+.home-shortcuts>.feature{
+  grid-template-columns:44px minmax(0,1fr) 20px;
+  column-gap:12px;
+  min-height:82px;
+  padding:13px 16px;
+  border-radius:18px;
+}
+.home-shortcuts>.feature>span:first-child{
+  grid-column:1;
+  grid-row:1 / span 2;
+  width:40px;
+  height:40px;
+  border-radius:13px;
+  font-size:22px;
+}
+.home-shortcuts>.feature>b,
+.home-shortcuts>.feature>small{
+  grid-column:2;
+}
+.home-shortcuts>.feature>.shortcut-arrow{
+  grid-column:3;
+  grid-row:1 / span 2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  height:auto;
+  padding:0;
+  background:transparent;
+  color:var(--muted,#64748b);
+  font-size:27px;
+  line-height:1;
+  font-weight:400;
+}
