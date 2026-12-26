@@ -5,9 +5,9 @@ if(!cfg.url||!cfg.key||!window.supabase?.createClient)return;
 const db=window.supabase.createClient(cfg.url,cfg.key);
 const $=id=>document.getElementById(id);
 const words={
-fa:{dashboard:'داشبورد',usersTab:'کاربران و کارمندان',rolesTab:'نقش‌ها',permsTab:'سطح دسترسی',auditTab:'تاریخچه فعالیت',users:'کاربران',roles:'نقش‌ها',permissions:'مجوزها',welcome:'خوش آمدید، مدیر اصلی',intro:'از این بخش حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.',search:'جست‌وجوی نام یا شماره تلفن',loading:'در حال بارگذاری...',none:'موردی پیدا نشد.',save:'ذخیره',assign:'ثبت نقش',remove:'بدون نقش',createRole:'ایجاد نقش',roleCode:'کد انگلیسی، مانند store_manager',roleTitle:'نام نقش، مانند مسئول گدام',roleDescription:'توضیح کوتاه',existingRoles:'نقش‌های موجود',selectRole:'انتخاب نقش',savePerms:'ذخیره مجوزها',noRole:'لطفاً ابتدا یک نقش انتخاب کنید.',success:'تغییرات با موفقیت ذخیره شد.',failed:'خطا: ',staffNotice:'حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.',baseAdmin:'مدیر سایت',baseUser:'کاربر',ownerRole:'مدیر اصلی (قابل واگذاری نیست)',noAudit:'هنوز فعالیتی ثبت نشده است.',refresh:'تازه‌سازی',wheelPrize:'نام جایزه',wheelPrizePlaceholder:'نام جایزه را وارد کنید',wheelSave:'ذخیره ویرایش',wheelDelete:'حذف',wheelAdd:'＋ افزودن جایزه',wheelSaving:'در حال ذخیره...',wheelAdding:'در حال ثبت...',wheelRequired:'نام جایزه را وارد کنید.',wheelPrizeNumber:'جایزه',complaintUser:'نام کاربر',complaintPhone:'شماره تلفن',complaintNoName:'ثبت نشده',complaintNoPhone:'ثبت نشده' },
-ps:{dashboard:'کورپاڼه',usersTab:'کارنان او کارکوونکي',rolesTab:'رولونه',permsTab:'د لاسرسي کچه',auditTab:'د فعالیتونو تاریخچه',users:'کارنان',roles:'رولونه',permissions:'اجازې',welcome:'ښه راغلاست، اصلي مدیر',intro:'ثبت شوي حسابونه کاري رولونو ته وتړئ او د هر رول اجازې تنظیم کړئ.',search:'د نوم یا ټیلیفون له مخې لټون',loading:'بارېږي...',none:'څه ونه موندل شول.',save:'خوندي کول',assign:'رول ثبتول',remove:'بې رول',createRole:'نوی رول جوړول',roleCode:'انګلیسي کوډ',roleTitle:'د رول نوم',roleDescription:'لنډ تشریح',existingRoles:'شته رولونه',selectRole:'رول وټاکئ',savePerms:'اجازې خوندي کړئ',noRole:'لومړی رول وټاکئ.',success:'بدلونونه خوندي شول.',failed:'تېروتنه: ',staffNotice:'کارکوونکی باید لومړی د وېبپاڼې له لارې حساب جوړ کړي.',baseAdmin:'د وېبپاڼې مدیر',baseUser:'کارن',ownerRole:'اصلي مالک (نه سپارل کېږي)',noAudit:'تر اوسه فعالیت نشته.',refresh:'تازه کول',wheelPrize:'د جایزې نوم',wheelPrizePlaceholder:'د جایزې نوم ولیکئ',wheelSave:'بدلونونه خوندي کړئ',wheelDelete:'ړنګول',wheelAdd:'＋ جایزه زیاتول',wheelSaving:'خوندي کېږي...',wheelAdding:'ثبت کېږي...',wheelRequired:'د جایزې نوم ولیکئ.',wheelPrizeNumber:'جایزه',complaintUser:'د کارن نوم',complaintPhone:'د ټیلیفون شمېره',complaintNoName:'نه دی ثبت شوی',complaintNoPhone:'نه دی ثبت شوی' },
-en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Permissions',auditTab:'Activity log',users:'Users',roles:'Roles',permissions:'Permissions',welcome:'Welcome, owner',intro:'Assign registered accounts to staff roles and configure each role permissions.',search:'Search name or phone',loading:'Loading...',none:'No records found.',save:'Save',assign:'Assign role',remove:'No role',createRole:'Create role',roleCode:'Code, e.g. store_manager',roleTitle:'Role title',roleDescription:'Short description',existingRoles:'Existing roles',selectRole:'Select role',savePerms:'Save permissions',noRole:'Select a role first.',success:'Changes saved successfully.',failed:'Error: ',staffNotice:'A staff account must first be registered through the website.',baseAdmin:'Site admin',baseUser:'User',ownerRole:'Owner (cannot be assigned)',noAudit:'No activity recorded yet.',refresh:'Refresh',wheelPrize:'Prize name',wheelPrizePlaceholder:'Enter prize name',wheelSave:'Save changes',wheelDelete:'Delete',wheelAdd:'＋ Add prize',wheelSaving:'Saving...',wheelAdding:'Adding...',wheelRequired:'Enter a prize name.',wheelPrizeNumber:'Prize',complaintUser:'User name',complaintPhone:'Phone number',complaintNoName:'Not provided',complaintNoPhone:'Not provided' }
+fa:{dashboard:'داشبورد',usersTab:'کاربران و کارمندان',rolesTab:'نقش‌ها',permsTab:'سطح دسترسی',users:'کاربران',roles:'نقش‌ها',permissions:'مجوزها',welcome:'خوش آمدید، مدیر اصلی',intro:'از این بخش حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.',search:'جست‌وجوی نام یا شماره تلفن',loading:'در حال بارگذاری...',none:'موردی پیدا نشد.',save:'ذخیره',assign:'ثبت نقش',remove:'بدون نقش',createRole:'ایجاد نقش',roleCode:'کد انگلیسی، مانند store_manager',roleTitle:'نام نقش، مانند مسئول گدام',roleDescription:'توضیح کوتاه',existingRoles:'نقش‌های موجود',selectRole:'انتخاب نقش',savePerms:'ذخیره مجوزها',noRole:'لطفاً ابتدا یک نقش انتخاب کنید.',success:'تغییرات با موفقیت ذخیره شد.',failed:'خطا: ',staffNotice:'حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.',baseAdmin:'مدیر سایت',baseUser:'کاربر',ownerRole:'مدیر اصلی (قابل واگذاری نیست)',refresh:'تازه‌سازی',wheelPrize:'نام جایزه',wheelPrizePlaceholder:'نام جایزه را وارد کنید',wheelSave:'ذخیره ویرایش',wheelDelete:'حذف',wheelAdd:'＋ افزودن جایزه',wheelSaving:'در حال ذخیره...',wheelAdding:'در حال ثبت...',wheelRequired:'نام جایزه را وارد کنید.',wheelPrizeNumber:'جایزه',complaintUser:'نام کاربر',complaintPhone:'شماره تلفن',complaintNoName:'ثبت نشده',complaintNoPhone:'ثبت نشده' },
+ps:{dashboard:'کورپاڼه',usersTab:'کارنان او کارکوونکي',rolesTab:'رولونه',permsTab:'د لاسرسي کچه',users:'کارنان',roles:'رولونه',permissions:'اجازې',welcome:'ښه راغلاست، اصلي مدیر',intro:'ثبت شوي حسابونه کاري رولونو ته وتړئ او د هر رول اجازې تنظیم کړئ.',search:'د نوم یا ټیلیفون له مخې لټون',loading:'بارېږي...',none:'څه ونه موندل شول.',save:'خوندي کول',assign:'رول ثبتول',remove:'بې رول',createRole:'نوی رول جوړول',roleCode:'انګلیسي کوډ',roleTitle:'د رول نوم',roleDescription:'لنډ تشریح',existingRoles:'شته رولونه',selectRole:'رول وټاکئ',savePerms:'اجازې خوندي کړئ',noRole:'لومړی رول وټاکئ.',success:'بدلونونه خوندي شول.',failed:'تېروتنه: ',staffNotice:'کارکوونکی باید لومړی د وېبپاڼې له لارې حساب جوړ کړي.',baseAdmin:'د وېبپاڼې مدیر',baseUser:'کارن',ownerRole:'اصلي مالک (نه سپارل کېږي)',refresh:'تازه کول',wheelPrize:'د جایزې نوم',wheelPrizePlaceholder:'د جایزې نوم ولیکئ',wheelSave:'بدلونونه خوندي کړئ',wheelDelete:'ړنګول',wheelAdd:'＋ جایزه زیاتول',wheelSaving:'خوندي کېږي...',wheelAdding:'ثبت کېږي...',wheelRequired:'د جایزې نوم ولیکئ.',wheelPrizeNumber:'جایزه',complaintUser:'د کارن نوم',complaintPhone:'د ټیلیفون شمېره',complaintNoName:'نه دی ثبت شوی',complaintNoPhone:'نه دی ثبت شوی' },
+en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Permissions',users:'Users',roles:'Roles',permissions:'Permissions',welcome:'Welcome, owner',intro:'Assign registered accounts to staff roles and configure each role permissions.',search:'Search name or phone',loading:'Loading...',none:'No records found.',save:'Save',assign:'Assign role',remove:'No role',createRole:'Create role',roleCode:'Code, e.g. store_manager',roleTitle:'Role title',roleDescription:'Short description',existingRoles:'Existing roles',selectRole:'Select role',savePerms:'Save permissions',noRole:'Select a role first.',success:'Changes saved successfully.',failed:'Error: ',staffNotice:'A staff account must first be registered through the website.',baseAdmin:'Site admin',baseUser:'User',ownerRole:'Owner (cannot be assigned)',refresh:'Refresh',wheelPrize:'Prize name',wheelPrizePlaceholder:'Enter prize name',wheelSave:'Save changes',wheelDelete:'Delete',wheelAdd:'＋ Add prize',wheelSaving:'Saving...',wheelAdding:'Adding...',wheelRequired:'Enter a prize name.',wheelPrizeNumber:'Prize',complaintUser:'User name',complaintPhone:'Phone number',complaintNoName:'Not provided',complaintNoPhone:'Not provided' }
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
@@ -17,7 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','audit','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':'AuditView'));if(el)el.hidden=k!==name;});
+ ['dashboard','users','roles','permissions','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':null));if(el)el.hidden=k!==name;});
  if(name==='users'){const choice=$('adminUsersChoice'),view=$('adminUsersView');if(choice)choice.hidden=false;if(view)view.hidden=true;}
  const home=$('adminModulesHome'),back=$('adminModulesBack');
  if(home)home.hidden=name!=='modules';
@@ -25,9 +25,9 @@ function setTab(name){
  const tabs=document.querySelector('.admin-tabs');if(tabs)tabs.hidden=true;
 }
 function openAdminModule(name){
- const available=['users','roles','permissions','audit','services','wheel','complaints'];
+ const available=['users','roles','permissions','services','wheel','complaints'];
  if(name==='notifications'){window.location.href='admin-notifications.html';return;}
- if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='audit')loadAudit();if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
+ if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
  msg('این بخش در نسخه بعدی فعال می‌شود.');
 }
 async function verifyOwner(){
@@ -273,18 +273,6 @@ async function loadWheelWinners(){
  }
 }
 
-async function loadAudit(){
- const box=$('adminAudit');box.textContent=t('loading');
- const {data,error}=await db.from('workshop_audit_logs').select('id,actor_id,action,module,target_type,target_id,created_at').order('created_at',{ascending:false}).limit(100);
- if(error){box.textContent=t('failed')+error.message;return;}
- if(!data?.length){box.textContent=t('noAudit');return;}
- box.replaceChildren();data.forEach(a=>{
-  const row=document.createElement('div');row.className='admin-audit-row';
-  const strong=document.createElement('strong');strong.textContent=a.action+' · '+a.module;
-  const small=document.createElement('small');small.textContent=new Date(a.created_at).toLocaleString()+' · '+(a.actor_id||'');
-  row.append(strong,small);box.append(row);
- });
-}
 
 let adminComplaintsCache=[];
 function renderAdminComplaints(){
@@ -334,7 +322,7 @@ async function markComplaintReviewed(id){
 }
 
 function bind(){
- document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='audit')loadAudit();if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
  document.querySelectorAll('[data-admin-user-filter]').forEach(b=>b.addEventListener('click',()=>{
   userListFilter=b.dataset.adminUserFilter;
