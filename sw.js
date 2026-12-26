@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v54';
+const CACHE = 'bost-workshop-offline-v57';
 const CORE = [
   './', './index.html', './admin.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
@@ -72,7 +72,7 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const pathname = url.pathname;
-    const refreshFirst = pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname.endsWith('/posts.js') || pathname.endsWith('/posts.css') || pathname.endsWith('/posts.html') || pathname === '/';
+    const refreshFirst = pathname.endsWith('/motor-tips-admin.js') || pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname.endsWith('/posts.js') || pathname.endsWith('/posts.css') || pathname.endsWith('/posts.html') || pathname === '/';
     if (refreshFirst) {
       try {
         const response = await fetch(request, { cache: 'no-store' });
