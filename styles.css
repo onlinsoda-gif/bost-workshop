@@ -1241,3 +1241,94 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
   line-height:1;
   font-weight:400;
 }
+
+/* Reference-matched home shortcut cards: 674px screenshot proportions */
+.home-shortcuts{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+  margin:24px 24px 30px;
+}
+.home-shortcuts>.feature{
+  direction:rtl;
+  width:100%;
+  min-height:130px;
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:82px minmax(0,1fr) 34px;
+  grid-template-rows:auto auto;
+  align-content:center;
+  align-items:center;
+  column-gap:18px;
+  padding:18px 24px;
+  border:1px solid #e1e7ec;
+  border-radius:28px;
+  background:#fff;
+  box-shadow:0 5px 14px rgba(25,50,70,.045);
+  text-decoration:none;
+}
+.home-shortcuts>.feature>span:first-child{
+  grid-column:1;
+  grid-row:1 / span 2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:82px;
+  height:82px;
+  border-radius:22px;
+  background:#fff1dc;
+  font-size:42px;
+  line-height:1;
+}
+.home-shortcuts>.feature>b,
+.home-shortcuts>.feature>small{
+  grid-column:2;
+  text-align:right;
+}
+.home-shortcuts>.feature>b{
+  font-size:24px;
+  line-height:1.45;
+  color:#173b59;
+  font-weight:700;
+}
+.home-shortcuts>.feature>small{
+  margin-top:5px;
+  font-size:18px;
+  line-height:1.5;
+  color:#899097;
+}
+.home-shortcuts>.feature>.shortcut-arrow{
+  grid-column:3;
+  grid-row:1 / span 2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:100%;
+  padding:0;
+  background:transparent;
+  color:#e98a12;
+  font-size:30px;
+  line-height:1;
+  font-weight:800;
+}
+.home-shortcuts>.appointment-feature{
+  background:#fffdf8;
+  border-color:#ead9b8;
+}
+.home-shortcuts>.appointment-feature>span:first-child{
+  background:#f18b0b;
+  border-radius:22px;
+}
+.home-shortcuts>.tips-feature>span:first-child,
+.home-shortcuts>.invite-feature>span:first-child{
+  background:#fff1dc;
+}
+@media(max-width:390px){
+  .home-shortcuts{margin-left:16px;margin-right:16px;gap:14px}
+  .home-shortcuts>.feature{grid-template-columns:70px minmax(0,1fr) 28px;min-height:116px;column-gap:12px;padding:14px 16px;border-radius:24px}
+  .home-shortcuts>.feature>span:first-child{width:70px;height:70px;font-size:36px;border-radius:19px}
+  .home-shortcuts>.feature>b{font-size:21px}
+  .home-shortcuts>.feature>small{font-size:16px}
+  .home-shortcuts>.feature>.shortcut-arrow{font-size:27px}
+}
