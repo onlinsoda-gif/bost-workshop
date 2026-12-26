@@ -172,7 +172,55 @@ else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p>
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
 else if(type==='lights'){title=t('lights');html=`<p>${t('lightsText')}</p><ul><li>🔴 Red: stop safely and check urgently</li><li>🟠 Amber: arrange inspection soon</li><li>🟢/🔵 Indicator: usually informational</li></ul>`}
 else if(type==='resale'){title=t('resale');html=`<p>${t('resaleText')}</p>${listRecords('history')}`}
-else if(type==='tips'){title=t('tips');html=lang==='ps'?`<div class="quick-note"><h3>د موټر د ساتنې لنډې لارښوونې</h3><ul><li>د انجن تېل په ټاکلي وخت بدل کړئ.</li><li>د ټایرونو هوا او حالت په منظم ډول وګورئ.</li><li>د بریکونو او څراغونو فعالیت وازمویئ.</li><li>که د موټر د خبرتیا څراغ روښانه شي، تخنیکر ته مراجعه وکړئ.</li></ul></div>`:lang==='en'?`<div class="quick-note"><h3>Simple vehicle care tips</h3><ul><li>Change engine oil at the recommended interval.</li><li>Check tire pressure and condition regularly.</li><li>Check that brakes and lights work properly.</li><li>If a warning light appears, ask a qualified technician.</li></ul></div>`:`<div class="quick-note"><h3>نکته‌های ساده نگهداری موتر</h3><ul><li>روغن موتور را در زمان توصیه‌شده تعویض کنید.</li><li>باد و وضعیت تایرها را به‌طور منظم بررسی کنید.</li><li>عملکرد ترمزها و چراغ‌ها را بررسی کنید.</li><li>در صورت روشن‌شدن چراغ هشدار، با متخصص مشورت کنید.</li></ul></div>`}
+else if(type==='tips'){
+ title=t('tips');
+ const tipSets={
+  fa:[
+   ['🛢️','روغن موتور','روغن را مطابق توصیه سازنده و وضعیت موتر به‌موقع بررسی و تعویض کنید.'],
+   ['🛞','تایرها','فشار باد، ساییدگی و ترک تایرها را مرتب بررسی کنید؛ باد تایر سرد دقیق‌تر است.'],
+   ['🛑','ترمزها','در صورت صدای غیرعادی، لرزش یا کاهش قدرت ترمز، موتر را برای بررسی ببرید.'],
+   ['🌡️','حرارت موتور','اگر درجه حرارت بالا رفت، در جای امن توقف کنید و درِ رادیاتور داغ را باز نکنید.'],
+   ['🔋','باتری','قطب‌های باتری را پاک و محکم نگه دارید و روشن‌شدن دشوار موتر را جدی بگیرید.'],
+   ['🌬️','فیلتر هوا','فیلتر هوای موتور را بررسی و در صورت کثیفی زیاد تعویض کنید تا موتور بهتر نفس بکشد.'],
+   ['💧','آب و مایع خنک‌کننده','سطح مایع خنک‌کننده را فقط هنگام سرد بودن موتور بررسی کنید و نشتی را نادیده نگیرید.'],
+   ['⚙️','روغن گیربکس','سطح و زمان تعویض روغن گیربکس را مطابق دفترچه موتر بررسی کنید؛ تعویض دنده سخت را پیگیری کنید.'],
+   ['🔧','تسمه‌ها و شلنگ‌ها','تسمه‌ها و شلنگ‌ها را از نظر ترک، پوسیدگی، شل‌شدن و نشتی بررسی کنید.'],
+   ['✨','شمع‌های موتور','اگر موتور بد کار می‌کند یا مصرف تیل بالا رفته، شمع‌ها را نزد متخصص بررسی کنید.'],
+   ['⛽','فیلتر تیل','فیلتر تیل را در سرویس‌های دوره‌ای طبق توصیه سازنده تعویض کنید تا آلودگی وارد سیستم سوخت نشود.'],
+   ['🚘','فرمان و سیستم تعلیق','صدای تق‌تق، لرزش فرمان یا کشیده‌شدن موتر به یک سمت را زود بررسی کنید.']
+  ],
+  ps:[
+   ['🛢️','د انجن تېل','د جوړونکي د سپارښتنې له مخې د انجن تېل پر وخت وګورئ او بدل یې کړئ.'],
+   ['🛞','ټایرونه','د ټایرونو هوا، زړېدل او چاودېدل په منظم ډول وګورئ؛ هوا یې په سړو ټایرونو کې وازمویئ.'],
+   ['🛑','بریکونه','که غیرعادي غږ، رېږدېدل یا د بریک کمزوري وي، موټر د کتنې لپاره یوسئ.'],
+   ['🌡️','د انجن تودوخه','که تودوخه لوړه شي، په خوندي ځای کې ودرېږئ او د ګرم رېډېټر سر مه خلاصوئ.'],
+   ['🔋','بیټرۍ','د بیټرۍ سرونه پاک او کلک وساتئ؛ د موټر په سخت چالانېدو پام وکړئ.'],
+   ['🌬️','د هوا فلټر','د انجن د هوا فلټر وګورئ او که ډېر چټل وي بدل یې کړئ.'],
+   ['💧','د یخولو مایع','د یخولو مایع کچه یوازې د انجن د سړېدو پر مهال وګورئ او د لیکېدو ستونزه جدي ونیسئ.'],
+   ['⚙️','د ګیربکس تېل','د ګیربکس د تېلو کچه او د بدلولو وخت د موټر د لارښود له مخې وګورئ.'],
+   ['🔧','کمربندونه او نلۍ','کمربندونه او نلۍ د چاودېدو، زړېدو، خلاصېدو او لیکېدو له پلوه وګورئ.'],
+   ['✨','د انجن سپارک پلګونه','که انجن ناسم کار کوي یا د تېلو مصرف ډېر وي، سپارک پلګونه متخصص ته وښایئ.'],
+   ['⛽','د تېلو فلټر','د جوړونکي د سپارښتنې له مخې د سرویس پر مهال د تېلو فلټر بدل کړئ.'],
+   ['🚘','سټیرنګ او تعلیق','د ټک ټک غږ، د سټیرنګ رېږدېدل یا یوه خوا ته د موټر کش کېدل ژر وڅېړئ.']
+  ],
+  en:[
+   ['🛢️','Engine oil','Check and change the oil on schedule, following the vehicle manufacturer’s guidance.'],
+   ['🛞','Tires','Check tire pressure, wear and cracks regularly. Measure pressure when tires are cold.'],
+   ['🛑','Brakes','Have the brakes inspected if you hear unusual noise, feel vibration or notice reduced stopping power.'],
+   ['🌡️','Engine temperature','If the engine overheats, stop safely. Never open a hot radiator cap.'],
+   ['🔋','Battery','Keep battery terminals clean and tight. Do not ignore slow or difficult starting.'],
+   ['🌬️','Air filter','Inspect the engine air filter and replace it when excessively dirty.'],
+   ['💧','Coolant','Check coolant only when the engine is cold and investigate any leaks.'],
+   ['⚙️','Transmission fluid','Check transmission-fluid condition and service intervals according to the owner’s manual.'],
+   ['🔧','Belts and hoses','Inspect belts and hoses for cracks, wear, looseness and leaks.'],
+   ['✨','Spark plugs','If the engine runs roughly or fuel use increases, ask a technician to inspect the spark plugs.'],
+   ['⛽','Fuel filter','Replace the fuel filter at the intervals recommended by the manufacturer.'],
+   ['🚘','Steering and suspension','Promptly check knocking sounds, steering vibration or the vehicle pulling to one side.']
+  ]
+ };
+ const tips=tipSets[lang]||tipSets.fa;
+ html=`<div class="vehicle-tips"><div class="tips-intro">${lang==='ps'?'د موټر د ښه ساتلو لپاره دا ۱۲ مهمې لارښوونې ولولئ.':lang==='en'?'12 important checks to help keep your vehicle in good condition.':'با این ۱۲ بررسی ساده، موتر خود را بهتر و ایمن‌تر نگهداری کنید.'}</div><div class="vehicle-tips-list">${tips.map((tip,i)=>`<article class="vehicle-tip-card"><span class="vehicle-tip-icon">${tip[0]}</span><div class="vehicle-tip-copy"><h3>${i+1}. ${tip[1]}</h3><p>${tip[2]}</p></div></article>`).join('')}</div><div class="tips-footer">${lang==='ps'?'د مهمو ستونزو د تشخیص لپاره مسلکي تخنیکر ته مراجعه وکړئ.':lang==='en'?'For diagnosis of serious problems, consult a qualified technician.':'برای تشخیص قطعی مشکلات، موتر را به استادکار متخصص نشان دهید.'}</div></div>`;
+}
 else if(type==='complaints'){title=t('complaints');html=renderComplaintsPage();}
 else if(type==='tires'){title=t('tires');html=`<p>${t('tiresText')}</p>${listRecords('tires')}<button class="primary" onclick="addEntry('tires')">${t('addRecord')}</button>`}
 document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='warranty')loadPublicServices();if(type==='complaints')loadComplaints();panel.scrollIntoView({behavior:'smooth',block:'center'});}

@@ -1207,3 +1207,17 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .home-shortcuts>.feature>.shortcut-arrow{grid-column:3;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;color:#e98a12;font-size:18px;font-weight:800;line-height:1}
 .home-shortcuts>.appointment-feature{background:#fffaf2;border-color:#ead9bd}
 .home-shortcuts>.appointment-feature>span:first-child{background:#f28a13}
+
+
+/* Vehicle care tips: matching the existing clean white-card design */
+.vehicle-tips{direction:rtl}
+.vehicle-tips .tips-intro,.vehicle-tips .tips-footer{background:#f3f6fc;border-radius:14px;padding:15px 16px;color:#66717f;line-height:1.9;margin:10px 0 16px;font-size:14px}
+.vehicle-tips-list{display:flex;flex-direction:column;gap:14px}
+.vehicle-tip-card{display:flex;align-items:flex-start;gap:14px;padding:18px 16px;border:1px solid #e7e8e9;border-radius:22px;background:#fff;box-shadow:0 2px 8px rgba(25,59,91,.025)}
+.vehicle-tip-icon{width:68px;height:68px;min-width:68px;border-radius:20px;background:#fff3e2;display:flex;align-items:center;justify-content:center;font-size:31px}
+.vehicle-tip-copy{flex:1;min-width:0}
+.vehicle-tip-copy h3{margin:3px 0 8px;color:#183b5b;font-size:17px;font-weight:800}
+.vehicle-tip-copy p{margin:0;color:#737b85;font-size:14px;line-height:2}
+.vehicle-tips .tips-footer{margin-top:16px;margin-bottom:2px}
+html[lang="en"] .vehicle-tips{direction:ltr}
+@media(max-width:420px){.vehicle-tip-card{padding:15px 12px;gap:11px}.vehicle-tip-icon{width:58px;height:58px;min-width:58px;font-size:27px}.vehicle-tip-copy h3{font-size:16px}.vehicle-tip-copy p{font-size:13px}}
