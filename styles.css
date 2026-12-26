@@ -1357,3 +1357,56 @@ html[lang="en"] .vehicle-tips{direction:ltr}
   0%,100%{background:#16a36a;box-shadow:0 0 0 1px #16a36a33}
   50%{background:#e53935;box-shadow:0 0 7px #e5393580}
 }
+
+
+/* Animated illustrations for vehicle-care tips 5–12 */
+.vehicle-tip-icon-5 .tip-battery{
+  display:inline-block;transform-origin:50% 100%;
+  animation:tipBatteryPulse 1.8s ease-in-out infinite;
+}
+@keyframes tipBatteryPulse{
+  0%,100%{transform:scale(1);filter:brightness(1)}
+  45%{transform:scale(1.13);filter:brightness(1.25) drop-shadow(0 0 5px #55bd78)}
+  55%{transform:scale(1.06);filter:brightness(1.12)}
+}
+.vehicle-tip-icon-6 .tip-airflow{
+  position:relative;display:inline-block;
+  animation:tipAirFilterFloat 2.4s ease-in-out infinite;
+}
+.tip-airflow i{
+  position:absolute;left:50%;width:5px;height:5px;border-radius:50%;
+  background:#58a9d8;opacity:0;animation:tipAirParticles 1.8s ease-out infinite;
+}
+.tip-airflow i:nth-child(1){top:0;margin-left:-13px}
+.tip-airflow i:nth-child(2){top:-7px;margin-left:0;animation-delay:.45s}
+.tip-airflow i:nth-child(3){top:0;margin-left:13px;animation-delay:.9s}
+@keyframes tipAirFilterFloat{0%,100%{transform:translateY(2px) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+@keyframes tipAirParticles{0%{transform:translateY(8px) scale(.5);opacity:0}35%{opacity:1}100%{transform:translateY(-13px) scale(1.2);opacity:0}}
+.vehicle-tip-icon-7 .tip-coolant{
+  display:inline-block;transform-origin:50% 90%;
+  animation:tipCoolantDrop 1.7s ease-in-out infinite;
+}
+@keyframes tipCoolantDrop{0%,100%{transform:translateY(-3px) scale(.94,1.04)}50%{transform:translateY(4px) scale(1.06,.94)}}
+.vehicle-tip-icon-8 .tip-gear{
+  display:inline-block;animation:tipGearTurn 5s linear infinite;
+}
+@keyframes tipGearTurn{to{transform:rotate(360deg)}}
+.vehicle-tip-icon-9 .tip-belts{
+  display:inline-block;transform-origin:50% 50%;
+  animation:tipBeltCheck 2.2s ease-in-out infinite;
+}
+@keyframes tipBeltCheck{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(12deg) translateY(-3px)}}
+.vehicle-tip-icon-10 .tip-spark-plug{
+  display:inline-block;transform-origin:50% 60%;
+  animation:tipSparkPulse 1.3s ease-in-out infinite;
+}
+@keyframes tipSparkPulse{0%,100%{transform:scale(.9) rotate(-8deg);filter:brightness(1)}45%{transform:scale(1.18) rotate(8deg);filter:brightness(1.45) drop-shadow(0 0 7px #ffcf39)}}
+.vehicle-tip-icon-11 .tip-fuel-filter{
+  display:inline-block;transform-origin:50% 85%;
+  animation:tipFuelFilter 2s ease-in-out infinite;
+}
+@keyframes tipFuelFilter{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-3px)}}
+.vehicle-tip-icon-12 .tip-suspension{
+  display:inline-block;animation:tipSuspensionBounce 1.6s ease-in-out infinite;
+}
+@keyframes tipSuspensionBounce{0%,100%{transform:translateY(0) scaleY(1)}25%{transform:translateY(3px) scaleY(.94)}55%{transform:translateY(-4px) scaleY(1.05)}}
