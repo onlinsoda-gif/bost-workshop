@@ -33,9 +33,9 @@
  root.innerHTML=`<div class="mta-wrap"><div class="mta-head"><div><h2>💡 ${tr('title')}</h2><p>${tr('sub')}</p></div><button class="mta-soft" data-mta-close>✕ ${tr('close')}</button></div>
  <button class="mta-primary" data-mta-add>＋ ${tr('add')}</button>
  ${current||editing==='new'?`<form class="mta-form" id="mtaForm"><div class="mta-grid"><label>${tr('icon')}<input name="icon" maxlength="8" value="${esc(current?.icon||'💡')}"></label><label>${tr('faTitle')}<input name="titleFa" maxlength="90" required value="${esc(current?.titleFa||'')}"></label></div><label>${tr('faDesc')}<textarea name="descFa" maxlength="600" required>${esc(current?.descFa||'')}</textarea></label><div class="mta-lang">پښتو / Pashto</div><label>${tr('psTitle')}<input name="titlePs" maxlength="90" required value="${esc(current?.titlePs||'')}"></label><label>${tr('psDesc')}<textarea name="descPs" maxlength="600" required>${esc(current?.descPs||'')}</textarea></label><div class="mta-actions"><button class="mta-primary" type="submit">${tr('save')}</button><button class="mta-soft" type="button" data-mta-cancel>${tr('cancel')}</button></div></form>`:''}
- <input id="mtaSearch" placeholder="${tr('search')}" value="${esc(search)}"><div class="mta-count">${tr('count')}: ${read().length}</div><div class="mta-list">${items.length?items.map((x,i)=>`<article class="mta-item"><span class="mta-icon">${esc(x.icon||'💡')}</span><div class="mta-copy"><strong>${i+1}. ${esc(x.titleFa||'')}</strong><small>${esc(x.descFa||'')}</small><div class="mta-lang">${esc(x.titlePs||'')}</div><small>${esc(x.descPs||'')}</small><div class="mta-actions"><button class="mta-soft" data-mta-edit="${esc(x.id)}">✎ ${tr('edit')}</button><button class="mta-danger" data-mta-delete="${esc(x.id)}">⌫ ${tr('del')}</button></div></div></article>`).join(''):`<p>${tr('empty')}</p>`}</div></div>`;
+ <input id="mtaSearch" placeholder="${tr('search')}" value="${esc(search)}"><div class="mta-count">${tr('count')}: ${read().length}</div><div class="mta-list">${items.length?items.map(x=>{const n=read().findIndex(y=>y.id===x.id)+1;return `<article class="mta-item"><span class="mta-icon">${esc(x.icon||'💡')}</span><div class="mta-copy"><strong>${n}. ${esc(x.titleFa||'')}</strong><small>${esc(x.descFa||'')}</small><div class="mta-lang">${esc(x.titlePs||'')}</div><small>${esc(x.descPs||'')}</small><div class="mta-actions"><button class="mta-soft" data-mta-edit="${esc(x.id)}">✎ ${tr('edit')}</button><button class="mta-danger" data-mta-delete="${esc(x.id)}">⌫ ${tr('del')}</button></div></div></article>`}).join(''):`<p>${tr('empty')}</p>`}</div></div>`;
  root.querySelector('[data-mta-close]').onclick=close;root.querySelector('[data-mta-add]').onclick=()=>{editing='new';render();};root.querySelector('[data-mta-cancel]')?.addEventListener('click',()=>{editing=null;render();});root.querySelector('#mtaSearch').addEventListener('input',e=>{search=e.target.value;const pos=e.target.selectionStart;render();const next=root.querySelector('#mtaSearch');next.focus();next.setSelectionRange(pos,pos);});
- root.querySelectorAll('[data-mta-edit]').forEach(b=>b.onclick=()=>{editing=b.dataset.mtaEdit;render();});root.querySelectorAll('[data-mta-delete]').forEach(b=>b.onclick=()=>{if(!confirm(tr('confirm')))return;write(read().filter(x=>x.id!==b.dataset.mtaDelete));render();});
+ root.querySelectorAll('[data-mta-edit]').forEach(b=>b.onclick=()=>{editing=b.dataset.mtaEdit;render();root.querySelector('#mtaForm')?.scrollIntoView({block:'start'});});root.querySelectorAll('[data-mta-delete]').forEach(b=>b.onclick=()=>{if(!confirm(tr('confirm')))return;write(read().filter(x=>x.id!==b.dataset.mtaDelete));render();});
  root.querySelector('#mtaForm')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),item={id:current?.id||'tip-'+Date.now(),icon:String(f.get('icon')||'💡').trim(),titleFa:String(f.get('titleFa')||'').trim(),descFa:String(f.get('descFa')||'').trim(),titlePs:String(f.get('titlePs')||'').trim(),descPs:String(f.get('descPs')||'').trim()};if(!item.titleFa||!item.descFa||!item.titlePs||!item.descPs){alert(tr('required'));return;}const all=read(),at=all.findIndex(x=>x.id===item.id);if(at>=0)all[at]=item;else all.push(item);write(all);editing=null;render();alert(tr('saved'));});
  }
  function replaceTile(){
@@ -45,16 +45,13 @@
   });
   labels.forEach(label=>{
    let card=label;
-   for(let p=label.parentElement,depth=0;p&&p!==document.body&&depth<7;p=p.parentElement,depth++){
-    const cls=String(p.className||'');
-    if(/(card|tile|module|grid-item|menu-item)/i.test(cls)||p.matches('button,a,[role="button"]')){card=p;break;}
-    card=p;
-   }
+   const clean=el=>(el.textContent||'').replace(/[^\p{L}]/gu,''),own=clean(label);
+   while(card.parentElement&&card.parentElement!==document.body&&!card.matches('button,a,[role="button"]')&&clean(card.parentElement)===own)card=card.parentElement;
    if(card.closest('#motorTipsAdmin'))return;
    card.dataset.motorTipsAdmin='1';
    card.setAttribute('aria-label','نکته‌های موتر');
    if(!card.matches('button,a,[role="button"]')){card.setAttribute('role','button');card.setAttribute('tabindex','0');}
-   const icon=card.querySelector('.admin-module-icon,.admin-card-icon,.module-icon,.icon');
+   const icon=card.querySelector('.admin-module-icon,.admin-card-icon,.module-icon,.icon')||[...card.querySelectorAll('*')].find(el=>!el.children.length&&el.textContent.trim()==='📄');
    if(icon)icon.textContent='💡';
    label.textContent='نکته‌های موتر';
   });
