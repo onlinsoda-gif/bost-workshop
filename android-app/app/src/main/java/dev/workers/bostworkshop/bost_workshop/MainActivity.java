@@ -184,11 +184,25 @@ public class MainActivity extends Activity {
     private void handleNotificationIntent(Intent intent) {
         if (intent == null || webView == null) return;
         String path = intent.getStringExtra("notification_url");
+        if (path == null || path.isEmpty()) path = intent.getStringExtra("url");
         if (path == null || path.isEmpty()) return;
         intent.removeExtra("notification_url");
+        intent.removeExtra("url");
         if (path.startsWith("/") && !path.startsWith("//")) {
             webView.post(() -> webView.loadUrl(HOME + path.substring(1)));
+            return;
         }
+        try {
+            Uri uri = Uri.parse(path);
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+            boolean facebook = "https".equalsIgnoreCase(uri.getScheme()) &&
+                    (host.equals("facebook.com") || host.endsWith(".facebook.com") ||
+                     host.equals("fb.watch") || host.endsWith(".fb.watch"));
+            if (facebook) {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, uri);
+                startActivity(browserIntent);
+            }
+        } catch (Exception ignored) { }
     }
 
     @Override
