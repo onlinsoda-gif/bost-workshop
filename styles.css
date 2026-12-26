@@ -1221,3 +1221,17 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .vehicle-tips .tips-footer{margin-top:16px;margin-bottom:2px}
 html[lang="en"] .vehicle-tips{direction:ltr}
 @media(max-width:420px){.vehicle-tip-card{padding:15px 12px;gap:11px}.vehicle-tip-icon{width:58px;height:58px;min-width:58px;font-size:27px}.vehicle-tip-copy h3{font-size:16px}.vehicle-tip-copy p{font-size:13px}}
+
+
+/* Motor tips bulb: green, yellow, red — one color every three seconds */
+.home-shortcuts>.tips-feature>span:first-child{
+  animation: motorTipsBulbColors 9s steps(1,end) infinite;
+}
+@keyframes motorTipsBulbColors{
+  0%,33.333%{filter:hue-rotate(105deg) saturate(1.35);}
+  33.334%,66.666%{filter:none;}
+  66.667%,100%{filter:hue-rotate(285deg) saturate(1.4);}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-shortcuts>.tips-feature>span:first-child{animation:none;filter:none;}
+}
