@@ -38,8 +38,34 @@
  root.querySelectorAll('[data-mta-edit]').forEach(b=>b.onclick=()=>{editing=b.dataset.mtaEdit;render();});root.querySelectorAll('[data-mta-delete]').forEach(b=>b.onclick=()=>{if(!confirm(tr('confirm')))return;write(read().filter(x=>x.id!==b.dataset.mtaDelete));render();});
  root.querySelector('#mtaForm')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),item={id:current?.id||'tip-'+Date.now(),icon:String(f.get('icon')||'💡').trim(),titleFa:String(f.get('titleFa')||'').trim(),descFa:String(f.get('descFa')||'').trim(),titlePs:String(f.get('titlePs')||'').trim(),descPs:String(f.get('descPs')||'').trim()};if(!item.titleFa||!item.descFa||!item.titlePs||!item.descPs){alert(tr('required'));return;}const all=read(),at=all.findIndex(x=>x.id===item.id);if(at>=0)all[at]=item;else all.push(item);write(all);editing=null;render();alert(tr('saved'));});
  }
- function replaceTile(){document.querySelectorAll('.admin-module-card,button,a').forEach(el=>{if(el.closest('#motorTipsAdmin'))return;const txt=(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();if(!/(اسناد|Documents|Files)/i.test(txt))return;el.dataset.motorTipsAdmin='1';el.setAttribute('aria-label','نکته‌های موتر');const icon=el.querySelector('.admin-module-icon');const title=el.querySelector('strong');if(icon)icon.textContent='💡';if(title)title.textContent='نکته‌های موتر';else el.textContent='💡 نکته‌های موتر';});}
- document.addEventListener('click',e=>{const tile=e.target.closest('[data-motor-tips-admin="1"]');if(tile){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();}},true);
+ function replaceTile(){
+  const labels=[...document.querySelectorAll('body *')].filter(el=>{
+   if(el.closest('#motorTipsAdmin')||el.children.length)return false;
+   return /^(اسناد|documents|files)$/i.test((el.textContent||'').replace(/\s+/g,' ').trim());
+  });
+  labels.forEach(label=>{
+   let card=label;
+   for(let p=label.parentElement,depth=0;p&&p!==document.body&&depth<7;p=p.parentElement,depth++){
+    const cls=String(p.className||'');
+    if(/(card|tile|module|grid-item|menu-item)/i.test(cls)||p.matches('button,a,[role="button"]')){card=p;break;}
+    card=p;
+   }
+   if(card.closest('#motorTipsAdmin'))return;
+   card.dataset.motorTipsAdmin='1';
+   card.setAttribute('aria-label','نکته‌های موتر');
+   if(!card.matches('button,a,[role="button"]')){card.setAttribute('role','button');card.setAttribute('tabindex','0');}
+   const icon=card.querySelector('.admin-module-icon,.admin-card-icon,.module-icon,.icon');
+   if(icon)icon.textContent='💡';
+   label.textContent='نکته‌های موتر';
+  });
+ }
+ function activateTile(e){
+  const tile=e.target.closest('[data-motor-tips-admin="1"]');
+  if(!tile)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();
+ }
+ document.addEventListener('click',activateTile,true);
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-motor-tips-admin="1"]'))activateTile(e);},true);
  const observer=new MutationObserver(replaceTile);observer.observe(document.documentElement,{childList:true,subtree:true});replaceTile();
  document.addEventListener('bost-language-change',()=>{if(document.getElementById('motorTipsAdmin'))render();});
 })();
