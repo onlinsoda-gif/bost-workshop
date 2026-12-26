@@ -9,4 +9,3 @@ grant select, insert, update, delete on public.workshop_roles to authenticated;
 grant select, insert, update, delete on public.workshop_permissions to authenticated;
 grant select, insert, update, delete on public.workshop_user_roles to authenticated;
 grant select, insert, update, delete on public.workshop_role_permissions to authenticated;
-grant select on public.workshop_audit_logs to authenticated;
