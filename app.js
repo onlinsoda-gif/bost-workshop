@@ -170,6 +170,7 @@ else if(type==='health'){title=t('health');html=`<div class="checklist">${t('che
 else if(type==='reminders'){title=t('reminders');html=renderNotificationManager();}
 else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p><div id="publicServicesList" class="public-services-grid"><p>${lang==='en'?'Loading services...':lang==='ps'?'خدمتونه بارېږي...':'در حال بارگذاری خدمات...'}</p></div>`}
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
+else if(type==='loyalty'){title='سطح امتیاز';html=`<div class="quick-note"><h3>باشگاه مشتریان بست ورکشاپ</h3><p>امتیاز و سطح وفاداری شما در این بخش نمایش داده می‌شود.</p><p>هنوز امتیازی برای نمایش ثبت نشده است.</p></div>`}
 else if(type==='lights'){title=t('lights');html=`<p>${t('lightsText')}</p><ul><li>🔴 Red: stop safely and check urgently</li><li>🟠 Amber: arrange inspection soon</li><li>🟢/🔵 Indicator: usually informational</li></ul>`}
 else if(type==='resale'){title=t('resale');html=`<p>${t('resaleText')}</p>${listRecords('history')}`}
 else if(type==='tips'){
@@ -435,7 +436,7 @@ setInterval(updateDateTime,1000);
 
 // Render feature widgets as full-page views, replacing the home screen.
 (function initStandaloneFeaturePage(){
- const allowedFeatures = new Set(['warranty','oil','expenses','reminders','history','discounts','lights','resale','complaints','tires','tips']);
+ const allowedFeatures = new Set(['warranty','oil','expenses','reminders','history','discounts','lights','resale','complaints','tires','tips','loyalty']);
  const feature = new URLSearchParams(window.location.search).get('feature');
  if (!allowedFeatures.has(feature)) return;
  document.body.classList.add('feature-page');
