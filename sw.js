@@ -1,10 +1,10 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v46';
+const CACHE = 'bost-workshop-offline-v48';
 const CORE = [
-  './', './index.html', './admin.html', './admin-notifications.html',
+  './', './index.html', './admin.html',
   './posts.html', './profile.html', './wheel/index.html', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js', './posts.css', './profile.css',
-  './app.js', './offline-sync.js', './auth.js', './admin-panel.js', './admin-panel-v22.js', './admin-notifications.js',
+  './app.js', './offline-sync.js', './auth.js', './admin-panel.js', './admin-panel-v22.js',
   './notifications-bell.js', './posts.js', './profile.js', './pwa.js',
   './service-dictionary.js', './service-widgets.js', './services-admin.js',
   './supabase-config.js', './site-i18n.js', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/favicon-48.png', './assets/apple-touch-icon.png',
@@ -125,14 +125,19 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || './index.html', self.location.origin).href;
-  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+  const target = new URL(event.notification.data?.url || './index.html', self.location.origin);
+  event.waitUntil((async () => {
+    // Facebook links must open as an external page rather than navigating the app shell.
+    if (target.origin !== self.location.origin) {
+      return clients.openWindow(target.href);
+    }
+    const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of list) {
       if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-        client.navigate(target);
+        await client.navigate(target.href);
         return client.focus();
       }
     }
-    return clients.openWindow(target);
-  }));
+    return clients.openWindow(target.href);
+  })());
 });

@@ -3,15 +3,15 @@
 const cfg={url:window.BOST_SUPABASE_URL,key:window.BOST_SUPABASE_ANON_KEY};
 const $=id=>document.getElementById(id);
 const words={
-fa:{back:'بازگشت به صفحه اصلی',title:'اخبار و فعالیت‌های ورکشاپ',subtitle:'آخرین خبرها، خدمات و فعالیت‌های بست ورکشاپ',compose:'انتشار پست جدید',titleLabel:'عنوان پست',bodyLabel:'متن پست',imageLabel:'لینک عکس (اختیاری)',titleHint:'عنوان خبر یا فعالیت',bodyHint:'درباره فعالیت ورکشاپ بنویسید...',publish:'انتشار پست',list:'تازه‌ترین فعالیت‌ها',loading:'در حال بارگذاری...',empty:'هنوز پستی منتشر نشده است.',login:'برای انتشار پست باید با حساب مدیر وارد شوید.',success:'پست با موفقیت منتشر شد.',failed:'خطا: ',delete:'حذف پست',confirm:'آیا این پست حذف شود؟',date:'تاریخ انتشار',config:'اتصال پایگاه داده تنظیم نشده است.',translating:'در حال ترجمه خبر به سه زبان...',translationFailed:'خبر ذخیره شد، اما ترجمه خودکار انجام نشد. عنوان اصلی نمایش داده می‌شود.',translateOld:'ترجمه خبرهای قبلی',translatingOld:'در حال ترجمه خبرهای قبلی...',oldDone:'ترجمه خبرهای قبلی تکمیل شد.',oldNone:'همه خبرها ترجمه دارند.'},
-ps:{back:'بېرته اصلي پاڼې ته',title:'د ورکشاپ خبرونه او فعالیتونه',subtitle:'د بست ورکشاپ وروستي خبرونه، خدمتونه او فعالیتونه',compose:'نوی پوسټ خپرول',titleLabel:'د پوسټ سرلیک',bodyLabel:'د پوسټ متن',imageLabel:'د انځور لینک (اختیاري)',titleHint:'د خبر یا فعالیت سرلیک',bodyHint:'د ورکشاپ د فعالیت په اړه ولیکئ...',publish:'پوسټ خپرول',list:'وروستي فعالیتونه',loading:'بارېږي...',empty:'تر اوسه کوم پوسټ نه دی خپور شوی.',login:'د پوسټ خپرولو لپاره د مدیر حساب ته ننوځئ.',success:'پوسټ په بریالیتوب خپور شو.',failed:'تېروتنه: ',delete:'پوسټ ړنګول',confirm:'دا پوسټ ړنګ شي؟',date:'د خپرېدو نېټه',config:'د ډیټابېس اړیکه نه ده برابره شوې.',translating:'خبر په درې ژبو ژباړل کېږي...',translationFailed:'خبر خوندي شو، خو اتومات ژباړه ترسره نه شوه.',translateOld:'د پخوانیو خبرونو ژباړه',translatingOld:'پخواني خبرونه ژباړل کېږي...',oldDone:'د پخوانیو خبرونو ژباړه بشپړه شوه.',oldNone:'ټول خبرونه ژباړل شوي دي.'},
-en:{back:'Back to home',title:'Workshop News & Activities',subtitle:'Latest news, services and activities from BOST WORKSHOP',compose:'Publish a new post',titleLabel:'Post title',bodyLabel:'Post text',imageLabel:'Image URL (optional)',titleHint:'News or activity title',bodyHint:'Write about the workshop activity...',publish:'Publish post',list:'Latest activities',loading:'Loading...',empty:'No posts have been published yet.',login:'Sign in with the workshop admin account to publish posts.',success:'Post published successfully.',failed:'Error: ',delete:'Delete post',confirm:'Delete this post?',date:'Published',config:'Database connection is not configured.',translating:'Translating news into three languages...',translationFailed:'News saved, but automatic translation failed.',translateOld:'Translate older news',translatingOld:'Translating older news...',oldDone:'Older news translations are complete.',oldNone:'All news posts already have translations.'}
+fa:{back:'بازگشت به صفحه اصلی',title:'اخبار و فعالیت‌های ورکشاپ',subtitle:'آخرین خبرها، خدمات و فعالیت‌های بست ورکشاپ',compose:'انتشار پست جدید',titleLabel:'عنوان پست',bodyLabel:'متن پست',imageLabel:'لینک عکس (اختیاری)',facebookLabel:'لینک پست فیسبوک (اختیاری)',titleHint:'عنوان خبر یا فعالیت',bodyHint:'درباره فعالیت ورکشاپ بنویسید...',publish:'انتشار پست',list:'تازه‌ترین فعالیت‌ها',loading:'در حال بارگذاری...',empty:'هنوز پستی منتشر نشده است.',login:'برای انتشار پست باید با حساب مدیر وارد شوید.',success:'پست با موفقیت منتشر شد.',failed:'خطا: ',delete:'حذف پست',confirm:'آیا این پست حذف شود؟',date:'تاریخ انتشار',config:'اتصال پایگاه داده تنظیم نشده است.',translating:'در حال ترجمه خبر به سه زبان...',translationFailed:'خبر ذخیره شد، اما ترجمه خودکار انجام نشد. عنوان اصلی نمایش داده می‌شود.',translateOld:'ترجمه خبرهای قبلی',translatingOld:'در حال ترجمه خبرهای قبلی...',oldDone:'ترجمه خبرهای قبلی تکمیل شد.',oldNone:'همه خبرها ترجمه دارند.'},
+ps:{back:'بېرته اصلي پاڼې ته',title:'د ورکشاپ خبرونه او فعالیتونه',subtitle:'د بست ورکشاپ وروستي خبرونه، خدمتونه او فعالیتونه',compose:'نوی پوسټ خپرول',titleLabel:'د پوسټ سرلیک',bodyLabel:'د پوسټ متن',imageLabel:'د انځور لینک (اختیاري)',facebookLabel:'د فېسبوک پوسټ لینک (اختیاري)',titleHint:'د خبر یا فعالیت سرلیک',bodyHint:'د ورکشاپ د فعالیت په اړه ولیکئ...',publish:'پوسټ خپرول',list:'وروستي فعالیتونه',loading:'بارېږي...',empty:'تر اوسه کوم پوسټ نه دی خپور شوی.',login:'د پوسټ خپرولو لپاره د مدیر حساب ته ننوځئ.',success:'پوسټ په بریالیتوب خپور شو.',failed:'تېروتنه: ',delete:'پوسټ ړنګول',confirm:'دا پوسټ ړنګ شي؟',date:'د خپرېدو نېټه',config:'د ډیټابېس اړیکه نه ده برابره شوې.',translating:'خبر په درې ژبو ژباړل کېږي...',translationFailed:'خبر خوندي شو، خو اتومات ژباړه ترسره نه شوه.',translateOld:'د پخوانیو خبرونو ژباړه',translatingOld:'پخواني خبرونه ژباړل کېږي...',oldDone:'د پخوانیو خبرونو ژباړه بشپړه شوه.',oldNone:'ټول خبرونه ژباړل شوي دي.'},
+en:{back:'Back to home',title:'Workshop News & Activities',subtitle:'Latest news, services and activities from BOST WORKSHOP',compose:'Publish a new post',titleLabel:'Post title',bodyLabel:'Post text',imageLabel:'Image URL (optional)',facebookLabel:'Facebook post link (optional)',titleHint:'News or activity title',bodyHint:'Write about the workshop activity...',publish:'Publish post',list:'Latest activities',loading:'Loading...',empty:'No posts have been published yet.',login:'Sign in with the workshop admin account to publish posts.',success:'Post published successfully.',failed:'Error: ',delete:'Delete post',confirm:'Delete this post?',date:'Published',config:'Database connection is not configured.',translating:'Translating news into three languages...',translationFailed:'News saved, but automatic translation failed.',translateOld:'Translate older news',translatingOld:'Translating older news...',oldDone:'Older news translations are complete.',oldNone:'All news posts already have translations.'}
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';if(!words[lang])lang='fa';
 const t=k=>words[lang][k]||words.fa[k]||k;
 function applyLanguage(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';$('postsLanguage').value=lang;
- for(const [id,key] of Object.entries({backText:'back',pageTitle:'title',pageSubtitle:'subtitle',composeTitle:'compose',postTitleLabel:'titleLabel',postBodyLabel:'bodyLabel',postImageLabel:'imageLabel',publishButton:'publish',listTitle:'list',loadingText:'loading'}))$(id).textContent=t(key);
+ for(const [id,key] of Object.entries({backText:'back',pageTitle:'title',pageSubtitle:'subtitle',composeTitle:'compose',postTitleLabel:'titleLabel',postBodyLabel:'bodyLabel',postImageLabel:'imageLabel',postFacebookLabel:'facebookLabel',publishButton:'publish',listTitle:'list',loadingText:'loading'}))$(id).textContent=t(key);
  $('postForm').elements.title.placeholder=t('titleHint');$('postForm').elements.body.placeholder=t('bodyHint');
 }
 function dateText(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return '';if(window.BostJalaliCalendar)return window.BostJalaliCalendar.format(d);try{return new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'Asia/Kabul',year:'numeric',month:'numeric',day:'numeric'}).format(d)}catch{return ''}}
@@ -87,6 +87,8 @@ $('postForm').addEventListener('submit',async e=>{
  if(!isAdmin){msg.textContent=t('login');msg.classList.add('error');return;}
  const fd=new FormData(form),title=String(fd.get('title')||'').trim(),body=String(fd.get('body')||'').trim();
  const image_url=String(fd.get('image_url')||'').trim()||null;
+  const facebook_url=String(fd.get('facebook_url')||'').trim()||null;
+  if(facebook_url){try{const u=new URL(facebook_url);if(u.protocol!=='https:'||!/(^|\.)facebook\.com$|(^|\.)fb\.watch$/i.test(u.hostname)){throw new Error('لینک باید از فیسبوک و با https باشد.');}}catch(err){msg.textContent=err.message||'لینک فیسبوک معتبر نیست.';msg.classList.add('error');return;}}
  if(!title||!body)return;
  const btn=$('publishButton');publishing=true;btn.disabled=true;msg.textContent=t('translating');msg.classList.remove('error');
  try{
@@ -95,10 +97,47 @@ $('postForm').addEventListener('submit',async e=>{
   let translations=null,translationFailed=false;
   try{translations=await makeTranslations(title,body,lang,session);}
   catch(err){console.warn('Post translation failed:',err);translationFailed=true;}
-  const row={title,body,image_url,source_language:lang,translations:translations||{}};
-  const {error}=await db.from('workshop_posts').insert(row);
-  if(error)throw error;
-  form.reset();msg.textContent=translationFailed?t('translationFailed'):t('success');msg.classList.toggle('error',translationFailed);
+  const row={title,body,image_url,facebook_url,source_language:lang,translations:translations||{}};
+  const {error:postError}=await db.from('workshop_posts').insert(row);
+  if(postError)throw postError;
+
+  // Add a matching in-app announcement while retaining all older announcements.
+  const tr=translations||{},localized={};
+  for(const language of ['fa','ps','en']){
+   localized[language]={
+    title:String(tr[language]?.title||title).slice(0,140),
+    body:String(tr[language]?.description||body).slice(0,1000)
+   };
+  }
+  const announcementRow={
+   title_fa:localized.fa.title,title_ps:localized.ps.title,title_en:localized.en.title,
+   body_fa:localized.fa.body,body_ps:localized.ps.body,body_en:localized.en.body,
+   facebook_url,created_by:session.user.id
+  };
+  const {error:announcementError}=await db.from('app_announcements').insert(announcementRow);
+  let notifyMessage='';
+  if(announcementError){
+   console.warn('Announcement insert failed:',announcementError);
+   notifyMessage=' پست منتشر شد؛ اعلان داخلی ثبت نشد. فایل SQL مربوط به لینک فیسبوک را در Supabase اجرا کنید.';
+  }else{
+   try{
+    const pushResponse=await fetch('/api/push/send',{
+     method:'POST',
+     headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},
+     body:JSON.stringify({
+      title,body:body.slice(0,450),url:facebook_url||'/posts.html',
+      translations:Object.fromEntries(['fa','ps','en'].map(k=>[k,{title:localized[k].title,body:localized[k].body.slice(0,450)}])),
+      tag:'bost-workshop-post-'+Date.now()
+     })
+    });
+    const pushResult=await pushResponse.json().catch(()=>({}));
+    if(!pushResponse.ok)notifyMessage=' پست و اعلان داخلی ثبت شد؛ ارسال موبایلی انجام نشد: '+(pushResult.error||pushResponse.status);
+    else notifyMessage=` اعلان موبایلی: ${pushResult.sent||0} موفق از ${pushResult.total||0} دستگاه.`;
+   }catch(pushError){notifyMessage=' پست و اعلان داخلی ثبت شد؛ اتصال ارسال اعلان برقرار نشد.';}
+  }
+  form.reset();
+  msg.textContent=(translationFailed?t('translationFailed'):t('success'))+notifyMessage;
+  msg.classList.toggle('error',translationFailed||!!announcementError);
   await loadPosts();
  }catch(err){msg.textContent=t('failed')+(err&&err.message?err.message:err);msg.classList.add('error');}
  finally{publishing=false;btn.disabled=false;}

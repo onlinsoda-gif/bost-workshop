@@ -27,9 +27,9 @@
  function close(){document.getElementById('bellBackdrop')?.remove();}
  function open(){
   close();const l=L(),s=seenAt(),r=reminders();
-  const item=(t,d,isNew,body)=>`<div class="bell-item${isNew?' bell-new':''}"><strong>${esc(t)}</strong>${body?`<span class="bell-body">${esc(body)}</span>`:''}<small>${esc(fmt(new Date(d)))}</small></div>`;
+  const item=(t,d,isNew,body,url)=>`<div class="bell-item${isNew?' bell-new':''}">${url?`<a class="bell-item-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><strong>${esc(t)}</strong></a>`:`<strong>${esc(t)}</strong>`}${body?`<span class="bell-body">${esc(body)}</span>`:''}<small>${esc(fmt(new Date(d)))}</small></div>`;
   const mine=r.map(x=>item(x.title,x.when,new Date(x.when).getTime()>s)).join('');
-  const news=posts.map(p=>item(pick(p,'title'),p.created_at,new Date(p.created_at).getTime()>s,pick(p,'body'))).join('');
+  const news=posts.map(p=>item(pick(p,'title'),p.created_at,new Date(p.created_at).getTime()>s,pick(p,'body'),p.facebook_url||'')).join('');
   const el=document.createElement('div');el.id='bellBackdrop';el.className='bell-backdrop';
   el.innerHTML=`<section class="bell-panel" role="dialog" aria-label="${l.title}"><header><h3>🔔 ${l.title}</h3><button type="button" class="bell-close" aria-label="${l.close}">×</button></header>
    ${mine?`<h4>${l.mine}</h4>${mine}`:''}${news?`<h4>${l.news}</h4>${news}`:''}${(mine||news)?'':`<p class="muted">${l.empty}</p>`}
