@@ -1191,3 +1191,8 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .ask-question-feature{ text-decoration:none; cursor:pointer; }
 .ask-question-feature>img{width:29px;height:29px;object-fit:contain;align-self:flex-start;margin-bottom:3px}
 .ask-question-feature>b,.ask-question-feature>small{display:block}
+
+/* Three requested home shortcuts */
+.appointment-feature{background:#fffaf2;border-color:#ead9bd}
+.appointment-feature>span,.tips-feature>span,.invite-feature>span{font-size:30px}
+.appointment-feature:active,.tips-feature:active,.invite-feature:active{transform:translateY(1px)}
