@@ -1196,3 +1196,12 @@ body.feature-page > main > .below-banner .lang{display:flex!important}
 .appointment-feature{background:#fffaf2;border-color:#ead9bd}
 .appointment-feature>span,.tips-feature>span,.invite-feature>span{font-size:30px}
 .appointment-feature:active,.tips-feature:active,.invite-feature:active{transform:translateY(1px)}
+
+/* Home quick shortcuts: directly below the service checklist */
+.home-shortcuts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:18px 16px 20px}
+.home-shortcuts>.feature{width:100%;min-height:104px;box-sizing:border-box;display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:14px;padding:18px 20px;border:1px solid var(--border-color,#e5e7eb);border-radius:24px;background:#fff;text-decoration:none}
+.home-shortcuts>.feature>span{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:18px;background:#fff2df;font-size:30px}
+.home-shortcuts>.feature>b,.home-shortcuts>.feature>small{grid-column:2;text-align:right}
+.home-shortcuts>.feature>b{font-size:1.08rem}
+.home-shortcuts>.feature>small{margin-top:5px}
+.home-shortcuts>.appointment-feature{background:#fffaf2;border-color:#ead9bd}
