@@ -9,7 +9,7 @@
 :root{--orange:#f28a13;--navy:#12345b;--muted:#788493;--line:#e3e8ee}
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
-body{margin:0;width:100%;background:#f4f6fa;color:var(--navy);font-family:Tahoma,Arial,sans-serif;padding:18px 14px 32px}
+body{margin:0;width:100%;background:#f4f6fa;color:var(--navy);font-family:Tahoma,Arial,sans-serif;padding:18px 14px calc(104px + env(safe-area-inset-bottom,0px))}
 main{max-width:720px;margin:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px}
 .back{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #ead5bd;border-radius:12px;background:#fff1df;color:#80572f;text-decoration:none;font-weight:700;touch-action:manipulation}
@@ -36,6 +36,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #historyEmpty{color:var(--muted);text-align:center;margin:8px 0}
 @media(min-width:650px){.card{padding:22px}}
 @media(prefers-reduced-motion:reduce){#wheel{transition:none!important}}
+
+.app-bottom-nav{position:fixed;z-index:1000;inset:auto 0 0;width:100%;min-height:70px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around;gap:8px;background:rgba(255,255,255,.97);border-top:1px solid rgba(80,48,20,.14);box-shadow:0 -4px 18px rgba(35,22,10,.09);backdrop-filter:blur(12px);font-family:Tahoma,Arial,sans-serif}
+.bottom-nav-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#684019;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;padding:3px 2px}
+.bottom-nav-item svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav-item:active{color:#e98213;transform:scale(.97)}
+@media(min-width:700px){.app-bottom-nav{max-width:560px;left:50%;right:auto;transform:translateX(-50%);border:1px solid rgba(80,48,20,.14);border-bottom:0;border-radius:16px 16px 0 0}}
+
 </style>
 </head>
 <body>
@@ -312,5 +319,12 @@ ensureSupabaseLibrary().then(load).catch(error=>{if(leaving)return;$("winner").t
 })();
 </script>
 <script src="/offline.js?v=1"></script>
+
+<nav class="app-bottom-nav" aria-label="ناوبری اصلی">
+<a class="bottom-nav-item" href="../index.html" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>
+<a class="bottom-nav-item" href="../index.html?feature=loyalty" aria-label="سطح امتیاز"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 8.6l6.3-.9zM8 21h8"/></svg><span>سطح امتیاز</span></a>
+<a class="bottom-nav-item" href="index.html" aria-label="گردونه شانس"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/><circle cx="12" cy="12" r="2"/></svg><span>گردونه شانس</span></a>
+</nav>
+
 </body>
 </html>
