@@ -72,7 +72,7 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const pathname = url.pathname;
-    const refreshFirst = pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname === '/';
+    const refreshFirst = pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname.endsWith('/posts.js') || pathname.endsWith('/posts.css') || pathname.endsWith('/posts.html') || pathname === '/';
     if (refreshFirst) {
       try {
         const response = await fetch(request, { cache: 'no-store' });

@@ -15,12 +15,12 @@
 <label><span id="postBodyLabel">متن پست</span><textarea name="body" rows="4" maxlength="5000" required placeholder="درباره فعالیت ورکشاپ بنویسید..."></textarea></label>
 <label><span id="postImageLabel">لینک عکس (اختیاری)</span><input name="image_url" type="url" placeholder="https://..."></label>
  <label><span id="postFacebookLabel">لینک پست فیسبوک (اختیاری)</span><input name="facebook_url" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></label>
-<button class="primary" id="publishButton" type="submit">انتشار پست</button>
+<div class="post-form-actions"><button class="primary" id="publishButton" type="submit">انتشار پست</button><button class="outline" id="cancelEditButton" type="button" hidden>لغو ویرایش</button></div>
 <button class="outline" id="translateOldPostsButton" type="button" hidden>ترجمه خبرهای قبلی</button>
 <p id="postMessage" role="status"></p>
 </form></section>
 <div class="posts-list-head"><h2 id="listTitle">تازه‌ترین فعالیت‌ها</h2><span id="postsCount"></span></div>
 <section id="postsList" class="posts-list" aria-live="polite"><p id="loadingText">در حال بارگذاری...</p></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script><script src="jalali-calendar.js?v=2"></script><script src="posts.js?v=14"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script><script src="jalali-calendar.js?v=2"></script><script src="posts.js?v=15"></script>
 <script src="/offline.js?v=1"></script></body></html>
