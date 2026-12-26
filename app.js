@@ -171,7 +171,7 @@ else if(type==='reminders'){title=t('reminders');html=renderNotificationManager(
 else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p><div id="publicServicesList" class="public-services-grid"><p>${lang==='en'?'Loading services...':lang==='ps'?'خدمتونه بارېږي...':'در حال بارگذاری خدمات...'}</p></div>`}
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
 else if(type==='loyalty'){title='سطح امتیاز';html=`<div class="quick-note"><h3>باشگاه مشتریان بست ورکشاپ</h3><p>امتیاز و سطح وفاداری شما در این بخش نمایش داده می‌شود.</p><p>هنوز امتیازی برای نمایش ثبت نشده است.</p></div>`}
-else if(type==='lights'){title=t('lights');html=`<p>${t('lightsText')}</p><ul><li>🔴 Red: stop safely and check urgently</li><li>🟠 Amber: arrange inspection soon</li><li>🟢/🔵 Indicator: usually informational</li></ul>`}
+else if(type==='lights'){title=t('lights');html=`<div class="quick-note"><p>${t('lightsDesc')}</p></div>`}
 else if(type==='resale'){title=t('resale');html=`<p>${t('resaleText')}</p>${listRecords('history')}`}
 else if(type==='tips'){
  title=t('tips');
