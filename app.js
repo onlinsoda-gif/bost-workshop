@@ -218,8 +218,13 @@ else if(type==='tips'){
    ['🚘','Steering and suspension','Promptly check knocking sounds, steering vibration or the vehicle pulling to one side.']
   ]
  };
- const tips=tipSets[lang]||tipSets.fa;
- html=`<div class="vehicle-tips"><div class="tips-intro">${lang==='ps'?'د موټر د ښه ساتلو لپاره دا ۱۲ مهمې لارښوونې ولولئ.':lang==='en'?'12 important checks to help keep your vehicle in good condition.':'با این ۱۲ بررسی ساده، موتر خود را بهتر و ایمن‌تر نگهداری کنید.'}</div><div class="vehicle-tips-list">${tips.map((tip,i)=>`<article class="vehicle-tip-card"><span class="vehicle-tip-icon">${tip[0]}</span><div class="vehicle-tip-copy"><h3>${i+1}. ${tip[1]}</h3><p>${tip[2]}</p></div></article>`).join('')}</div><div class="tips-footer">${lang==='ps'?'د مهمو ستونزو د تشخیص لپاره مسلکي تخنیکر ته مراجعه وکړئ.':lang==='en'?'For diagnosis of serious problems, consult a qualified technician.':'برای تشخیص قطعی مشکلات، موتر را به استادکار متخصص نشان دهید.'}</div></div>`;
+ let tips=tipSets[lang]||tipSets.fa;
+ // Admin-managed bilingual tips (Persian + Pashto) override the built-in list.
+ try{
+  const managed=JSON.parse(localStorage.getItem('bostMotorTipsBilingualV1')||'null');
+  if(Array.isArray(managed)&&managed.length&&lang!=='en') tips=managed.map(x=>[x.icon||'💡',lang==='ps'?(x.titlePs||x.titleFa):(x.titleFa||x.titlePs),lang==='ps'?(x.descPs||x.descFa):(x.descFa||x.descPs)]);
+ }catch(e){console.warn('Motor tips storage could not be read',e);}
+ html=`<div class="vehicle-tips"><div class="tips-intro">${lang==='ps'?'د موټر د ښه ساتلو لپاره دا مهمې لارښوونې ولولئ.':lang==='en'?'Important checks to help keep your vehicle in good condition.':'با این نکته‌ها، موتر خود را بهتر و ایمن‌تر نگهداری کنید.'}</div><div class="vehicle-tips-list">${tips.map((tip,i)=>`<article class="vehicle-tip-card"><span class="vehicle-tip-icon">${tip[0]}</span><div class="vehicle-tip-copy"><h3>${i+1}. ${tip[1]}</h3><p>${tip[2]}</p></div></article>`).join('')}</div><div class="tips-footer">${lang==='ps'?'د مهمو ستونزو د تشخیص لپاره مسلکي تخنیکر ته مراجعه وکړئ.':lang==='en'?'For diagnosis of serious problems, consult a qualified technician.':'برای تشخیص قطعی مشکلات، موتر را به استادکار متخصص نشان دهید.'}</div></div>`;
 }
 else if(type==='complaints'){title=t('complaints');html=renderComplaintsPage();}
 else if(type==='tires'){title=t('tires');html=`<p>${t('tiresText')}</p>${listRecords('tires')}<button class="primary" onclick="addEntry('tires')">${t('addRecord')}</button>`}
