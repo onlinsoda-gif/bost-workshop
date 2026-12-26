@@ -1235,3 +1235,125 @@ html[lang="en"] .vehicle-tips{direction:ltr}
 @media(prefers-reduced-motion:reduce){
   .home-shortcuts>.tips-feature>span:first-child{animation:none;filter:none;}
 }
+
+/* Animated illustrations for the first four vehicle-care tips.
+   These animations intentionally remain active regardless of reduced-motion preference. */
+.vehicle-tip-icon-1 .tip-oil-drum{
+  display:inline-block;
+  transform-origin:50% 70%;
+  animation:tipOilDrumShake 2s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes tipOilDrumShake{
+  0%, 8%, 100%{transform:translateX(0) rotate(0)}
+  11%{transform:translateX(-4px) rotate(-7deg)}
+  14%{transform:translateX(4px) rotate(7deg)}
+  17%{transform:translateX(-3px) rotate(-5deg)}
+  20%{transform:translateX(2px) rotate(3deg)}
+  24%{transform:translateX(0) rotate(0)}
+}
+.vehicle-tip-icon-2 .tip-tire{
+  display:inline-block;
+  animation:tipTireRotate 8s linear infinite;
+  transform-origin:center;
+  will-change:transform;
+}
+@keyframes tipTireRotate{to{transform:rotate(360deg)}}
+
+/* Rear brake pads move toward and away from the expanding/compressing spring. */
+.tip-brakes{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  width:100%;
+  height:100%;
+}
+.tip-brake-pad{
+  display:block;
+  flex:0 0 13px;
+  width:13px;
+  height:30px;
+  border:2px solid #53616d;
+  border-radius:4px;
+  background:linear-gradient(90deg,#65717c 0%,#c2cbd1 45%,#75818b 100%);
+  box-shadow:inset 0 0 0 2px #e6eaed, 0 1px 2px #9ca6ad;
+}
+.tip-brake-pad-left{animation:tipBrakeLeft 1.6s ease-in-out infinite alternate}
+.tip-brake-pad-right{animation:tipBrakeRight 1.6s ease-in-out infinite alternate}
+@keyframes tipBrakeLeft{from{transform:translateX(0)}to{transform:translateX(5px)}}
+@keyframes tipBrakeRight{from{transform:translateX(0)}to{transform:translateX(-5px)}}
+.tip-brake-spring{
+  width:17px;
+  height:27px;
+  display:flex;
+  flex:0 0 17px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  animation:tipSpringPulse 1.6s ease-in-out infinite alternate;
+}
+.tip-brake-spring i{
+  display:block;
+  width:13px;
+  height:3px;
+  border-top:2px solid #405b70;
+  transform:skewY(28deg);
+}
+.tip-brake-spring i:nth-child(even){transform:skewY(-28deg)}
+@keyframes tipSpringPulse{
+  from{transform:scaleY(.62)}
+  to{transform:scaleY(1.12)}
+}
+
+/* Thermometer: fluid column rises to red, then falls to green every second. */
+.tip-thermometer{
+  position:relative;
+  display:block;
+  width:22px;
+  height:49px;
+}
+.tip-thermo-track{
+  position:absolute;
+  top:1px;
+  left:7px;
+  width:9px;
+  height:37px;
+  overflow:hidden;
+  border:2px solid #71818c;
+  border-radius:8px 8px 5px 5px;
+  background:#f6f8f9;
+  box-sizing:border-box;
+}
+.tip-thermo-fill{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border-radius:0 0 5px 5px;
+  background:#16a36a;
+  transform:scaleY(.18);
+  transform-origin:bottom;
+  animation:tipTemperatureRiseFall 2s ease-in-out infinite;
+}
+.tip-thermo-bulb{
+  position:absolute;
+  left:2px;
+  bottom:0;
+  width:18px;
+  height:18px;
+  box-sizing:border-box;
+  border:2px solid #71818c;
+  border-radius:50%;
+  background:#16a36a;
+  animation:tipThermoBulbColor 2s ease-in-out infinite;
+}
+@keyframes tipTemperatureRiseFall{
+  0%,100%{transform:scaleY(.18);background:#16a36a}
+  50%{transform:scaleY(1);background:#e53935}
+}
+@keyframes tipThermoBulbColor{
+  0%,100%{background:#16a36a;box-shadow:0 0 0 1px #16a36a33}
+  50%{background:#e53935;box-shadow:0 0 7px #e5393580}
+}
