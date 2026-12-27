@@ -577,19 +577,12 @@ setInterval(updateDateTime,1000);
  });
 })();
 
-// Invite friends: use the phone's native share sheet, with copy-link fallback.
+// Invite friends: open the dedicated referral dashboard.
 (function initInviteFriends(){
  const tile=document.getElementById('inviteFriendsFeature');
  if(!tile)return;
- tile.addEventListener('click',async event=>{
+ tile.addEventListener('click',event=>{
   event.preventDefault();
-  const url=window.location.origin+window.location.pathname;
-  const title=lang==='en'?'BOST WORKSHOP':lang==='ps'?'BOST WORKSHOP اپلېکېشن':'اپلیکیشن بست ورکشاپ';
-  const text=lang==='en'?'Try the BOST WORKSHOP app.':lang==='ps'?'د بست ورکشاپ اپلېکېشن وکاروئ.':'اپلیکیشن بست ورکشاپ را ببینید.';
-  try{
-   if(navigator.share) await navigator.share({title,text,url});
-   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert(lang==='en'?'App link copied.':lang==='ps'?'د اپلېکېشن لینک کاپي شو.':'لینک اپلیکیشن کاپی شد.');}
-   else window.prompt(lang==='en'?'Copy app link:':lang==='ps'?'د اپلېکېشن لینک کاپي کړئ:':'لینک اپلیکیشن را کاپی کنید:',url);
-  }catch(error){if(error?.name!=='AbortError')console.warn('Invite share failed:',error);}
+  window.location.href='referral.html';
  });
 })();

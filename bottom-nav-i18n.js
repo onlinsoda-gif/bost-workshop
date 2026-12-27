@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const labels = {
-    fa: { home: 'خانه', level: 'سطح امتیاز', invite: 'دعوت از دوستان' },
+    fa: { home: 'خانه', level: 'سطح امتیاز', invite: 'دعوت دوستان' },
     ps: { home: 'کور', level: 'د امتیاز کچه', invite: 'ملګري راوبلئ' },
     en: { home: 'Home', level: 'Points level', invite: 'Invite friends' }
   };
