@@ -2,35 +2,17 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f28a13"><meta name="application-name" content="بست ورکشاپ"><meta name="apple-mobile-web-app-title" content="بست ورکشاپ"><title>بست ورکشاپ</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png">
-<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><link rel="stylesheet" href="styles.css?v=20">\n<link rel="stylesheet" href="pwa-install.css?v=1">
-<script>
-try {
-  if (sessionStorage.getItem('bostWorkshopIntroShown') === '1') {
-    document.documentElement.classList.add('intro-seen');
-  }
-} catch (_) {}
-</script>
+<meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=30">
 </head><body>
-<div id="introScreen" class="intro-screen" role="dialog" aria-label="مقدمه بست ورکشاپ">
-  <video id="introVideo" class="intro-video" autoplay muted playsinline preload="auto">
-    <source src="assets/intro.mp4" type="video/mp4">
-  </video>
-  <div class="intro-actions">
-    <button type="button" id="introSound" class="intro-button">فعال‌کردن صدا</button>
-    <button type="button" id="introSkip" class="intro-button intro-skip">رد شدن از ویدیو</button>
-  </div>
-</div>
 <header class="topbar"></header>
 <main>
-<section class="hero"><img src="assets/banner.jpg" class="banner" alt="بنر بست ورکشاپ"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
+<section class="hero"><img src="assets/banner.jpg" class="banner" alt="Best Workshop banner"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
 <div class="below-banner"><div class="dropdown-wrap lang"><button class="dropdown-trigger lang-trigger" id="languageTrigger" aria-expanded="false" aria-label="Language">دری <span class="chevron">⌄</span></button><div class="dropdown-pop lang-pop hidden" id="languagePop"><button data-lang="fa">دری</button><button data-lang="ps">پښتو</button><button data-lang="en">English</button></div></div><div class="social-links" aria-label="شبکه‌های اجتماعی">
 <a class="social-icon facebook" href="https://www.facebook.com/profile.php?id=61594178946967" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2v2.3H7.7V13h2.7v8z"/></svg>
 </a>
-<a class="social-icon whatsapp" aria-label="WhatsApp" title="WhatsApp">
+<a class="social-icon whatsapp" href="https://chat.whatsapp.com/D2SPzHBXrZ4GQDt6GQPshR" target="_blank" rel="noopener noreferrer" aria-label="ورود به انجمن واتساپ" title="ورود به انجمن واتساپ">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5ZM12 21a9.7 9.7 0 0 1-4.9-1.3l-.4-.2-3.6 1 1-3.5-.2-.4A9.7 9.7 0 1 1 12 21Zm5.3-7.3c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2-.8.9-1 1.1-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.7l.5-.6.2-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a11.3 11.3 0 0 0 4.4 3.9c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.4s.2-1.3.2-1.4-.2-.3-.5-.5Z"/></svg>
 </a>
 <a class="social-icon youtube" aria-label="YouTube" title="YouTube">
@@ -40,16 +22,15 @@ try {
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.25 2.25 0 0 0 2.24-2h-4.48A2.25 2.25 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
 <span class="notification-badge" aria-hidden="true"></span>
 </button>
-</div><div class="dropdown-wrap account-menu"><button class="dropdown-trigger menu-trigger" id="menuTrigger" aria-expanded="false"><span class="hamburger">☰</span></button><div class="dropdown-pop menu-pop hidden" id="menuPop"><button data-action="home" data-t="home">صفحه اصلی</button><button data-action="services" data-t="services">خدمات ما</button><button data-action="posts" data-t="posts">اخبار و فعالیت‌های ورکشاپ</button><button data-action="register" data-t="addVehicle">ثبت موتر من</button><button data-action="profile" data-t="profile">پروفایل</button><button data-action="admin" data-t="admin" hidden>مدیریت ورکشاپ</button><button data-action="logout" data-t="logout">خروج</button></div></div></div>
-<section id="installAppPrompt" class="install-app-prompt" hidden aria-live="polite" aria-labelledby="installAppTitle">
-  <div class="install-app-copy">
-    <strong id="installAppTitle">اپلیکیشن بست ورکشاپ را نصب کنید</strong>
-    <p id="installAppText">برای دسترسی آسان‌تر، اپلیکیشن بست ورکشاپ را به موبایل خود اضافه کنید.</p>
-    <p id="installAppHelp" class="install-app-help" hidden></p>
-  </div>
-  <div class="install-app-actions">
-    <button type="button" id="installAppButton" class="primary">نصب اپلیکیشن</button>
-  </div>
+</div><div class="dropdown-wrap account-menu"><button class="dropdown-trigger menu-trigger" id="menuTrigger" aria-expanded="false"><span class="hamburger">☰</span></button><div class="dropdown-pop menu-pop hidden" id="menuPop"><button data-action="home" data-t="home">صفحه اصلی</button><button data-action="install" aria-label="دانلود اپلیکیشن"><span class="menu-item-label" data-t="installApp">دانلود اپلیکیشن</span></button><button data-action="services" data-t="services">خدمات ما</button><button data-action="register" data-t="addVehicle">ثبت موتر من</button><button data-action="profile" data-t="profile">پروفایل</button><button data-action="admin" data-t="admin" hidden>مدیریت ورکشاپ</button><button data-action="logout" data-t="logout">خروج</button></div></div></div>
+<section class="customer-count-card" id="customerCountCard" aria-label="Customer count">
+  <div class="customer-count-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-2.9-3.8A4 4 0 0 1 16 11ZM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.7 0-6 1.35-6 3v2h12v-2c0-1.65-3.3-3-6-3Zm8 .1c-.3 0-.63.02-.97.06 1.2.8 1.97 1.78 1.97 2.84V18h5v-2c0-1.55-3.3-2.9-6-2.9Z"/></svg></div>
+  <div class="customer-count-label" id="customerCountLabel">تعداد مشتریان</div>
+  <strong class="customer-count-value" id="customerCountValue" aria-live="polite">—</strong>
+</section>
+<section id="pwaPrompt" class="pwa-prompt" hidden aria-live="polite">
+  <div><strong id="pwaPromptTitle">اپلیکیشن BOST WORKSHOP را نصب کنید</strong><p id="pwaPromptText">برای دسترسی آسان‌تر، اپلیکیشن را به صفحه اصلی موبایل اضافه کنید.</p></div>
+  <button type="button" id="pwaInstallButton" class="primary">نصب اپلیکیشن</button>
 </section>
 <section id="pushPrompt" class="pwa-prompt" hidden aria-live="polite">
   <div><strong>فعال‌سازی اعلان‌های موبایلی</strong><p id="pushPromptText">برای دریافت اطلاعیه‌های ورکشاپ، اجازه ارسال اعلان را فعال کنید.</p></div>
@@ -60,93 +41,36 @@ try {
 <div class="breaking-news" id="breakingNews" role="status" aria-live="polite"><span class="breaking-news-label" data-t="breakingNewsLabel">خبر فوری</span><div class="breaking-news-viewport"><a class="breaking-news-text" id="breakingNewsText" href="posts.html" dir="rtl">هنوز خبری ثبت نشده است</a></div></div>
 <section class="banner-info"><p id="subwelcome">سوابق، یادآوری‌ها و خدمات موتر در یک جا</p><div class="date-time"><span id="todayDate"></span><span id="todayWeekday"></span><span class="clock" id="todayTime"></span></div></section>
 
-<section class="profile-card hidden" id="profile"><div class="profile-brand-mark">بست<br><span>ورکشاپ</span></div><div><h3 data-t="profile">پروفایل</h3><p data-t="profileNote">پروفایل و مشخصات موترهای شما</p></div><button class="close" data-close="profile">×</button></section>
+<section class="profile-card hidden" id="profile"><div class="profile-brand-mark">BOST<br><span>WORKSHOP</span></div><div><h3 data-t="profile">پروفایل</h3><p data-t="profileNote">پروفایل و مشخصات موترهای شما</p></div><button class="close" data-close="profile">×</button></section>
 
 <section class="oil-mileage-card" id="oilMileageCard" aria-label="Vehicle service checklist">
   <div class="oil-mileage-heading"><span>🔧</span><strong data-t="serviceChecklistTitle">چک‌لیست سرویس موتر</strong></div>
   <div id="serviceChecklistHome" class="service-checklist-home"></div>
 </section>
-<section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><div><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small><select id="vehicleSelect" class="vehicle-select" hidden></select></div><button class="small" id="editVehicle" type="button" aria-label="ویرایش موتر">✎</button><button class="small" id="addVehicleBtn" type="button" aria-label="افزودن موتر">＋</button></section>
+<section class="home-shortcuts" aria-label="خدمات سریع">
+<a class="feature appointment-feature" href="https://wa.me/93707610026?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A8%D8%B1%D8%A7%DB%8C%20%D8%AF%D8%B1%D8%AE%D9%88%D8%A7%D8%B3%D8%AA%20%D9%86%D9%88%D8%A8%D8%AA%20%D8%AA%D8%B9%D9%85%DB%8C%D8%B1%20%D9%85%D9%88%D8%AA%D8%B1%20%D9%BE%DB%8C%D8%A7%D9%85%20%D9%85%DB%8C%E2%80%8C%D8%AF%D9%87%D9%85." target="_blank" rel="noopener noreferrer"><span>📅</span><b data-t="appointment">درخواست نوبت</b><small data-t="appointmentDesc">برای مراجعه پیام بفرستید</small><span class="shortcut-arrow" aria-hidden="true">←</span></a>
+<a class="feature tips-feature" href="?feature=tips"><span>💡</span><b data-t="tips">نکته‌های موتر</b><small data-t="tipsDesc">آموزش‌های کوتاه و ساده</small><span class="shortcut-arrow" aria-hidden="true">←</span></a>
+<a class="feature invite-feature" href="referral.html" id="inviteFriendsFeature" role="button"><span>👥</span><b data-t="inviteFriends">دعوت دوستان</b><small data-t="inviteFriendsDesc">لینک، QR و مشتریان دعوت‌شده شما</small><span class="shortcut-arrow" aria-hidden="true">←</span></a>
+</section>
+<section class="vehicle-summary" id="vehicleSummary"><div class="car-icon">🚘</div><button class="small" id="editVehicle" type="button" aria-label="ویرایش موتر">✎</button><div class="vehicle-details"><strong id="vehicleName">موتر من</strong><small id="vehicleMeta">برای شروع موتر خود را ثبت کنید</small><select id="vehicleSelect" class="vehicle-select" hidden></select></div><button class="small" id="addVehicleBtn" type="button" aria-label="افزودن موتر">＋</button></section>
 <section class="grid" id="features">
 <a class="feature" href="?feature=warranty"><span>📄</span><b data-t="warranty">خدمات ما</b><small data-t="warrantyDesc">تعمیرات تضمین‌شده</small></a>
 <a class="feature" href="?feature=oil"><span>🛢️</span><b data-t="oil">یادآوری مبلن</b><small data-t="oilDesc">زمان سرویس بعدی</small></a>
-<a class="feature" href="?feature=expenses"><span>💰</span><b data-t="expenses">مصارف موتر</b><small data-t="expensesDesc">حساب هزینه‌ها</small></a>
-<a class="feature" href="wheel/"><span>🎡</span><b data-t="wheel">گردونه شانس</b><small data-t="wheelDesc">چرخاندن گردونه و انتخاب جایزه</small></a>
+<a class="feature" href="?feature=lights"><span>⭐</span><b data-t="lights">خدمات VIP</b><small data-t="lightsDesc">به زودی...</small></a>
+<a class="feature" href="wheel/"><span>🎡</span><b data-t="wheel">گردونه شانس</b><small data-t="wheelDesc">چرخاندن گردونه برای جایزه</small></a>
 <a class="feature" href="?feature=reminders"><span>🔔</span><b data-t="reminders">یادآوری‌ها</b><small data-t="remindersDesc">سرویس و نگهداری</small></a>
 <a class="feature" href="?feature=history"><span>🛠️</span><b data-t="history">سوابق تعمیرات</b><small data-t="historyDesc">کارهای انجام‌شده و پرزه‌ها</small></a>
 <a class="feature" href="?feature=discounts"><span>🎁</span><b data-t="discounts">تخفیف‌های من</b><small data-t="discountsDesc">پیشنهادهای ویژه</small></a>
-<a class="feature" href="?feature=lights"><span>🚦</span><b data-t="lights">چراغ‌های داشبورد</b><small data-t="lightsDesc">معنی چراغ‌های هشدار</small></a>
-<a class="feature" href="?feature=resale"><span>📋</span><b data-t="resale">تاریخچه برای فروش</b><small data-t="resaleDesc">گزارش سوابق موتر</small></a>
-<a class="feature" href="?feature=estimate"><span>🧾</span><b data-t="estimate">تخمین تعمیر</b><small data-t="estimateDesc">برآورد اولیه قیمت</small></a>
-<a class="feature" href="?feature=tires"><span>🛞</span><b data-t="tires">تایر و باد</b><small data-t="tiresDesc">یادآوری بررسی تایر</small></a>
+<a class="feature expenses-feature" href="?feature=expenses"><span>💰</span><b data-t="expenses">مصارف موتر</b><small data-t="expensesDesc">حساب هزینه‌ها</small><strong class="feature-expense-total" id="expensesTotalHome">0 AFN</strong></a>
+<a class="feature ask-question-feature" href="https://wa.me/93707610026" target="_blank" rel="noopener noreferrer" aria-label="سوال خود بپرس"><img src="assets/whatsapp-business.png" alt="WhatsApp Business"><b data-t="askQuestion">سوال خود بپرس</b><small data-t="askQuestionDesc">از طریق واتساپ با ما در تماس شوید</small></a>
+<a class="feature complaints-feature" href="?feature=complaints"><span>📣</span><b data-t="complaints">ثبت شکایات</b><small data-t="complaintsDesc">ثبت و پیگیری شکایات</small></a>
+<a class="feature gps-feature" href="#gps-location" id="gpsLocationWidget" role="button" aria-label="ارسال موقعیت در واتساپ"><span class="gps-feature-icons"><span class="gps-pin-icon" aria-hidden="true">📍</span><img src="assets/whatsapp-business.png" alt="WhatsApp" class="gps-whatsapp-icon"></span><b data-t="gpsLocation">ارسال موقعیت در واتساپ</b><small data-t="gpsLocationDesc" id="gpsLocationText">موقعیت فعلی را پیدا و ارسال کنید</small></a>
 <a class="feature emergency" href="tel:+93707610026"><span>🆘</span><b data-t="emergency">کمک فوری</b><small data-t="emergencyDesc">تماس با ورکشاپ</small></a>
 </section>
 <section class="panel" id="panel"><div class="panel-head"><h2 id="panelTitle">امکانات</h2><button class="close" id="panelClose">×</button></div><div id="panelContent"></div></section>
-<section id="adminPanel" class="panel admin-panel" hidden aria-labelledby="adminPanelTitle">
-  <div class="panel-head"><div><h2 id="adminPanelTitle">مدیریت ورکشاپ</h2><p class="admin-subtitle">پنل مدیر اصلی</p></div><button class="close" id="adminRefresh" type="button" aria-label="تازه‌سازی">↻</button></div>
-  <div class="admin-stats" id="adminStats">
-    <article><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
-    <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
-    <article><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
-  </div>
-  <nav class="admin-tabs" aria-label="بخش‌های مدیریت">
-    <button type="button" class="active" data-admin-tab="dashboard">داشبورد</button>
-    <button type="button" data-admin-tab="users">کاربران و کارمندان</button>
-    <button type="button" data-admin-tab="roles">نقش‌ها</button>
-    <button type="button" data-admin-tab="permissions">سطح دسترسی</button>
-    <button type="button" data-admin-tab="audit">تاریخچه فعالیت</button>
-    <button type="button" data-admin-tab="services">خدمات ما</button>
-    <a class="admin-notify-link" href="admin-notifications.html">🔔 مدیریت اعلان‌ها</a>
-  </nav>
-  <div id="adminDashboard" class="admin-view">
-    <h3>خوش آمدید، مدیر اصلی</h3>
-    <p>از این بخش می‌توانید حساب‌های ثبت‌شده را به نقش‌های کاری وصل کنید و مجوز هر نقش را تنظیم نمایید.</p>
-    <p class="admin-warning">ایجاد حساب کارمند و مدیریت داده‌های تعمیرگاه در گام‌های بعدی به این پنل اضافه می‌شود. فعلاً حساب کارمند باید ابتدا از طریق ثبت‌نام سایت ساخته شده باشد.</p>
-  </div>
-  <div id="adminUsersView" class="admin-view" hidden>
-    <h3>کاربران و کارمندان</h3>
-    <input id="adminSearch" type="search" placeholder="جست‌وجوی نام یا شماره تلفن">
-    <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
-  </div>
-  <div id="adminRolesView" class="admin-view" hidden>
-    <h3>ساخت نقش جدید</h3>
-    <form id="adminRoleForm" class="admin-role-form">
-      <input name="code" required pattern="[a-z][a-z0-9_]{1,49}" placeholder="کد انگلیسی، مانند store_manager">
-      <input name="title" required maxlength="100" placeholder="نام نقش، مانند مسئول گدام">
-      <input name="description" maxlength="300" placeholder="توضیح کوتاه">
-      <button class="primary" type="submit">ایجاد نقش</button>
-    </form>
-    <h3>نقش‌های موجود</h3><div id="adminRoles">در حال بارگذاری...</div>
-  </div>
-  <div id="adminPermissionsView" class="admin-view" hidden>
-    <h3>تنظیم مجوزهای نقش</h3>
-    <label class="admin-field-label" for="adminPermissionRole">انتخاب نقش</label>
-    <select id="adminPermissionRole"></select>
-    <div id="adminPermissionList"></div>
-    <button id="adminSavePermissions" class="primary" type="button">ذخیره مجوزها</button>
-  </div>
-  <div id="adminAuditView" class="admin-view" hidden>
-    <h3>تاریخچه فعالیت‌ها</h3><div id="adminAudit">در حال بارگذاری...</div>
-  </div>
-  <section id="adminServicesView" class="admin-view" hidden>
-    <h3>مدیریت خدمات ما</h3>
-    <p>برای هر خدمت فقط یک عنوان و یک توضیح وارد کنید. عکس اختیاری است.</p>
-    <form id="serviceAdminForm" class="admin-role-form" enctype="multipart/form-data">
-      <input type="hidden" name="id">
-      <input name="title" required maxlength="140" placeholder="عنوان خدمت">
-      <textarea name="description" maxlength="1200" placeholder="توضیحات خدمت"></textarea>
-      <label class="admin-field-label">عکس خدمت <input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <input name="sort_order" type="number" value="0" placeholder="ترتیب نمایش">
-      <label><input name="is_published" type="checkbox" checked> نمایش برای کاربران</label>
-      <button class="primary" type="submit">ذخیره خدمت</button>
-      <button type="button" id="serviceFormReset">پاک‌کردن فرم</button>
-    </form>
-    <h3>خدمات ثبت‌شده</h3><div id="adminServicesList" aria-live="polite">برای بارگذاری، زبانه خدمات را باز کنید.</div>
-  </section>
-  <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
-</section>
+
 <section class="quick-note"><b data-t="trust">اعتماد و شفافیت</b><p data-t="trustText">تمام سوابق تعمیر، هزینه و یادآوری‌ها به شما کمک می‌کند موترتان را بهتر مدیریت کنید.</p></section>
-</main><footer>© بست ورکشاپ · <span data-t="footer">نگهداری بهتر، سفر مطمئن‌تر</span></footer>
+</main><footer>© <span class="brand-orange">بست ورکشاپ</span> · <span data-t="footer">نگهداری بهتر، سفر مطمئن‌تر</span></footer>
 <div class="modal hidden" id="vehicleModal"><form id="vehicleForm"><h2 data-t="vehicleFormTitle">ثبت موتر</h2><label><span data-t="make">برند و مدل</span><input name="make" required placeholder="Toyota Corolla"></label><label><span data-t="color">رنگ موتر</span><input name="color" required></label><label><span data-t="year">سال ساخت</span><input name="year" type="number" min="1980" max="2035"></label><div class="actions"><button class="primary" type="submit" data-t="save">ذخیره</button><button type="button" class="outline" id="modalCancel" data-t="cancel">لغو</button><button type="button" class="outline" id="vehicleDelete" data-t="deleteVehicle" hidden>حذف موتر</button></div></form></div>
 
 <div id="authGate" class="auth-gate">
@@ -163,7 +87,7 @@ try {
         <a class="auth-whatsapp" href="https://wa.me/93704689507" target="_blank" rel="noopener noreferrer" aria-label="تماس با ما از طریق واتساپ" title="تماس با ما در واتساپ"><img src="assets/whatsapp-business.png" alt="WhatsApp Business"></a>
         <span class="auth-contact-caption" data-auth="contactUs">تماس با ما</span>
       </div>
-      <div class="auth-language" hidden>
+      <div class="auth-language">
         <label for="authLanguage" id="authLanguageLabel">تغییر زبان</label>
         <select id="authLanguage" aria-label="تغییر زبان">
           <option value="fa">دری</option>
@@ -183,6 +107,9 @@ try {
       </label>
       <label><span data-auth="emailLabel">ایمیل</span>
         <input name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required dir="ltr">
+      </label>
+      <label><span data-auth="referralLabel">کد معرف (اختیاری)</span>
+        <input name="referral" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="BWXXXXXX" dir="ltr">
       </label>
       <label><span data-auth="passwordLabel">رمز عبور (حداقل ۸ نویسه)</span>
         <span class="password-field"><input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="حداقل ۸ نویسه" required><button class="password-eye" type="button" aria-label="نمایش رمز عبور" data-password-toggle="password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
@@ -225,41 +152,11 @@ try {
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=20"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel.js?v=18"></script><script src="services-admin.js?v=19"></script><script src="auth.js?v=16"></script><script src="pwa.js?v=2"></script><script>
-(() => {
-  const screen = document.getElementById('introScreen');
-  const video = document.getElementById('introVideo');
-  const skip = document.getElementById('introSkip');
-  const sound = document.getElementById('introSound');
-  if (!screen || !video) return;
-  if (document.documentElement.classList.contains('intro-seen')) {
-    screen.remove();
-    return;
-  }
-  try {
-    sessionStorage.setItem('bostWorkshopIntroShown', '1');
-  } catch (_) {}
-  document.body.classList.add('intro-active');
-  let closed = false;
-  const closeIntro = () => {
-    if (closed) return;
-    closed = true;
-    screen.classList.add('intro-hidden');
-    document.body.classList.remove('intro-active');
-    video.pause();
-    window.setTimeout(() => screen.remove(), 450);
-  };
-  video.addEventListener('ended', closeIntro, { once: true });
-  video.addEventListener('error', closeIntro, { once: true });
-  skip.addEventListener('click', closeIntro);
-  sound.addEventListener('click', async () => {
-    video.muted = false;
-    sound.textContent = 'صدا فعال شد';
-    try { await video.play(); } catch (_) { video.muted = true; }
-  });
-  const playAttempt = video.play();
-  if (playAttempt && typeof playAttempt.catch === 'function') {
-    playAttempt.catch(() => { /* اگر پخش خودکار مسدود شد، دکمه رد کردن در دسترس است. */ });
-  }
-})();
-</script><script src="pwa-install.js?v=1"></script><script src="site-i18n.js?v=1"></script></body></html>
+
+<nav class="app-bottom-nav" aria-label="ناوبری اصلی">
+<a class="bottom-nav-item" href="index.html" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>
+<a class="bottom-nav-item" href="?feature=loyalty" aria-label="سطح امتیاز"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 8.6l6.3-.9zM8 21h8"/></svg><span>سطح امتیاز</span></a>
+<a class="bottom-nav-item" href="referral.html" data-bottom-invite aria-label="دعوت دوستان"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>دعوت دوستان</span></a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=40"></script><script src="jalali-calendar.js?v=2"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel-v22.js?v=28"></script><script src="motor-tips-admin.js?v=4"></script><script src="services-admin.js?v=20"></script><script src="auth.js?v=15"></script><script src="pwa.js?v=6"></script><script src="/offline.js?v=1"></script><script src="bottom-nav-i18n.js?v=3"></script></body></html>

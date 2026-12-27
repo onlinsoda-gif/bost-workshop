@@ -46,7 +46,6 @@
       <button type="button" class="admin-module-card" data-admin-open="security"><span class="admin-module-icon">🔒</span><strong>امنیت</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">✅</span><strong>تأیید کاربران</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="wheel"><span class="admin-module-icon">🎁</span><strong>گردونه شانس</strong></button>
-      <button type="button" class="admin-module-card" data-admin-open="loyaltyRewards"><span class="admin-module-icon">🏆</span><strong>مدیریت جوایز و امتیازها</strong></button>
       <button type="button" class="admin-module-card" data-motor-tips-admin="1"><span class="admin-module-icon">💡</span><strong>نکته‌های موتر</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="complaints"><span class="admin-module-icon">📣</span><strong>شکایات</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="posts"><span class="admin-module-icon">📢</span><strong>اخبار و فعالیت‌ها</strong></button>
@@ -118,21 +117,6 @@
     </form>
     <h3>خدمات ثبت‌شده</h3><div id="adminServicesList">در حال بارگذاری...</div>
   </section>
-  <section id="adminLoyaltyRewardsView" class="admin-view" hidden>
-    <h3>🏆 مدیریت جوایز و امتیازها</h3>
-    <p>برای هر جایزه عنوان دری و پشتو، امتیاز لازم و تصویر ثبت کنید. درصد پیشرفت مشتریان بر اساس امتیاز فعلی آن‌ها به‌صورت خودکار محاسبه می‌شود.</p>
-    <form id="loyaltyRewardForm" class="admin-role-form" enctype="multipart/form-data">
-      <input type="hidden" name="id">
-      <label class="admin-field-label">عنوان جایزه به دری<input name="title_fa" required maxlength="140" placeholder="مثلاً شستشوی رایگان موتر"></label>
-      <label class="admin-field-label">د جایزې نوم په پښتو<input name="title_ps" required maxlength="140" placeholder="د جایزې نوم ولیکئ"></label>
-      <label class="admin-field-label">امتیاز لازم<input name="points_required" type="number" min="1" step="1" required placeholder="مثلاً ۱۰۰"></label>
-      <label class="admin-field-label">عکس جایزه<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <img id="loyaltyRewardPreview" alt="پیش‌نمایش عکس جایزه" hidden style="max-width:130px;max-height:130px;object-fit:contain;border-radius:12px">
-      <label><input name="is_active" type="checkbox" checked> نمایش این جایزه برای کاربران</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="submit">＋ ثبت جایزه</button><button type="button" class="outline" id="loyaltyRewardReset">پاک‌کردن فرم</button></div>
-    </form>
-    <h3>فهرست شماره‌وار جایزه‌ها</h3><div id="loyaltyRewardsAdminList" aria-live="polite">برای نمایش، این بخش را باز کنید.</div>
-  </section>
   <section id="adminWheelView" class="admin-view" hidden>
     <h3>🎁 مدیریت گردونه شانس</h3>
     <p>جایزه‌ها فقط از این بخش مدیریت می‌شوند. برای هر جایزه فقط یک نام وارد کنید. با تغییر زبان سیستم، فیلد همان زبان نمایش داده می‌شود.</p>
@@ -182,7 +166,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script>
-<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=31"></script><script src="motor-tips-admin.js?v=5"></script><script src="services-admin.js?v=20"></script>
+<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=30"></script><script src="motor-tips-admin.js?v=5"></script><script src="services-admin.js?v=20"></script>
 <script src="/offline.js?v=1"></script>
 <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
 <a class="bottom-nav-item" href="index.html" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>

@@ -17,7 +17,7 @@ function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','services','wheel','loyaltyRewards','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='loyaltyRewards'?'LoyaltyRewardsView':k==='complaints'?'ComplaintsView':null));if(el)el.hidden=k!==name;});
+ ['dashboard','users','roles','permissions','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':null));if(el)el.hidden=k!==name;});
  if(name==='users'){const choice=$('adminUsersChoice'),view=$('adminUsersView');if(choice)choice.hidden=false;if(view)view.hidden=true;}
  const home=$('adminModulesHome'),back=$('adminModulesBack');
  if(home)home.hidden=name!=='modules';
@@ -25,9 +25,9 @@ function setTab(name){
  const tabs=document.querySelector('.admin-tabs');if(tabs)tabs.hidden=true;
 }
 function openAdminModule(name){
- const available=['users','roles','permissions','services','wheel','loyaltyRewards','complaints'];
+ const available=['users','roles','permissions','services','wheel','complaints'];
  if(name==='posts'){window.location.href='posts.html';return;}
- if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='loyaltyRewards')loadLoyaltyRewards();if(name==='complaints')loadAdminComplaints();return;}
+ if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
  msg('این بخش در نسخه بعدی فعال می‌شود.');
 }
 async function verifyOwner(){
@@ -232,40 +232,6 @@ async function saveWheelSettings(){
 }
 
 
-let loyaltyRewardsCache=[];
-const loyaltyBucket='loyalty-reward-images';
-async function loadLoyaltyRewards(){
- const box=$('loyaltyRewardsAdminList');if(!box)return;box.textContent='در حال بارگذاری...';
- try{
-  const {data,error}=await db.from('loyalty_rewards').select('*').order('sort_order').order('points_required');
-  if(error)throw error;loyaltyRewardsCache=data||[];box.replaceChildren();
-  if(!loyaltyRewardsCache.length){box.textContent='هنوز جایزه‌ای ثبت نشده است.';return;}
-  loyaltyRewardsCache.forEach((r,i)=>{
-   const card=document.createElement('article');card.className='admin-user-row';card.style.cssText='display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;padding:12px;margin:10px 0;border:1px solid #e1e7ed;border-radius:14px';
-   if(r.image_url){const img=document.createElement('img');img.src=r.image_url;img.alt=r.title_fa;img.style.cssText='width:68px;height:68px;object-fit:contain;border-radius:10px;background:#f7f8fa';card.append(img);}else{const ph=document.createElement('div');ph.textContent='🎁';ph.style.cssText='width:68px;height:68px;display:grid;place-items:center;background:#f7f8fa;border-radius:10px;font-size:28px';card.append(ph);}
-   const info=document.createElement('div');const title=document.createElement('strong');title.textContent=`${i+1}. ${r.title_fa}`;const ps=document.createElement('div');ps.textContent=r.title_ps;const pts=document.createElement('small');pts.textContent=`هدف: ${Number(r.points_required).toLocaleString()} امتیاز · ${r.is_active?'فعال':'پنهان'}`;info.append(title,ps,pts);
-   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
-   const edit=document.createElement('button');edit.type='button';edit.className='outline';edit.textContent='ویرایش';edit.addEventListener('click',()=>fillLoyaltyRewardForm(r));
-   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';del.addEventListener('click',()=>deleteLoyaltyReward(r));actions.append(edit,del);info.append(actions);card.append(info);box.append(card);
-  });
- }catch(e){box.textContent='بارگذاری جوایز ناموفق بود: '+(e.message||e)+' — فایل supabase/loyalty-rewards-admin.sql را اجرا کنید.';}
-}
-function fillLoyaltyRewardForm(r){const f=$('loyaltyRewardForm');if(!f)return;f.elements.id.value=r.id;f.elements.title_fa.value=r.title_fa||'';f.elements.title_ps.value=r.title_ps||'';f.elements.points_required.value=r.points_required||'';f.elements.is_active.checked=!!r.is_active;const preview=$('loyaltyRewardPreview');if(r.image_url){preview.src=r.image_url;preview.hidden=false;}else preview.hidden=true;f.scrollIntoView({behavior:'smooth',block:'start'});}
-function resetLoyaltyRewardForm(){const f=$('loyaltyRewardForm');if(!f)return;f.reset();f.elements.id.value='';const p=$('loyaltyRewardPreview');p.hidden=true;p.removeAttribute('src');}
-async function saveLoyaltyReward(e){
- e.preventDefault();const f=e.currentTarget,fd=new FormData(f),id=String(fd.get('id')||''),old=loyaltyRewardsCache.find(x=>x.id===id);const points=Number(fd.get('points_required'));
- if(!fd.get('title_fa')||!fd.get('title_ps')||!Number.isInteger(points)||points<1){msg('عنوان هر دو زبان و امتیاز معتبر را وارد کنید.',true);return;}
- const button=f.querySelector('button[type="submit"]');button.disabled=true;
- try{
-  let image_url=old?.image_url||null,image_path=old?.image_path||null;const file=f.elements.image.files?.[0];
-  if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('فقط عکس JPG، PNG یا WEBP مجاز است.');if(file.size>5*1024*1024)throw new Error('حجم عکس باید کمتر از ۵ مگابایت باشد.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=`${crypto.randomUUID()}.${ext}`;const up=await db.storage.from(loyaltyBucket).upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;image_path=path;image_url=db.storage.from(loyaltyBucket).getPublicUrl(path).data.publicUrl;}
-  const payload={title_fa:String(fd.get('title_fa')).trim(),title_ps:String(fd.get('title_ps')).trim(),points_required:points,image_url,image_path,is_active:f.elements.is_active.checked,updated_at:new Date().toISOString()};
-  let result;if(id)result=await db.from('loyalty_rewards').update(payload).eq('id',id);else result=await db.from('loyalty_rewards').insert({...payload,sort_order:loyaltyRewardsCache.length});if(result.error)throw result.error;
-  if(file&&old?.image_path&&old.image_path!==image_path)await db.storage.from(loyaltyBucket).remove([old.image_path]);resetLoyaltyRewardForm();await loadLoyaltyRewards();msg(id?'جایزه ویرایش شد.':'جایزه جدید ثبت شد.');
- }catch(err){msg('ذخیره جایزه انجام نشد: '+(err.message||err),true);}finally{button.disabled=false;}
-}
-async function deleteLoyaltyReward(r){if(!confirm(`جایزه «${r.title_fa}» حذف شود؟`))return;try{const {error}=await db.from('loyalty_rewards').delete().eq('id',r.id);if(error)throw error;if(r.image_path)await db.storage.from(loyaltyBucket).remove([r.image_path]);await loadLoyaltyRewards();msg('جایزه حذف شد.');}catch(e){msg('حذف جایزه ناموفق بود: '+e.message,true);}}
-
 let wheelWinnersCache=[];
 function winnerPrizeLabel(prize){
  if(prize&&typeof prize==='object')return prize[lang]||prize.fa||prize.en||prize.ps||'';
@@ -356,7 +322,7 @@ async function markComplaintReviewed(id){
 }
 
 function bind(){
- document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='loyaltyRewards')loadLoyaltyRewards();if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
+ document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
  document.querySelectorAll('[data-admin-user-filter]').forEach(b=>b.addEventListener('click',()=>{
   userListFilter=b.dataset.adminUserFilter;
@@ -380,7 +346,6 @@ function bind(){
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
  $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);updateWheelFormLanguage();
- $('loyaltyRewardForm')?.addEventListener('submit',saveLoyaltyReward);$('loyaltyRewardReset')?.addEventListener('click',resetLoyaltyRewardForm);$('loyaltyRewardForm')?.elements.image?.addEventListener('change',e=>{const f=e.target.files?.[0],p=$('loyaltyRewardPreview');if(!f){p.hidden=true;return;}p.src=URL.createObjectURL(f);p.hidden=false;});
  $('adminWheelSave')?.addEventListener('click',saveWheelSettings);
  $('wheelWinnerRefresh')?.addEventListener('click',loadWheelWinners);
  $('wheelWinnerSearch')?.addEventListener('input',renderWheelWinners);
