@@ -32,7 +32,7 @@ function setLang(){
  document.querySelectorAll('[data-auth]').forEach(e=>e.textContent=tr(e.dataset.auth));
  const set=(form,field,key)=>{const el=form?.querySelector(`[name="${field}"]`);if(el&&T[lang][key])el.placeholder=tr(key);};
  set(registerForm,'fullName','namePlaceholder');set(registerForm,'phone','phonePlaceholder');set(registerForm,'email','emailPlaceholder');set(loginForm,'identifier','loginIdentifierPlaceholder');
- $('authNote').textContent=tr('note');
+ 
 }
 function hideForms(){[registerForm,loginForm,recoveryForm,newPasswordForm].forEach(f=>f.hidden=true);}
 function showLogin(){hideForms();$('authTitle').textContent=tr('loginTitle');$('authIntro').textContent=tr('loginIntro');loginForm.hidden=false;message.textContent='';}
