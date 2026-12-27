@@ -126,7 +126,7 @@ async function loadReferralDashboard(){
 document.querySelectorAll('[data-ref-filter]').forEach(b=>b.addEventListener('click',()=>{referralFilter=b.dataset.refFilter;renderReferralList();}));
 $('copyReferral')?.addEventListener('click',async()=>{if(!referralLink)return;try{await navigator.clipboard.writeText(referralLink);$('copyReferral').textContent='کپی شد';}catch(e){prompt('لینک دعوت را کپی کنید:',referralLink);}});
 $('shareReferral')?.addEventListener('click',async()=>{if(!referralLink)return;const data={title:'دعوت به بست ورکشاپ',text:'با لینک اختصاصی من به بست ورکشاپ بپیوندید:',url:referralLink};if(navigator.share){try{await navigator.share(data);}catch(e){}}else{try{await navigator.clipboard.writeText(referralLink);alert('لینک دعوت کپی شد.');}catch(e){prompt('لینک دعوت:',referralLink);}}});
-$('downloadReferralQr')?.addEventListener('click',()=>{const q=$('referralQr'),img=q?.querySelector('img'),canvas=q?.querySelector('canvas');const src=img?.src||(canvas?.toDataURL?canvas.toDataURL('image/png'):null);if(!src){alert('QR هنوز آماده نیست.');return;}const a=document.createElement('a');a.href=src;a.download='bost-workshop-referral-qr.png';a.click();});
+
 
 async function init(){
  say(W[lang].loading);

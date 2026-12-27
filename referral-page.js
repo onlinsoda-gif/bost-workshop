@@ -34,7 +34,7 @@ async function init(){
 }
 $('copyRef').addEventListener('click',async()=>{if(!refLink)return;try{await navigator.clipboard.writeText(refLink);msg('لینک اختصاصی کپی شد.');}catch(e){window.prompt('لینک دعوت را کپی کنید:',refLink);}});
 $('shareRef').addEventListener('click',async()=>{if(!refLink)return;try{if(navigator.share)await navigator.share({title:'دعوت از دوستان - بست ورکشاپ',text:'با لینک اختصاصی من وارد بست ورکشاپ شوید.',url:refLink});else{await navigator.clipboard.writeText(refLink);msg('لینک دعوت کپی شد.');}}catch(e){if(e.name!=='AbortError')msg('اشتراک‌گذاری انجام نشد.');}});
-$('downloadQr').addEventListener('click',()=>{const el=$('refQr').querySelector('canvas')||$('refQr').querySelector('img');if(!el){msg('QR هنوز آماده نشده است.');return;}const a=document.createElement('a');a.href=el.tagName==='CANVAS'?el.toDataURL('image/png'):el.src;a.download='bost-workshop-referral-qr.png';a.click();});
+
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render();}));
 init().catch(e=>{console.error(e);msg('خطا در بارگذاری اطلاعات دعوت.');});
 })();
