@@ -95,6 +95,39 @@ $('saveBtn').addEventListener('click',async()=>{
 });
 $('pfLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);localStorage.setItem('bostAuthLanguage',lang);render();});
 $('logoutBtn').addEventListener('click',async()=>{try{await db.auth.signOut();}catch(e){}location.href='index.html';});
+// Referral dashboard: the database owns attribution and reward eligibility.
+let referralRows=[], referralFilter='all', referralLink='';
+const faNum=n=>String(n??0).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+function renderReferralList(){
+ const host=$('referralList'); if(!host)return; host.replaceChildren();
+ const rows=referralRows.filter(r=>referralFilter==='all'||(referralFilter==='used'?r.service_used:!r.service_used));
+ $('refListTitle').textContent=referralFilter==='used'?'مشتریان استفاده‌کننده از خدمات':referralFilter==='unused'?'مشتریان هنوز استفاده‌نکرده':'فهرست مشتریان دعوت‌شده';
+ if(!rows.length){const empty=document.createElement('p');empty.className='referral-empty';empty.textContent='موردی برای نمایش وجود ندارد.';host.append(empty);return;}
+ rows.forEach(r=>{const card=document.createElement('article');card.className='referral-person '+(r.service_used?'used':'unused');const head=document.createElement('div');head.className='referral-person-head';const name=document.createElement('strong');name.textContent=r.full_name||'بدون نام';const status=document.createElement('span');status.className='status';status.textContent=r.service_used?'استفاده کرده':'استفاده نکرده';head.append(name,status);const phone=document.createElement('div');phone.className='phone';phone.dir='ltr';phone.textContent=r.phone||'شماره ثبت نشده';card.append(head,phone);host.append(card);});
+}
+async function loadReferralDashboard(){
+ const panel=$('referralPanel'); if(!panel||!db||!user)return;
+ try{
+  const {data,error}=await db.rpc('get_my_referrals'); if(error)throw error;
+  const result=data||{}; referralRows=Array.isArray(result.customers)?result.customers:[];
+  const code=result.referral_code||profile?.referral_code;
+  if(!code)throw new Error('کد دعوت برای حساب شما ساخته نشده است.');
+  referralLink=new URL('index.html?ref='+encodeURIComponent(code),location.href).href;
+  $('referralUrl').textContent=referralLink;
+  $('refTotal').textContent=faNum(referralRows.length);
+  const used=referralRows.filter(x=>x.service_used).length;
+  $('refUsed').textContent=faNum(used);$('refUnused').textContent=faNum(referralRows.length-used);$('refUsedPoints').textContent=faNum(used*10)+' امتیاز مراجعه';$('refPoints').textContent=faNum(result.points_total||0);
+  $('referralQr').replaceChildren();
+  if(window.QRCode)new QRCode($('referralQr'),{text:referralLink,width:180,height:180,colorDark:'#102a49',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  else $('referralQr').textContent='برای ساخت QR اتصال اینترنت لازم است.';
+  panel.hidden=false;renderReferralList();
+ }catch(err){console.warn('Referral dashboard:',err);panel.hidden=false;$('referralList').textContent='اطلاعات دعوت‌ها بارگذاری نشد. ابتدا فایل SQL معرفی مشتری را در Supabase اجرا کنید.';}
+}
+document.querySelectorAll('[data-ref-filter]').forEach(b=>b.addEventListener('click',()=>{referralFilter=b.dataset.refFilter;renderReferralList();}));
+$('copyReferral')?.addEventListener('click',async()=>{if(!referralLink)return;try{await navigator.clipboard.writeText(referralLink);$('copyReferral').textContent='کپی شد';}catch(e){prompt('لینک دعوت را کپی کنید:',referralLink);}});
+$('shareReferral')?.addEventListener('click',async()=>{if(!referralLink)return;const data={title:'دعوت به بست ورکشاپ',text:'با لینک اختصاصی من به بست ورکشاپ بپیوندید:',url:referralLink};if(navigator.share){try{await navigator.share(data);}catch(e){}}else{try{await navigator.clipboard.writeText(referralLink);alert('لینک دعوت کپی شد.');}catch(e){prompt('لینک دعوت:',referralLink);}}});
+$('downloadReferralQr')?.addEventListener('click',()=>{const q=$('referralQr'),img=q?.querySelector('img'),canvas=q?.querySelector('canvas');const src=img?.src||(canvas?.toDataURL?canvas.toDataURL('image/png'):null);if(!src){alert('QR هنوز آماده نیست.');return;}const a=document.createElement('a');a.href=src;a.download='bost-workshop-referral-qr.png';a.click();});
+
 async function init(){
  say(W[lang].loading);
  if(db){
@@ -108,7 +141,7 @@ async function init(){
    }
   }catch(err){failed=err&&err.message?err.message:String(err);}
  }
- say('');render();
+ say('');render();if(user)await loadReferralDashboard();
 }
 render();init();
 })();
