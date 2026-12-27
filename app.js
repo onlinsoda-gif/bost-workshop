@@ -172,12 +172,6 @@ else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p>
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
 else if(type==='loyalty'){
  title='سطح امتیاز';
- const loyaltyRewards=[
-  {name:'بریک تیل',points:40,icon:'🛑'},
-  {name:'شستشوی رایگان موتر',points:100,icon:'🚘'},
-  {name:'موتر چکینگ',points:200,icon:'🔧'},
-  {name:'موبایل سامسونگ B310E',points:300,icon:'📱'}
- ];
  html=`<section class="loyalty-area" dir="rtl">
   <div class="quick-note loyalty-intro">
    <h3>باشگاه مشتریان بست ورکشاپ</h3>
@@ -187,14 +181,7 @@ else if(type==='loyalty'){
   <div class="loyalty-rewards">
    <h3 class="loyalty-heading">جوایز و امتیازها</h3>
    <div class="loyalty-current"><span>امتیاز فعلی شما</span><strong>۰ امتیاز</strong></div>
-   ${loyaltyRewards.map(reward=>`<article class="loyalty-reward-card">
-    <div class="loyalty-reward-top">
-     <div class="loyalty-reward-name"><span class="loyalty-reward-icon">${reward.icon}</span><strong>${reward.name}</strong></div>
-     <span class="loyalty-lock" aria-label="قفل">🔒</span>
-    </div>
-    <div class="loyalty-reward-meta"><span>هدف: ${reward.points} امتیاز</span><span>۰٪</span></div>
-    <div class="loyalty-progress"><span style="width:0%"></span></div>
-   </article>`).join('')}
+   <div id="publicLoyaltyRewards" aria-live="polite"><p>در حال بارگذاری جایزه‌ها...</p></div>
   </div>
  </section>`;
 }
@@ -256,7 +243,36 @@ else if(type==='tips'){
 }
 else if(type==='complaints'){title=t('complaints');html=renderComplaintsPage();}
 else if(type==='tires'){title=t('tires');html=`<p>${t('tiresText')}</p>${listRecords('tires')}<button class="primary" onclick="addEntry('tires')">${t('addRecord')}</button>`}
-document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='warranty')loadPublicServices();if(type==='complaints')loadComplaints();panel.scrollIntoView({behavior:'smooth',block:'center'});}
+document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='warranty')loadPublicServices();if(type==='loyalty')loadPublicLoyaltyRewards();if(type==='complaints')loadComplaints();panel.scrollIntoView({behavior:'smooth',block:'center'});}
+
+
+async function loadPublicLoyaltyRewards(){
+ const target=document.getElementById('publicLoyaltyRewards');if(!target)return;
+ try{
+  if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase unavailable');
+  const client=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
+  const {data,error}=await client.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,is_active,sort_order').eq('is_active',true).order('sort_order').order('points_required');
+  if(error)throw error;
+  if(!data?.length){target.innerHTML=`<p>${lang==='ps'?'تر اوسه جایزه نه ده ثبت شوې.':lang==='en'?'No rewards have been published yet.':'هنوز جایزه‌ای برای نمایش ثبت نشده است.'}</p>`;return;}
+  const currentPoints=0;
+  target.innerHTML=data.map(reward=>{
+   const points=Math.max(1,Number(reward.points_required)||1);
+   const percent=Math.max(0,Math.min(100,Math.round(currentPoints/points*100)));
+   const name=lang==='ps'?(reward.title_ps||reward.title_fa):(reward.title_fa||reward.title_ps);
+   return `<article class="loyalty-reward-card">
+    <div class="loyalty-reward-top">
+     <div class="loyalty-reward-name">${reward.image_url?`<img class="loyalty-reward-icon" src="${String(reward.image_url).replace(/["<>]/g,'')}" alt="">`:'<span class="loyalty-reward-icon">🎁</span>'}<strong>${String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong></div>
+     <span class="loyalty-lock" aria-label="قفل">🔒</span>
+    </div>
+    <div class="loyalty-reward-meta"><span>${lang==='ps'?'اړین امتیاز:':lang==='en'?'Required:':'هدف:'} ${points.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')} ${lang==='en'?'points':'امتیاز'}</span><span>${percent}٪</span></div>
+    <div class="loyalty-progress"><span style="width:${percent}%"></span></div>
+   </article>`;
+  }).join('');
+ }catch(error){
+  target.innerHTML=`<p>${lang==='ps'?'د جایزو په پورته کولو کې ستونزه رامنځته شوه.':lang==='en'?'Could not load rewards.':'بارگذاری جایزه‌ها انجام نشد.'}</p>`;
+  console.error('Public loyalty rewards:',error);
+ }
+}
 
 async function loadPublicServices(){
  const target=document.getElementById('publicServicesList');if(!target)return;

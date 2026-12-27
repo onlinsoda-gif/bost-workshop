@@ -25,6 +25,7 @@ function setTab(name){
  const tabs=document.querySelector('.admin-tabs');if(tabs)tabs.hidden=true;
 }
 function openAdminModule(name){
+ if(name==='rewards'){window.location.href='loyalty-rewards-admin.html';return;}
  const available=['users','roles','permissions','services','wheel','complaints'];
  if(name==='posts'){window.location.href='posts.html';return;}
  if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}

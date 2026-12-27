@@ -1432,6 +1432,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 .loyalty-reward-name{justify-content:flex-start;min-width:0}
 .loyalty-reward-name strong{font-size:14px;color:#263142}
 .loyalty-reward-icon{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#fff4e5;font-size:19px;flex:none}
+.loyalty-reward-name img.loyalty-reward-icon{display:block;object-fit:cover;background:#f4f6f8}
 .loyalty-lock{font-size:18px;filter:grayscale(1);opacity:.65}
 .loyalty-reward-meta{margin-top:11px;color:#777;font-size:12px}
 .loyalty-progress{height:8px;margin-top:7px;border-radius:20px;background:#ededed;overflow:hidden}
