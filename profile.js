@@ -9,8 +9,8 @@ const W={
 let lang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';
 if(!W[lang])lang='fa';
 let user=null,profile=null,failed='',photo=null,photoDirty=false,note='',noteErr=false,saving=false;
-const editing={name:false,phone:false,email:false};
-const anyEdit=()=>photoDirty||editing.name||editing.phone||editing.email;
+const editing={name:false};
+const anyEdit=()=>photoDirty||editing.name;
 const db=(window.supabase&&window.BOST_SUPABASE_URL&&window.BOST_SUPABASE_ANON_KEY)?window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY):null;
 const ascii=v=>String(v||'').replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
 const cur=()=>{const m=user?.user_metadata||{};return{name:String(profile?.full_name||m.full_name||m.name||'').trim(),phone:String(profile?.phone||m.phone||'').trim(),photo:profile?.photo_data_url||null};};
@@ -39,23 +39,20 @@ function render(){
  set('pfName',c.name||w.none);set('pfRole',profile?.role==='admin'?w.admin:w.user);
  setAvatar(photoDirty?photo:c.photo,c.name);
  set('vName',c.name||w.none);set('vPhone',c.phone||w.none);set('vEmail',user.email||w.none);
- for(const [f,K] of [['name','Name'],['phone','Phone'],['email','Email']]){
-  $('v'+K).hidden=editing[f];$('in'+K).hidden=!editing[f];
-  const pen=document.querySelector('[data-pen="'+f+'"]');pen.setAttribute('aria-pressed',editing[f]?'true':'false');
- }
+ $('vName').hidden=editing.name;$('inName').hidden=!editing.name;
+ document.querySelector('[data-pen="name"]').setAttribute('aria-pressed',editing.name?'true':'false');
  card.hidden=false;$('photoPen').hidden=false;$('logoutBtn').hidden=false;
  $('saveBtn').hidden=!anyEdit();$('saveBtn').disabled=saving;
  if(!msg.hidden&&note){msg.textContent=note;}else msg.hidden=true;
 }
-function togglePen(f){
+function togglePen(){
  if(saving||!user)return;
- const K={name:'Name',phone:'Phone',email:'Email'}[f],c=cur();
- editing[f]=!editing[f];say('');
- if(editing[f]){$('in'+K).value=f==='name'?c.name:f==='phone'?c.phone:(user.email||'');}
+ editing.name=!editing.name;say('');
+ if(editing.name)$('inName').value=cur().name;
  render();
- if(editing[f])$('in'+K).focus();
+ if(editing.name)$('inName').focus();
 }
-document.querySelectorAll('[data-pen]').forEach(b=>b.addEventListener('click',()=>togglePen(b.dataset.pen)));
+document.querySelector('[data-pen="name"]').addEventListener('click',togglePen);
 function readPhoto(file){return new Promise((res,rej)=>{
  if(!file||!/^image\//.test(file.type))return rej(new Error('type'));
  const fr=new FileReader();
@@ -72,22 +69,17 @@ $('saveBtn').addEventListener('click',async()=>{
  if(saving)return; // one save at a time, so a second tap cannot send the same data twice
  const w=W[lang],c=cur();
  const name=editing.name?$('inName').value.trim():c.name;
- const phone=editing.phone?ascii($('inPhone').value).replace(/\D/g,''):ascii(c.phone).replace(/\D/g,'');
- const email=editing.email?$('inEmail').value.trim().toLowerCase():(user.email||'').toLowerCase();
+ const phone=ascii(c.phone).replace(/\D/g,''); // phone and email are read-only here
  if(name.length<2)return say(w.nameErr,true);
- if(phone.length!==10)return say(w.phoneErr,true);
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return say(w.emailErr,true);
  const photoOut=photoDirty?photo:c.photo;
  saving=true;say('');render();
  try{
-  let emailChanged=false;
-  if(name!==c.name||phone!==c.phone){const {error}=await db.auth.updateUser({data:{full_name:name,phone}});if(error)throw error;}
+  if(name!==c.name){const {error}=await db.auth.updateUser({data:{full_name:name}});if(error)throw error;}
   const {error:rpcError}=await db.rpc('update_my_profile',{p_full_name:name,p_phone:phone,p_photo:photoOut});
   if(rpcError)throw rpcError;
-  if(email!==(user.email||'').toLowerCase()){const {error}=await db.auth.updateUser({email});if(error)throw error;emailChanged=true;}
   const {data:{user:u}}=await db.auth.getUser();if(u)user=u;
-  profile={...(profile||{}),full_name:name,phone,photo_data_url:photoOut};
-  editing.name=editing.phone=editing.email=false;photoDirty=false;saving=false;say(emailChanged?w.emailSent:w.saved,false);render();
+  profile={...(profile||{}),full_name:name,photo_data_url:photoOut};
+  editing.name=false;photoDirty=false;saving=false;say(w.saved,false);render();
  }catch(err){
   saving=false;const t=String(err&&err.message?err.message:err);
   say(/duplicate|already|unique|registered/i.test(t)?w.dup:w.fail+t,true);render();
