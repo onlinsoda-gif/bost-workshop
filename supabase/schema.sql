@@ -1,10 +1,8 @@
 -- BOST WORKSHOP Supabase schema
-create sequence if not exists public.profiles_customer_code_seq;
 -- Phone is profile information only (10 local digits); Email/Password is the only sign-in method.
 -- The legacy photo_data_url column is retained if this schema was previously installed, but the app no longer uses it.
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  customer_code bigint not null unique default nextval('public.profiles_customer_code_seq'),
   phone text unique not null,
   full_name text not null default '',
   email text,
@@ -14,8 +12,6 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
-alter sequence public.profiles_customer_code_seq owned by public.profiles.customer_code;
 
 -- Add the language preference to existing installations as well.
 alter table public.profiles
