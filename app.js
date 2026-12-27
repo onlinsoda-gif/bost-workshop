@@ -296,12 +296,14 @@ async function loadPublicLoyaltyRewards(){
   const pointsLabel=lang==='en'?'points':'امتیاز';
   const pointsNode=document.getElementById('loyaltyCurrentPoints');
   if(pointsNode) pointsNode.textContent=currentPoints.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')+' '+pointsLabel;
-  target.innerHTML=data.map(reward=>{
+  target.innerHTML=data.map((reward,index)=>{
+   const displayOrder=Number(reward.sort_order)>0?Number(reward.sort_order):index+1;
    const points=Math.max(1,Number(reward.points_required)||1);
    const percent=Math.max(0,Math.min(100,Math.round(currentPoints/points*100)));
    const name=lang==='ps'?(reward.title_ps||reward.title_fa):(reward.title_fa||reward.title_ps);
    return `<article class="loyalty-reward-card">
     <div class="loyalty-reward-top">
+     <span class="loyalty-reward-order">${displayOrder}</span>
      <div class="loyalty-reward-name">${reward.image_url?`<img class="loyalty-reward-icon" src="${String(reward.image_url).replace(/["<>]/g,'')}" alt="">`:'<span class="loyalty-reward-icon">🎁</span>'}<strong>${String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong></div>
      <span class="loyalty-lock" aria-label="قفل">🔒</span>
     </div>

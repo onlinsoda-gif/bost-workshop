@@ -9,7 +9,7 @@ const bucket='loyalty-reward-images';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(message,error=false){status.textContent=message;status.classList.toggle('error',error);}
 function resetForm(){
- form.reset();form.elements.id.value='';form.elements.is_active.checked=true;
+ form.reset();form.elements.id.value='';form.elements.is_active.checked=true;form.elements.sort_order.value='1';
  currentImageUrl='';currentImagePath='';selectedFile=null;fileInput.value='';
  preview.removeAttribute('src');$('rewardSubmit').textContent='ذخیره جایزه';say('');
 }
@@ -28,8 +28,10 @@ async function loadRewards(){
   await ownerCheck();
   const {data,error}=await db.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,image_path,is_active,sort_order').order('sort_order').order('points_required');
   if(error)throw error;
-  if(!data?.length){list.textContent='هنوز جایزه‌ای ثبت نشده است.';return;}
-  list.innerHTML=data.map(item=>`<article class="ra-item">
+  if(!data?.length){list.textContent='هنوز جایزه‌ای ثبت نشده است.';if(!form.elements.id.value)form.elements.sort_order.value='1';return;}
+  if(!form.elements.id.value)form.elements.sort_order.value=String(Math.max(0,...data.map(x=>Number(x.sort_order)||0))+1);
+  list.innerHTML=data.map((item,index)=>`<article class="ra-item">
+   <span class="ra-order" aria-label="ترتیب نمایش">${Number(item.sort_order)>0?Number(item.sort_order):index+1}</span>
    ${item.image_url?`<img src="${esc(item.image_url)}" alt="">`:'<div class="ra-preview"></div>'}
    <div><strong>${esc(item.title_fa)}</strong><small>${esc(item.title_ps)} · ${Number(item.points_required).toLocaleString('fa-IR')} امتیاز</small><span class="ra-state ${item.is_active?'':'off'}">${item.is_active?'نمایش برای کاربران':'مخفی از کاربران'}</span></div>
    <div class="ra-item-actions"><button type="button" class="ra-edit" data-edit="${esc(item.id)}">ویرایش</button><button type="button" class="ra-delete" data-delete="${esc(item.id)}">حذف</button></div>
@@ -41,7 +43,7 @@ async function loadRewards(){
 function editReward(item){
  if(!item)return;
  form.elements.id.value=item.id;form.elements.title_fa.value=item.title_fa||'';
- form.elements.title_ps.value=item.title_ps||'';form.elements.points_required.value=item.points_required||'';
+ form.elements.title_ps.value=item.title_ps||'';form.elements.points_required.value=item.points_required||'';form.elements.sort_order.value=item.sort_order||1;
  form.elements.is_active.checked=!!item.is_active;
  currentImageUrl=item.image_url||'';currentImagePath=item.image_path||'';selectedFile=null;
  fileInput.value='';if(currentImageUrl)preview.src=currentImageUrl;else preview.removeAttribute('src');
@@ -64,8 +66,10 @@ form.addEventListener('submit',async event=>{
   await ownerCheck();
   const points=Number(form.elements.points_required.value);
   if(!Number.isInteger(points)||points<1)throw new Error('امتیاز لازم باید یک عدد صحیح بزرگ‌تر از صفر باشد.');
+  let sortOrder=Number(form.elements.sort_order.value);
+  if(!Number.isInteger(sortOrder)||sortOrder<1)throw new Error('شماره ترتیب نمایش باید عدد صحیح بزرگ‌تر از صفر باشد.');
   const image=await uploadImage();
-  const payload={title_fa:form.elements.title_fa.value.trim(),title_ps:form.elements.title_ps.value.trim(),points_required:points,image_url:image.image_url||null,image_path:image.image_path||null,is_active:form.elements.is_active.checked};
+  const payload={title_fa:form.elements.title_fa.value.trim(),title_ps:form.elements.title_ps.value.trim(),points_required:points,sort_order:sortOrder,image_url:image.image_url||null,image_path:image.image_path||null,is_active:form.elements.is_active.checked};
   if(!payload.title_fa||!payload.title_ps)throw new Error('عنوان جایزه را به هر دو زبان وارد کنید.');
   const id=form.elements.id.value;
   const result=id?await db.from('loyalty_rewards').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await db.from('loyalty_rewards').insert(payload);

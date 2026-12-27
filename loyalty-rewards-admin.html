@@ -25,13 +25,14 @@
 .ra-save{background:#ed8a13;color:#fff}.ra-reset{background:#edf1f5;color:#35465a}
 .ra-status{min-height:24px;color:#536579;margin:12px 0 0}.ra-status.error{color:#b42318}
 .ra-list{display:grid;gap:12px}
-.ra-item{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:13px;padding:12px;border:1px solid #e5e9ef;border-radius:15px}
+.ra-item{display:grid;grid-template-columns:34px 76px 1fr auto;align-items:center;gap:13px;padding:12px;border:1px solid #e5e9ef;border-radius:15px}
+.ra-order{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#fff1dc;color:#a95b08;font-weight:800}
 .ra-item img{width:76px;height:70px;object-fit:cover;border-radius:10px;background:#f2f4f7}
 .ra-item strong{display:block;color:#1b3049}.ra-item small{display:block;color:#687789;margin-top:5px}
 .ra-state{font-size:12px;padding:4px 8px;border-radius:20px;background:#e8f7ed;color:#19713b;display:inline-block;margin-top:6px}
 .ra-state.off{background:#f1f2f4;color:#697586}
 .ra-item-actions{display:flex;gap:6px;flex-wrap:wrap}.ra-edit{background:#eaf2ff;color:#174b8a}.ra-delete{background:#fff0ef;color:#a52a22}
-@media(max-width:600px){.ra-grid{grid-template-columns:1fr}.ra-item{grid-template-columns:60px 1fr}.ra-item img{width:60px;height:60px}.ra-item-actions{grid-column:1/-1;justify-content:flex-end}.ra-card{padding:15px}}
+@media(max-width:600px){.ra-grid{grid-template-columns:1fr}.ra-item{grid-template-columns:30px 60px 1fr}.ra-item img{width:60px;height:60px}.ra-item-actions{grid-column:1/-1;justify-content:flex-end}.ra-card{padding:15px}}
 </style>
 </head>
 <body>
@@ -53,6 +54,9 @@
     </label>
     <label class="ra-field">امتیاز لازم
      <input name="points_required" type="number" min="1" step="1" required placeholder="مثلاً ۱۰۰">
+    </label>
+    <label class="ra-field">شماره ترتیب نمایش
+     <input name="sort_order" type="number" min="1" step="1" required value="1" placeholder="مثلاً ۱">
     </label>
     <div class="ra-field">
      <span>عکس جایزه</span>
