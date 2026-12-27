@@ -170,7 +170,34 @@ else if(type==='health'){title=t('health');html=`<div class="checklist">${t('che
 else if(type==='reminders'){title=t('reminders');html=renderNotificationManager();}
 else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p><div id="publicServicesList" class="public-services-grid"><p>${lang==='en'?'Loading services...':lang==='ps'?'خدمتونه بارېږي...':'در حال بارگذاری خدمات...'}</p></div>`}
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
-else if(type==='loyalty'){title='سطح امتیاز';html=`<div class="quick-note"><h3>باشگاه مشتریان بست ورکشاپ</h3><p>امتیاز و سطح وفاداری شما در این بخش نمایش داده می‌شود.</p><p>هنوز امتیازی برای نمایش ثبت نشده است.</p></div>`}
+else if(type==='loyalty'){
+ title='سطح امتیاز';
+ const loyaltyRewards=[
+  {name:'بریک تیل',points:40,icon:'🛑'},
+  {name:'شستشوی رایگان موتر',points:100,icon:'🚘'},
+  {name:'موتر چکینگ',points:200,icon:'🔧'},
+  {name:'موبایل سامسونگ B310E',points:300,icon:'📱'}
+ ];
+ html=`<section class="loyalty-area" dir="rtl">
+  <div class="quick-note loyalty-intro">
+   <h3>باشگاه مشتریان بست ورکشاپ</h3>
+   <p>امتیاز و سطح وفاداری شما در این بخش نمایش داده می‌شود.</p>
+   <p>هنوز امتیازی برای نمایش ثبت نشده است.</p>
+  </div>
+  <div class="loyalty-rewards">
+   <h3 class="loyalty-heading">جوایز و امتیازها</h3>
+   <div class="loyalty-current"><span>امتیاز فعلی شما</span><strong>۰ امتیاز</strong></div>
+   ${loyaltyRewards.map(reward=>`<article class="loyalty-reward-card">
+    <div class="loyalty-reward-top">
+     <div class="loyalty-reward-name"><span class="loyalty-reward-icon">${reward.icon}</span><strong>${reward.name}</strong></div>
+     <span class="loyalty-lock" aria-label="قفل">🔒</span>
+    </div>
+    <div class="loyalty-reward-meta"><span>هدف: ${reward.points} امتیاز</span><span>۰٪</span></div>
+    <div class="loyalty-progress"><span style="width:0%"></span></div>
+   </article>`).join('')}
+  </div>
+ </section>`;
+}
 else if(type==='lights'){title=t('lights');html=`<div class="quick-note"><p>${t('lightsDesc')}</p></div>`}
 else if(type==='resale'){title=t('resale');html=`<p>${t('resaleText')}</p>${listRecords('history')}`}
 else if(type==='tips'){
