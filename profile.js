@@ -2,9 +2,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const W={
- fa:{back:'‹ بازگشت',title:'پروفایل',name:'نام',phone:'شماره تلفن',phoneF:'شماره تلفن (۱۰ رقم)',email:'آدرس ایمیل',home:'صفحه اصلی',logout:'خروج از حساب',user:'مشتری ورکشاپ',admin:'مدیر ورکشاپ',loading:'در حال بارگذاری...',login:'برای دیدن پروفایل ابتدا وارد حساب خود شوید.',loginLink:'رفتن به صفحه ورود',none:'ثبت نشده',error:'پروفایل بارگذاری نشد: ',edit:'ویرایش پروفایل',editShort:'ویرایش',save:'ذخیره مشخصات',saving:'در حال ذخیره...',cancel:'انصراف',photo:'تغییر عکس',removePhoto:'حذف عکس',saved:'مشخصات ذخیره شد.',emailSent:'مشخصات ذخیره شد. برای تغییر ایمیل، لینک تأیید به ایمیل جدید فرستاده شد؛ بعد از تأیید تغییر می‌کند.',nameErr:'نام را درست وارد کنید.',phoneErr:'شماره تلفن باید دقیقاً ۱۰ رقم باشد.',emailErr:'لطفاً یک ایمیل معتبر وارد کنید.',photoErr:'این فایل عکس معتبر نیست.',dup:'این شماره یا ایمیل قبلاً ثبت شده است.',fail:'ذخیره نشد: '},
- ps:{back:'‹ بیرته',title:'پروفایل',name:'نوم',phone:'د تلیفون شمېره',phoneF:'د تلیفون شمېره (۱۰ عدده)',email:'د بریښنالیک پته',home:'اصلي پاڼه',logout:'له حسابه وتل',user:'د ورکشاپ پیرودونکی',admin:'د ورکشاپ مدیر',loading:'بارېږي...',login:'د پروفایل د لیدو لپاره لومړی خپل حساب ته ننوځئ.',loginLink:'د ننوتلو پاڼې ته تلل',none:'نه دی ثبت',error:'پروفایل ونه بارېد: ',edit:'پروفایل سمول',editShort:'سمول',save:'مشخصات خوندي کړئ',saving:'خوندي کېږي...',cancel:'لغوه',photo:'انځور بدلول',removePhoto:'انځور لرې کول',saved:'مشخصات خوندي شول.',emailSent:'مشخصات خوندي شول. د بریښنالیک د بدلولو لپاره نوي بریښنالیک ته د تایید لینک واستول شو.',nameErr:'نوم سم ولیکئ.',phoneErr:'د تلیفون شمېره باید دقیقا ۱۰ عدده وي.',emailErr:'مهرباني وکړئ سم بریښنالیک ولیکئ.',photoErr:'دا د انځور معتبر فایل نه دی.',dup:'دا شمېره یا بریښنالیک مخکې ثبت شوی.',fail:'خوندي نه شو: '},
- en:{back:'‹ Back',title:'Profile',name:'Name',phone:'Phone number',phoneF:'Phone number (10 digits)',email:'Email address',home:'Home',logout:'Sign out',user:'Workshop customer',admin:'Workshop admin',loading:'Loading...',login:'Please sign in first to see your profile.',loginLink:'Go to sign in',none:'Not set',error:'Could not load profile: ',edit:'Edit profile',editShort:'Edit',save:'Save details',saving:'Saving...',cancel:'Cancel',photo:'Change photo',removePhoto:'Remove photo',saved:'Details saved.',emailSent:'Details saved. A confirmation link was sent to the new email; it changes after you confirm.',nameErr:'Please enter a valid name.',phoneErr:'The phone number must be exactly 10 digits.',emailErr:'Please enter a valid email.',photoErr:'That file is not a valid image.',dup:'That phone number or email is already registered.',fail:'Could not save: '}
+ fa:{back:'‹ بازگشت',title:'پروفایل',name:'نام',customerId:'آیدی کد',phone:'شماره تلفن',phoneF:'شماره تلفن (۱۰ رقم)',email:'آدرس ایمیل',home:'صفحه اصلی',logout:'خروج از حساب',user:'مشتری ورکشاپ',admin:'مدیر ورکشاپ',loading:'در حال بارگذاری...',login:'برای دیدن پروفایل ابتدا وارد حساب خود شوید.',loginLink:'رفتن به صفحه ورود',none:'ثبت نشده',error:'پروفایل بارگذاری نشد: ',edit:'ویرایش پروفایل',editShort:'ویرایش',save:'ذخیره مشخصات',saving:'در حال ذخیره...',cancel:'انصراف',photo:'تغییر عکس',removePhoto:'حذف عکس',saved:'مشخصات ذخیره شد.',emailSent:'مشخصات ذخیره شد. برای تغییر ایمیل، لینک تأیید به ایمیل جدید فرستاده شد؛ بعد از تأیید تغییر می‌کند.',nameErr:'نام را درست وارد کنید.',phoneErr:'شماره تلفن باید دقیقاً ۱۰ رقم باشد.',emailErr:'لطفاً یک ایمیل معتبر وارد کنید.',photoErr:'این فایل عکس معتبر نیست.',dup:'این شماره یا ایمیل قبلاً ثبت شده است.',fail:'ذخیره نشد: '},
+ ps:{back:'‹ بیرته',title:'پروفایل',name:'نوم',customerId:'د پېژندنې کوډ',phone:'د تلیفون شمېره',phoneF:'د تلیفون شمېره (۱۰ عدده)',email:'د بریښنالیک پته',home:'اصلي پاڼه',logout:'له حسابه وتل',user:'د ورکشاپ پیرودونکی',admin:'د ورکشاپ مدیر',loading:'بارېږي...',login:'د پروفایل د لیدو لپاره لومړی خپل حساب ته ننوځئ.',loginLink:'د ننوتلو پاڼې ته تلل',none:'نه دی ثبت',error:'پروفایل ونه بارېد: ',edit:'پروفایل سمول',editShort:'سمول',save:'مشخصات خوندي کړئ',saving:'خوندي کېږي...',cancel:'لغوه',photo:'انځور بدلول',removePhoto:'انځور لرې کول',saved:'مشخصات خوندي شول.',emailSent:'مشخصات خوندي شول. د بریښنالیک د بدلولو لپاره نوي بریښنالیک ته د تایید لینک واستول شو.',nameErr:'نوم سم ولیکئ.',phoneErr:'د تلیفون شمېره باید دقیقا ۱۰ عدده وي.',emailErr:'مهرباني وکړئ سم بریښنالیک ولیکئ.',photoErr:'دا د انځور معتبر فایل نه دی.',dup:'دا شمېره یا بریښنالیک مخکې ثبت شوی.',fail:'خوندي نه شو: '},
+ en:{back:'‹ Back',title:'Profile',name:'Name',customerId:'Customer ID',phone:'Phone number',phoneF:'Phone number (10 digits)',email:'Email address',home:'Home',logout:'Sign out',user:'Workshop customer',admin:'Workshop admin',loading:'Loading...',login:'Please sign in first to see your profile.',loginLink:'Go to sign in',none:'Not set',error:'Could not load profile: ',edit:'Edit profile',editShort:'Edit',save:'Save details',saving:'Saving...',cancel:'Cancel',photo:'Change photo',removePhoto:'Remove photo',saved:'Details saved.',emailSent:'Details saved. A confirmation link was sent to the new email; it changes after you confirm.',nameErr:'Please enter a valid name.',phoneErr:'The phone number must be exactly 10 digits.',emailErr:'Please enter a valid email.',photoErr:'That file is not a valid image.',dup:'That phone number or email is already registered.',fail:'Could not save: '}
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';
 if(!W[lang])lang='fa';
@@ -26,7 +26,7 @@ function render(){
  document.title=w.title+' | BOST WORKSHOP';$('pfLanguage').value=lang;
  const set=(id,t)=>{$(id).textContent=t;};
  set('backLink',w.back);set('homeBtn',w.home);set('logoutBtn',w.logout);set('saveBtn',saving?w.saving:w.save);
- set('lName',w.name);set('lPhone',w.phone);set('lEmail',w.email);
+ set('lName',w.name);set('lPhone',w.phone);set('lEmail',w.email);set('lCustomerId',w.customerId);
  $('photoPen').setAttribute('aria-label',w.photo);document.querySelectorAll('.pf-pen').forEach(b=>b.setAttribute('aria-label',w.editShort));
  const msg=$('pfMsg'),card=$('pfCard');
  if(failed){say(w.error+failed,true);card.hidden=true;return;}
@@ -38,7 +38,7 @@ function render(){
  const c=cur();
  set('pfName',c.name||w.none);set('pfRole',profile?.role==='admin'?w.admin:w.user);
  setAvatar(photoDirty?photo:c.photo,c.name);
- set('vName',c.name||w.none);set('vPhone',c.phone||w.none);set('vEmail',user.email||w.none);
+ set('vName',c.name||w.none);set('vPhone',c.phone||w.none);set('vEmail',user.email||w.none);set('vCustomerId',profile?.customer_code==null?'—':String(profile.customer_code));
  for(const [f,K] of [['name','Name'],['phone','Phone'],['email','Email']]){
   $('v'+K).hidden=editing[f];$('in'+K).hidden=!editing[f];
   const pen=document.querySelector('[data-pen="'+f+'"]');pen.setAttribute('aria-pressed',editing[f]?'true':'false');
@@ -95,39 +95,6 @@ $('saveBtn').addEventListener('click',async()=>{
 });
 $('pfLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);localStorage.setItem('bostAuthLanguage',lang);render();});
 $('logoutBtn').addEventListener('click',async()=>{try{await db.auth.signOut();}catch(e){}location.href='index.html';});
-// Referral dashboard: the database owns attribution and reward eligibility.
-let referralRows=[], referralFilter='all', referralLink='';
-const faNum=n=>String(n??0).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
-function renderReferralList(){
- const host=$('referralList'); if(!host)return; host.replaceChildren();
- const rows=referralRows.filter(r=>referralFilter==='all'||(referralFilter==='used'?r.service_used:!r.service_used));
- $('refListTitle').textContent=referralFilter==='used'?'مشتریان استفاده‌کننده از خدمات':referralFilter==='unused'?'مشتریان هنوز استفاده‌نکرده':'فهرست مشتریان دعوت‌شده';
- if(!rows.length){const empty=document.createElement('p');empty.className='referral-empty';empty.textContent='موردی برای نمایش وجود ندارد.';host.append(empty);return;}
- rows.forEach(r=>{const card=document.createElement('article');card.className='referral-person '+(r.service_used?'used':'unused');const head=document.createElement('div');head.className='referral-person-head';const name=document.createElement('strong');name.textContent=r.full_name||'بدون نام';const status=document.createElement('span');status.className='status';status.textContent=r.service_used?'استفاده کرده':'استفاده نکرده';head.append(name,status);const phone=document.createElement('div');phone.className='phone';phone.dir='ltr';phone.textContent=r.phone||'شماره ثبت نشده';card.append(head,phone);host.append(card);});
-}
-async function loadReferralDashboard(){
- const panel=$('referralPanel'); if(!panel||!db||!user)return;
- try{
-  const {data,error}=await db.rpc('get_my_referrals'); if(error)throw error;
-  const result=data||{}; referralRows=Array.isArray(result.customers)?result.customers:[];
-  const code=result.referral_code||profile?.referral_code;
-  if(!code)throw new Error('کد دعوت برای حساب شما ساخته نشده است.');
-  referralLink=new URL('index.html?ref='+encodeURIComponent(code),location.href).href;
-  $('referralUrl').textContent=referralLink;
-  $('refTotal').textContent=faNum(referralRows.length);
-  const used=referralRows.filter(x=>x.service_used).length;
-  $('refUsed').textContent=faNum(used);$('refUnused').textContent=faNum(referralRows.length-used);$('refUsedPoints').textContent=faNum(used*10)+' امتیاز مراجعه';$('refPoints').textContent=faNum(result.points_total||0);
-  $('referralQr').replaceChildren();
-  if(window.QRCode)new QRCode($('referralQr'),{text:referralLink,width:180,height:180,colorDark:'#102a49',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
-  else $('referralQr').textContent='برای ساخت QR اتصال اینترنت لازم است.';
-  panel.hidden=false;renderReferralList();
- }catch(err){console.warn('Referral dashboard:',err);panel.hidden=false;$('referralList').textContent='اطلاعات دعوت‌ها بارگذاری نشد. ابتدا فایل SQL معرفی مشتری را در Supabase اجرا کنید.';}
-}
-document.querySelectorAll('[data-ref-filter]').forEach(b=>b.addEventListener('click',()=>{referralFilter=b.dataset.refFilter;renderReferralList();}));
-$('copyReferral')?.addEventListener('click',async()=>{if(!referralLink)return;try{await navigator.clipboard.writeText(referralLink);$('copyReferral').textContent='کپی شد';}catch(e){prompt('لینک دعوت را کپی کنید:',referralLink);}});
-$('shareReferral')?.addEventListener('click',async()=>{if(!referralLink)return;const data={title:'دعوت به بست ورکشاپ',text:'با لینک اختصاصی من به بست ورکشاپ بپیوندید:',url:referralLink};if(navigator.share){try{await navigator.share(data);}catch(e){}}else{try{await navigator.clipboard.writeText(referralLink);alert('لینک دعوت کپی شد.');}catch(e){prompt('لینک دعوت:',referralLink);}}});
-
-
 async function init(){
  say(W[lang].loading);
  if(db){
@@ -135,13 +102,13 @@ async function init(){
    const {data:{session}}=await db.auth.getSession();
    user=session?.user||null;
    if(user){
-    let r=await db.from('profiles').select('full_name,phone,role,photo_data_url').eq('id',user.id).maybeSingle();
+    let r=await db.from('profiles').select('full_name,phone,role,photo_data_url,customer_code').eq('id',user.id).maybeSingle();
     if(r.error)r=await db.from('profiles').select('full_name,phone,role').eq('id',user.id).maybeSingle();
     profile=r.data||null;
    }
   }catch(err){failed=err&&err.message?err.message:String(err);}
  }
- say('');render();if(user)await loadReferralDashboard();
+ say('');render();
 }
 render();init();
 })();
