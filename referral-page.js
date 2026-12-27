@@ -28,7 +28,8 @@ async function init(){
  $('usedCount').textContent=fa(used);
  $('unusedCount').textContent=fa(customers.length-used);
  const totalPoints=Number(result.points_total||0);
- $('usedPoints').textContent=fa(totalPoints)+' امتیاز کل';
+ const activeLang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';
+ $('usedPoints').textContent=fa(totalPoints)+(activeLang==='ps'?' ټولې نمرې':activeLang==='en'?' total points':' امتیاز کل');
  if(window.QRCode){$('refQr').innerHTML='';qr=new QRCode($('refQr'),{text:refLink,width:180,height:180,colorDark:'#102a49',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});}
  render();
 }

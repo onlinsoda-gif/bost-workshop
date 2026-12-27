@@ -5,6 +5,44 @@
   'use strict';
   const LANGS = ['fa','ps','en'];
   const STRINGS = {
+    'دعوت از دوستان':['ملګري راوبلئ','Invite friends'],
+    'لینک یا QR اختصاصی خود را برای دعوت دوستانتان به اشتراک بگذارید.':['خپل ځانګړی لینک یا QR د ملګرو د بلنې لپاره شریک کړئ.','Share your personal link or QR code to invite your friends.'],
+    'QR اختصاصی شما':['ستاسو ځانګړی QR','Your personal QR code'],
+    'با اسکن این کد، دوستتان از طریق لینک شما وارد اپلیکیشن می‌شود.':['د دې کوډ په سکین کولو سره، ستاسو ملګری ستاسو د لینک له لارې اپلېکېشن ته ننوځي.','Your friend can scan this code to open the app through your link.'],
+    'لینک اختصاصی دعوت شما':['ستاسو ځانګړی د بلنې لینک','Your personal invitation link'],
+    'در حال بارگذاری…':['بارېږي…','Loading…'],
+    'کپی':['کاپي','Copy'],
+    'اشتراک‌گذاری لینک':['لینک شریکول','Share link'],
+    'کل دعوت‌شدگان':['ټول بلل شوي کسان','Total invited'],
+    'استفاده از خدمات':['له خدمتونو ګټه اخیستنه','Used services'],
+    '۰ امتیاز':['۰ نمرې','0 points'],
+    'هنوز استفاده نکرده‌اند':['تر اوسه یې ګټه نه ده اخیستې','Not used yet'],
+    'فهرست مشتریان دعوت‌شده':['د بلل شویو پېرودونکو لېست','Invited customers list'],
+    'ثبت‌نام موفق هر دوست: ۱ امتیاز · اولین استفاده از خدمات: ۱۰ امتیاز برای دعوت‌کننده':['د هر ملګري بریالی نوم‌لیکنه: ۱ نمره · له خدمتونو لومړۍ ګټه اخیستنه: بلونکي ته ۱۰ نمرې','Each successful friend registration: 1 point · First service use: 10 points for the inviter'],
+    'بدون نام':['بې نومه','Unnamed'],
+    'استفاده کرده':['ګټه یې اخیستې','Used'],
+    'هنوز استفاده نکرده':['تر اوسه یې ګټه نه ده اخیستې','Not used yet'],
+    'شماره ثبت نشده':['شمېره نه ده ثبت شوې','No number registered'],
+    '۱۰ امتیاز برای شما':['ستاسو لپاره ۱۰ نمرې','10 points for you'],
+    'هنوز امتیاز خدمات ثبت نشده':['د خدمتونو نمرې لا نه دي ثبت شوې','Service points have not been recorded yet'],
+    'در این بخش هنوز مشتری‌ای ثبت نشده است.':['په دې برخه کې تر اوسه کوم پېرودونکی نه دی ثبت شوی.','No customers have been registered in this section yet.'],
+    'مشتریان استفاده‌کننده از خدمات':['هغه پېرودونکي چې خدمتونه یې کارولي','Customers who used services'],
+    'مشتریان هنوز استفاده‌نکرده':['هغه پېرودونکي چې لا یې ګټه نه ده اخیستې','Customers who have not used services yet'],
+    'اتصال به سامانه در دسترس نیست.':['له سیسټم سره اړیکه نشته.','System connection is unavailable.'],
+    'برای مشاهده لینک دعوت و فهرست مشتریان، ابتدا وارد حساب خود شوید.':['د بلنې لینک او د پېرودونکو لېست لیدلو لپاره، لومړی خپل حساب ته ننوځئ.','Sign in to your account to view your invitation link and customer list.'],
+    'ورود به حساب کاربری':['حساب ته ننوتل','Sign in'],
+    'اطلاعات دعوت بارگذاری نشد. ابتدا فایل‌های SQL راه‌اندازی دعوت را در Supabase اجرا کنید.':['د بلنې معلومات پورته نه شول. لومړی په Supabase کې د بلنې د تنظیم SQL فایلونه اجرا کړئ.','Invitation data could not be loaded. First run the referral setup SQL files in Supabase.'],
+    'کد دعوت برای حساب شما ساخته نشده است.':['ستاسو حساب ته د بلنې کوډ نه دی جوړ شوی.','An invitation code has not been created for your account.'],
+    'لینک اختصاصی کپی شد.':['ځانګړی لینک کاپي شو.','Personal link copied.'],
+    'لینک دعوت را کپی کنید:':['د بلنې لینک کاپي کړئ:','Copy the invitation link:'],
+    'با لینک اختصاصی من وارد بست ورکشاپ شوید.':['زما د ځانګړي لینک له لارې بست ورکشاپ ته ننوځئ.','Join Bost Workshop using my personal link.'],
+    'لینک دعوت کپی شد.':['د بلنې لینک کاپي شو.','Invitation link copied.'],
+    'اشتراک‌گذاری انجام نشد.':['شریکول ترسره نه شول.','Sharing failed.'],
+    'خطا در بارگذاری اطلاعات دعوت.':['د بلنې معلوماتو په پورته کولو کې تېروتنه.','Error loading invitation information.'],
+    'بازگشت':['بېرته','Back'],
+    'خانه':['کور','Home'],
+    'سطح امتیاز':['د امتیاز کچه','Points level'],
+    'دعوت دوستان':['ملګري راوبلئ','Invite friends'],
     '← بازگشت به صفحه اصلی':['← بېرته اصلي پاڼې ته','← Back to home'],
     '→ بازگشت به صفحه اصلی':['→ بېرته اصلي پاڼې ته','→ Back to home'],
     'بازگشت به صفحه اصلی':['اصلي پاڼې ته بېرته ستنېدل','Back to home'],
@@ -175,6 +213,7 @@
     if (broadcastPage) document.dispatchEvent(new CustomEvent('bost-language-change',{detail:{language:lang,fromSiteLayer:true}}));
   }
   function addSelector() {
+    if (document.body?.classList.contains('ref-page')) return;
     const existing = document.querySelector('#languageTrigger,#postsLanguage,#pfLanguage,#authLanguage');
     if(existing) return;
     const wrap=document.createElement('label'); wrap.className='bost-global-language';
