@@ -180,7 +180,7 @@ else if(type==='loyalty'){
   </div>
   <div class="loyalty-rewards">
    <h3 class="loyalty-heading">جوایز و امتیازها</h3>
-   <div class="loyalty-current"><span>امتیاز فعلی شما</span><strong>۰ امتیاز</strong></div>
+   <div class="loyalty-current"><span>امتیاز فعلی شما</span><strong id="loyaltyCurrentPoints">در حال بارگذاری...</strong></div>
    <div id="publicLoyaltyRewards" aria-live="polite"><p>در حال بارگذاری جایزه‌ها...</p></div>
   </div>
  </section>`;
@@ -254,7 +254,12 @@ async function loadPublicLoyaltyRewards(){
   const {data,error}=await client.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,is_active,sort_order').eq('is_active',true).order('sort_order').order('points_required');
   if(error)throw error;
   if(!data?.length){target.innerHTML=`<p>${lang==='ps'?'تر اوسه جایزه نه ده ثبت شوې.':lang==='en'?'No rewards have been published yet.':'هنوز جایزه‌ای برای نمایش ثبت نشده است.'}</p>`;return;}
-  const currentPoints=0;
+  let currentPoints=0;
+  const {data:pointsValue,error:pointsError}=await client.rpc('get_my_referral_points');
+  if(!pointsError) currentPoints=Math.max(0,Number(pointsValue)||0);
+  const pointsLabel=lang==='en'?'points':'امتیاز';
+  const pointsNode=document.getElementById('loyaltyCurrentPoints');
+  if(pointsNode) pointsNode.textContent=currentPoints.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')+' '+pointsLabel;
   target.innerHTML=data.map(reward=>{
    const points=Math.max(1,Number(reward.points_required)||1);
    const percent=Math.max(0,Math.min(100,Math.round(currentPoints/points*100)));
