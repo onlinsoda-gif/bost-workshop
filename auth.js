@@ -31,7 +31,7 @@ function setLang(){
  $('authLanguageLabel').textContent=tr('language');
  document.querySelectorAll('[data-auth]').forEach(e=>e.textContent=tr(e.dataset.auth));
  const set=(form,field,key)=>{const el=form?.querySelector(`[name="${field}"]`);if(el&&T[lang][key])el.placeholder=tr(key);};
- set(registerForm,'fullName','namePlaceholder');set(registerForm,'phone','phonePlaceholder');set(registerForm,'email','emailPlaceholder');set(registerForm,'referral','referralPlaceholder');set(loginForm,'identifier','loginIdentifierPlaceholder');
+ set(registerForm,'fullName','namePlaceholder');set(registerForm,'phone','phonePlaceholder');set(registerForm,'email','emailPlaceholder');set(loginForm,'identifier','loginIdentifierPlaceholder');
  $('authNote').textContent=tr('note');
 }
 function hideForms(){[registerForm,loginForm,recoveryForm,newPasswordForm].forEach(f=>f.hidden=true);}
@@ -91,13 +91,12 @@ phoneInput.addEventListener('input',()=>{
 });
 phoneInput.addEventListener('blur',()=>{if(phoneInput.value&&phoneInput.value.length!==10)setMessage(tr('phoneError'));});
 
-try{const refParam=new URLSearchParams(location.search).get('ref');if(refParam&&registerForm.elements.referral)registerForm.elements.referral.value=refParam.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);}catch(e){}
 registerForm.addEventListener('submit',async e=>{
  e.preventDefault();if(!client)return;setMessage('');
- const f=new FormData(registerForm),name=String(f.get('fullName')||'').trim(),phone=phoneValue(f.get('phone')),email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),referral=String(f.get('referral')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+ const f=new FormData(registerForm),name=String(f.get('fullName')||'').trim(),phone=phoneValue(f.get('phone')),email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||'');
  if(name.length<2)return setMessage(tr('nameError'));if(!phone)return setMessage(tr('phoneError'));if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return setMessage(tr('emailError'));if(password.length<8)return setMessage(tr('passwordError'));if(password!==String(f.get('confirmPassword')||''))return setMessage(tr('passwordMismatch'));
  try{
-  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name,phone,preferred_language:lang,referral_code:referral}}});
+  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name,phone,preferred_language:lang}}});
   if(error)throw error;
   if(data.session){setMessage(tr('success'),false);await afterLogin(data.user);}
   else setMessage(tr('confirmStillOn')); 
