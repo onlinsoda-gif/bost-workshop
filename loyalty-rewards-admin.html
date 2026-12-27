@@ -32,7 +32,32 @@
 .ra-state{font-size:12px;padding:4px 8px;border-radius:20px;background:#e8f7ed;color:#19713b;display:inline-block;margin-top:6px}
 .ra-state.off{background:#f1f2f4;color:#697586}
 .ra-item-actions{display:flex;gap:6px;flex-wrap:wrap}.ra-edit{background:#eaf2ff;color:#174b8a}.ra-delete{background:#fff0ef;color:#a52a22}
-@media(max-width:600px){.ra-grid{grid-template-columns:1fr}.ra-item{grid-template-columns:30px 60px 1fr}.ra-item img{width:60px;height:60px}.ra-item-actions{grid-column:1/-1;justify-content:flex-end}.ra-card{padding:15px}}
+@media(max-width:700px){
+.ra-grid{grid-template-columns:minmax(0,1fr)}
+.ra-item{
+ position:relative;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 76px;
+ grid-template-areas:"details image" "actions actions";
+ align-items:start;
+ gap:12px;
+ padding:52px 12px 14px;
+ min-width:0;
+}
+.ra-item>.ra-order{position:absolute;top:12px;left:12px;width:30px;height:30px}
+.ra-item>img{grid-area:image;width:76px;height:76px;max-width:100%;object-fit:cover}
+.ra-item>.ra-preview{grid-area:image;width:76px;height:76px}
+.ra-item>div:not(.ra-item-actions){grid-area:details;min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.8}
+.ra-item strong{font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.ra-item small{font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.ra-state{white-space:normal;max-width:100%;line-height:1.7}
+.ra-item-actions{grid-area:actions;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px;min-width:0}
+.ra-item-actions button{min-height:44px}
+.ra-card{padding:15px}
+}
+.ra-item,.ra-item *{box-sizing:border-box}
+.ra-list{min-width:0}
+
 </style>
 </head>
 <body>
