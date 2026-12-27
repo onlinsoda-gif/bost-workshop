@@ -26,12 +26,12 @@ async function loadRewards(){
  list.textContent='در حال بارگذاری جایزه‌ها...';
  try{
   await ownerCheck();
-  const {data,error}=await db.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,image_path,is_active,sort_order').order('sort_order').order('points_required');
+  const {data,error}=await db.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,image_path,is_active,sort_order').order('sort_order',{ascending:true}).order('points_required',{ascending:true});
   if(error)throw error;
   if(!data?.length){list.textContent='هنوز جایزه‌ای ثبت نشده است.';if(!form.elements.id.value)form.elements.sort_order.value='1';return;}
   if(!form.elements.id.value)form.elements.sort_order.value=String(Math.max(0,...data.map(x=>Number(x.sort_order)||0))+1);
   list.innerHTML=data.map((item,index)=>`<article class="ra-item">
-   <span class="ra-order" aria-label="ترتیب نمایش">${index+1}</span>
+   <span class="ra-order" aria-label="ترتیب نمایش">${(Number(item.sort_order)||index+1).toLocaleString('fa-IR')}</span>
    ${item.image_url?`<img src="${esc(item.image_url)}" alt="">`:'<div class="ra-preview"></div>'}
    <div><strong>${esc(item.title_fa)}</strong><small>${esc(item.title_ps)} · ${Number(item.points_required).toLocaleString('fa-IR')} امتیاز</small><span class="ra-state ${item.is_active?'':'off'}">${item.is_active?'نمایش برای کاربران':'مخفی از کاربران'}</span></div>
    <div class="ra-item-actions"><button type="button" class="ra-edit" data-edit="${esc(item.id)}">ویرایش</button><button type="button" class="ra-delete" data-delete="${esc(item.id)}">حذف</button></div>

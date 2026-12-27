@@ -287,7 +287,7 @@ async function loadPublicLoyaltyRewards(){
  try{
   if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase unavailable');
   const client=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
-  const {data,error}=await client.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,is_active,sort_order').eq('is_active',true).order('sort_order').order('points_required');
+  const {data,error}=await client.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url,is_active,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).order('points_required',{ascending:true});
   if(error)throw error;
   if(!data?.length){target.innerHTML=`<p>${lang==='ps'?'تر اوسه جایزه نه ده ثبت شوې.':lang==='en'?'No rewards have been published yet.':'هنوز جایزه‌ای برای نمایش ثبت نشده است.'}</p>`;return;}
   let currentPoints=0;
@@ -297,7 +297,7 @@ async function loadPublicLoyaltyRewards(){
   const pointsNode=document.getElementById('loyaltyCurrentPoints');
   if(pointsNode) pointsNode.textContent=currentPoints.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')+' '+pointsLabel;
   target.innerHTML=data.map((reward,index)=>{
-   const displayOrder=index+1;
+   const displayOrder=(Number(reward.sort_order)||index+1).toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR');
    const points=Math.max(1,Number(reward.points_required)||1);
    const percent=Math.max(0,Math.min(100,Math.round(currentPoints/points*100)));
    const name=lang==='ps'?(reward.title_ps||reward.title_fa):(reward.title_fa||reward.title_ps);
