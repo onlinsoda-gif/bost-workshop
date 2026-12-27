@@ -76,7 +76,8 @@ if(!Array.isArray(vehicles)){vehicles=[];let oldV=null,oldChk=null;try{oldV=JSON
 vehicles.forEach(v=>{if(!v.checklist)v.checklist={first:'',items:{}};});
 let vehicle=vehicles.find(v=>v.id===localStorage.getItem('bostActiveVehicle'))||vehicles[0]||null;let records=JSON.parse(localStorage.getItem('bostRecords')||'[]');let expenseEditingId=null;records.forEach((r,i)=>{if(r.type==='expenses'&&!r.id)r.id=`legacy-expense-${i}-${Date.now()}`;});let oilReminder=localStorage.getItem('bostOil')||'';let currentMileage=vehicle?(vehicle.km||''):(localStorage.getItem('bostCurrentMileage')||'');let nextOilMileage=vehicle?(vehicle.nextOil||''):(localStorage.getItem('bostNextOilMileage')||'');let serviceChecklist=vehicle?vehicle.checklist:JSON.parse(localStorage.getItem('bostServiceChecklist')||'{"first":"","items":{}}');let serviceChecklistExpanded=false;let activeServiceDetail=null;let scheduledNotifications=JSON.parse(localStorage.getItem('bostScheduledNotifications')||'[]');
 const serviceItems={fa:['مبلین موتور','فلتر مبلین','فلتر هوا و فلتر تیل','سیستم بریک و لیدرها','تیرها و فشار هوا','آب لیتر و سیستم خنک‌کننده','بطری و سیستم برق','مبلین گیربکس','جمپین‌ها و سیستم تعلیق','پنجبوت و لیکی مبلین و آب'],ps:['د انجن مبلین','د مبلین فلټر','د هوا فلټر او د مبلین فلټر','د بریک سیستم او لاینونه','ټایرونه او د هوا فشار','اوبه او د یخولو سیستم','بیټرۍ او برېښنا سیستم','د ګیربکس مبلین','شاکونه او د تعلیق سیستم','لیکونه: مبلین او اوبه'],en:['Engine oil','Oil filter','Air filter and fuel filter','Brake system and lines','Tires and air pressure','Coolant and cooling system','Battery and electrical system','Transmission oil','Shocks and suspension system','Leaks: oil and water']};
-function updateAppointmentWhatsAppLink(){
+let appointmentCustomerCodePromise=null;
+async function updateAppointmentWhatsAppLink(){
  const link=document.getElementById('appointmentFeature');
  if(!link)return;
  const current=lang||localStorage.getItem('bostPreferredLanguage')||'fa';
@@ -85,7 +86,30 @@ function updateAppointmentWhatsAppLink(){
   ps:'سلام، د خپل موټر د ترمیم لپاره د نوبت غوښتنه کوم.',
   en:'Hello, I would like to request an appointment for vehicle repair.'
  };
- const message=messages[current]||messages.fa;
+ let customerCode=null;
+ try{
+  if(!appointmentCustomerCodePromise){
+   appointmentCustomerCodePromise=(async()=>{
+    if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)return null;
+    const db=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
+    const {data:{user},error:userError}=await db.auth.getUser();
+    if(userError||!user)return null;
+    const {data,error}=await db.from('profiles').select('customer_code').eq('id',user.id).maybeSingle();
+    if(error)throw error;
+    return data?.customer_code==null?null:String(data.customer_code);
+   })();
+  }
+  customerCode=await appointmentCustomerCodePromise;
+ }catch(error){
+  console.warn('Appointment customer ID could not be loaded:',error);
+  appointmentCustomerCodePromise=null;
+ }
+ const idLines={
+  fa:customerCode?'شماره آیدی: '+customerCode:'',
+  ps:customerCode?'د پېژندنې شمېره: '+customerCode:'',
+  en:customerCode?'Customer ID: '+customerCode:''
+ };
+ const message=(messages[current]||messages.fa)+(idLines[current]?'\n'+idLines[current]:'');
  link.href='https://wa.me/93707610026?text='+encodeURIComponent(message);
 }
 function setLang(l){if(!['fa','ps','en'].includes(l))l='fa';lang=l;localStorage.setItem('bostPreferredLanguage',l);localStorage.setItem('bostAuthLanguage',l);updateAppointmentWhatsAppLink();document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';const breakingNewsText=document.getElementById('breakingNewsText');if(breakingNewsText)breakingNewsText.dir=l==='en'?'ltr':'rtl';document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));const langTrigger=document.getElementById('languageTrigger');if(langTrigger){langTrigger.innerHTML=(l==='en'?'English':l==='ps'?'پښتو':'دری')+' <span class=\"chevron\">⌄</span>';langTrigger.setAttribute('aria-expanded','false');}document.getElementById('languagePop')?.classList.add('hidden');document.getElementById('welcome').textContent=t('welcome');document.getElementById('subwelcome').textContent=t('subwelcome');const addressEl=document.getElementById('workshopAddress');if(addressEl)addressEl.textContent=t('workshopAddress');renderVehicle();if(activeServiceDetail!==null)showServiceDetail(activeServiceDetail);updateOilCountdown();const oilLabel=document.getElementById('oilCountdownLabel');if(oilLabel)oilLabel.textContent=serviceText('oilRemaining');if(document.getElementById('complaintList'))showPanel('complaints');document.dispatchEvent(new CustomEvent('bost-language-change',{detail:{language:l}}));}
