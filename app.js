@@ -171,33 +171,21 @@ else if(type==='reminders'){title=t('reminders');html=renderNotificationManager(
 else if(type==='warranty'){title=t('warranty');html=`<p>${t('warrantyDesc')}</p><div id="publicServicesList" class="public-services-grid"><p>${lang==='en'?'Loading services...':lang==='ps'?'خدمتونه بارېږي...':'در حال بارگذاری خدمات...'}</p></div>`}
 else if(type==='discounts'){title=t('discounts');html=`<p>${t('discountText')}</p><div class="quick-note">BOST WORKSHOP</div>`}
 else if(type==='loyalty'){
- title='سطح امتیاز';
- const loyaltyRewards=[
-  {name:'بریک تیل',points:40,icon:'🛑'},
-  {name:'شستشوی رایگان موتر',points:100,icon:'🚘'},
-  {name:'موتر چکینگ',points:200,icon:'🔧'},
-  {name:'موبایل سامسونگ B310E',points:300,icon:'📱'}
- ];
- html=`<section class="loyalty-area" dir="rtl">
+ title=lang==='en'?'Points level':lang==='ps'?'د امتیاز کچه':'سطح امتیاز';
+ const loading=lang==='en'?'Loading rewards...':lang==='ps'?'جایزې بارېږي...':'در حال بارگذاری جایزه‌ها...';
+ html=`<section class="loyalty-area" dir="${lang==='en'?'ltr':'rtl'}">
   <div class="quick-note loyalty-intro">
-   <h3>باشگاه مشتریان بست ورکشاپ</h3>
-   <p>امتیاز و سطح وفاداری شما در این بخش نمایش داده می‌شود.</p>
-   <p>هنوز امتیازی برای نمایش ثبت نشده است.</p>
+   <h3>${lang==='en'?'Bost Workshop Customer Club':lang==='ps'?'د بست ورکشاپ د پېرودونکو کلب':'باشگاه مشتریان بست ورکشاپ'}</h3>
+   <p>${lang==='en'?'Your points and loyalty level are shown here.':lang==='ps'?'ستاسو امتیازونه او د وفادارۍ کچه دلته ښودل کېږي.':'امتیاز و سطح وفاداری شما در این بخش نمایش داده می‌شود.'}</p>
   </div>
   <div class="loyalty-rewards">
-   <h3 class="loyalty-heading">جوایز و امتیازها</h3>
-   <div class="loyalty-current"><span>امتیاز فعلی شما</span><strong>۰ امتیاز</strong></div>
-   <div id="loyaltyRewardsLive">${loyaltyRewards.map(reward=>`<article class="loyalty-reward-card">
-    <div class="loyalty-reward-top">
-     <div class="loyalty-reward-name"><span class="loyalty-reward-icon">${reward.icon}</span><strong>${reward.name}</strong></div>
-     <span class="loyalty-lock" aria-label="قفل">🔒</span>
-    </div>
-    <div class="loyalty-reward-meta"><span>هدف: ${reward.points} امتیاز</span><span>۰٪</span></div>
-    <div class="loyalty-progress"><span style="width:0%"></span></div>
-   </article>`).join('')}</div>
+   <h3 class="loyalty-heading">${lang==='en'?'Rewards and points':lang==='ps'?'جایزې او امتیازونه':'جوایز و امتیازها'}</h3>
+   <div class="loyalty-current"><span>${lang==='en'?'Your current points':lang==='ps'?'ستاسو اوسني امتیازونه':'امتیاز فعلی شما'}</span><strong id="loyaltyCurrentPoints">${lang==='en'?'0 points':lang==='ps'?'۰ امتیاز':'۰ امتیاز'}</strong></div>
+   <div id="loyaltyRewardsLive" aria-live="polite"><p>${loading}</p></div>
   </div>
  </section>`;
 }
+
 else if(type==='lights'){title=t('lights');html=`<div class="quick-note"><p>${t('lightsDesc')}</p></div>`}
 else if(type==='resale'){title=t('resale');html=`<p>${t('resaleText')}</p>${listRecords('history')}`}
 else if(type==='tips'){
@@ -259,15 +247,46 @@ else if(type==='tires'){title=t('tires');html=`<p>${t('tiresText')}</p>${listRec
 document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='warranty')loadPublicServices();if(type==='complaints')loadComplaints();if(type==='loyalty')loadPublicLoyaltyRewards();panel.scrollIntoView({behavior:'smooth',block:'center'});}
 
 async function loadPublicLoyaltyRewards(){
- const host=document.getElementById('loyaltyRewardsLive');if(!host||!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)return;
+ const host=document.getElementById('loyaltyRewardsLive');if(!host)return;
+ const pointsEl=document.getElementById('loyaltyCurrentPoints');
+ const labels={
+  fa:{empty:'هنوز جایزه‌ای توسط مدیر ثبت نشده است.',error:'بارگذاری جوایز ممکن نشد. اتصال اینترنت و تنظیمات سامانه را بررسی کنید.',login:'برای دیدن امتیاز واقعی، وارد حساب کاربری شوید.',goal:'هدف',points:'امتیاز',open:'باز',aggregate:'تجمیع',locked:'قفل'},
+  ps:{empty:'تر اوسه مدیر کومه جایزه نه ده ثبت کړې.',error:'د جایزو په بارولو کې ستونزه رامنځته شوه.',login:'د خپلو امتیازونو د لیدلو لپاره حساب ته ننوځئ.',goal:'موخه',points:'امتیاز',open:'خلاص',aggregate:'ټولېږي',locked:'تړلی'},
+  en:{empty:'No rewards have been added by the administrator yet.',error:'Could not load rewards. Check your connection and app configuration.',login:'Sign in to view your actual points.',goal:'Goal',points:'points',open:'Available',aggregate:'Accumulating',locked:'Locked'}
+ };
+ const L=labels[lang]||labels.fa;
+ if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY){host.innerHTML=`<p>${L.error}</p>`;return;}
  try{
   const client=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
-  const {data,error}=await client.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url').eq('is_active',true).order('sort_order').order('points_required');
-  if(error)throw error;if(!data?.length)return;
-  const currentPoints=0;
-  host.innerHTML=data.map((r,i)=>{const title=lang==='ps'?r.title_ps:r.title_fa;const pct=Math.min(100,Math.round(currentPoints/Math.max(1,Number(r.points_required))*100));return `<article class="loyalty-reward-card"><div class="loyalty-reward-top"><div class="loyalty-reward-name">${r.image_url?`<img class="loyalty-reward-icon" src="${escapeHTML(r.image_url)}" alt="${escapeHTML(title)}" loading="lazy">`:`<span class="loyalty-reward-icon">🎁</span>`}<strong>${i+1}. ${escapeHTML(title)}</strong></div><span class="loyalty-lock" aria-label="${lang==='en'?'Locked':lang==='ps'?'تړل شوی':'قفل'}">🔒</span></div><div class="loyalty-reward-meta"><span>${lang==='en'?'Goal':lang==='ps'?'اړین امتیاز':'هدف'}: <b>${Number(r.points_required).toLocaleString()} ${lang==='en'?'points':lang==='ps'?'امتیاز':'امتیاز'}</b></span><span>${pct}%</span></div><div class="loyalty-progress"><span style="width:${pct}%"></span></div></article>`;}).join('');
- }catch(error){console.warn('Loyalty rewards could not be loaded:',error);}
+  const {data:{user}}=await client.auth.getUser();
+  let currentPoints=0;
+  if(user){
+   const pointsResult=await client.rpc('get_my_referral_points');
+   if(!pointsResult.error)currentPoints=Math.max(0,Number(pointsResult.data)||0);
+   else {
+    const summary=await client.rpc('get_my_referrals');
+    if(!summary.error)currentPoints=Math.max(0,Number(summary.data?.points_total)||0);
+    else console.warn('Customer points could not be loaded:',pointsResult.error,summary.error);
+   }
+  }
+  if(pointsEl)pointsEl.textContent=`${currentPoints.toLocaleString(lang==='en'?'en-US':'fa-AF')} ${L.points}`;
+  const {data,error}=await client.from('loyalty_rewards').select('id,title_fa,title_ps,points_required,image_url').eq('is_active',true).order('points_required').order('sort_order');
+  if(error)throw error;
+  if(!data?.length){host.innerHTML=`<p>${L.empty}</p>`;return;}
+  host.innerHTML=data.map((r,i)=>{
+   const title=lang==='ps'?(r.title_ps||r.title_fa):lang==='en'?(r.title_fa||r.title_ps):(r.title_fa||r.title_ps);
+   const target=Math.max(1,Number(r.points_required)||1),pct=Math.min(100,Math.round(currentPoints/target*100));
+   const next=data[i+1]?Number(data[i+1].points_required):null;
+   const available=currentPoints>=target&&(next===null||currentPoints<next);
+   const aggregated=next!==null&&currentPoints>=next;
+   const status=available?L.open:aggregated?L.aggregate:L.locked;
+   const lock=available?'🔓':'🔒';
+   return `<article class="loyalty-reward-card"><div class="loyalty-reward-top"><div class="loyalty-reward-name">${r.image_url?`<img class="loyalty-reward-icon" src="${escapeHTML(r.image_url)}" alt="${escapeHTML(title)}" loading="lazy">`:`<span class="loyalty-reward-icon">🎁</span>`}<strong>${i+1}. ${escapeHTML(title)}</strong></div><span class="loyalty-lock" aria-label="${status}">${lock} ${status}</span></div><div class="loyalty-reward-meta"><span>${L.goal}: <b>${target.toLocaleString(lang==='en'?'en-US':'fa-AF')} ${L.points}</b></span><span>${pct}%</span></div><div class="loyalty-progress"><span style="width:${pct}%"></span></div></article>`;
+  }).join('');
+ }catch(error){console.warn('Loyalty rewards could not be loaded:',error);host.innerHTML=`<p>${L.error}</p>`;}
 }
+document.addEventListener('bost-language-change',()=>{if(document.getElementById('loyaltyRewardsLive'))loadPublicLoyaltyRewards();});
+
 async function loadPublicServices(){
  const target=document.getElementById('publicServicesList');if(!target)return;
  try{
