@@ -2,13 +2,13 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const W={
- fa:{back:'‹ بازگشت',title:'پروفایل',name:'نام',customerId:'آیدی کد',phone:'شماره تلفن',phoneF:'شماره تلفن (۱۰ رقم)',email:'آدرس ایمیل',home:'صفحه اصلی',logout:'خروج از حساب',user:'مشتری ورکشاپ',admin:'مدیر ورکشاپ',loading:'در حال بارگذاری...',login:'برای دیدن پروفایل ابتدا وارد حساب خود شوید.',loginLink:'رفتن به صفحه ورود',none:'ثبت نشده',error:'پروفایل بارگذاری نشد: ',edit:'ویرایش پروفایل',editShort:'ویرایش',save:'ذخیره مشخصات',saving:'در حال ذخیره...',cancel:'انصراف',photo:'تغییر عکس',removePhoto:'حذف عکس',saved:'مشخصات ذخیره شد.',emailSent:'مشخصات ذخیره شد. برای تغییر ایمیل، لینک تأیید به ایمیل جدید فرستاده شد؛ بعد از تأیید تغییر می‌کند.',nameErr:'نام را درست وارد کنید.',phoneErr:'شماره تلفن باید دقیقاً ۱۰ رقم باشد.',emailErr:'لطفاً یک ایمیل معتبر وارد کنید.',photoErr:'این فایل عکس معتبر نیست.',dup:'این شماره یا ایمیل قبلاً ثبت شده است.',fail:'ذخیره نشد: '},
- ps:{back:'‹ بیرته',title:'پروفایل',name:'نوم',customerId:'د پېژندنې کوډ',phone:'د تلیفون شمېره',phoneF:'د تلیفون شمېره (۱۰ عدده)',email:'د بریښنالیک پته',home:'اصلي پاڼه',logout:'له حسابه وتل',user:'د ورکشاپ پیرودونکی',admin:'د ورکشاپ مدیر',loading:'بارېږي...',login:'د پروفایل د لیدو لپاره لومړی خپل حساب ته ننوځئ.',loginLink:'د ننوتلو پاڼې ته تلل',none:'نه دی ثبت',error:'پروفایل ونه بارېد: ',edit:'پروفایل سمول',editShort:'سمول',save:'مشخصات خوندي کړئ',saving:'خوندي کېږي...',cancel:'لغوه',photo:'انځور بدلول',removePhoto:'انځور لرې کول',saved:'مشخصات خوندي شول.',emailSent:'مشخصات خوندي شول. د بریښنالیک د بدلولو لپاره نوي بریښنالیک ته د تایید لینک واستول شو.',nameErr:'نوم سم ولیکئ.',phoneErr:'د تلیفون شمېره باید دقیقا ۱۰ عدده وي.',emailErr:'مهرباني وکړئ سم بریښنالیک ولیکئ.',photoErr:'دا د انځور معتبر فایل نه دی.',dup:'دا شمېره یا بریښنالیک مخکې ثبت شوی.',fail:'خوندي نه شو: '},
- en:{back:'‹ Back',title:'Profile',name:'Name',customerId:'Customer ID',phone:'Phone number',phoneF:'Phone number (10 digits)',email:'Email address',home:'Home',logout:'Sign out',user:'Workshop customer',admin:'Workshop admin',loading:'Loading...',login:'Please sign in first to see your profile.',loginLink:'Go to sign in',none:'Not set',error:'Could not load profile: ',edit:'Edit profile',editShort:'Edit',save:'Save details',saving:'Saving...',cancel:'Cancel',photo:'Change photo',removePhoto:'Remove photo',saved:'Details saved.',emailSent:'Details saved. A confirmation link was sent to the new email; it changes after you confirm.',nameErr:'Please enter a valid name.',phoneErr:'The phone number must be exactly 10 digits.',emailErr:'Please enter a valid email.',photoErr:'That file is not a valid image.',dup:'That phone number or email is already registered.',fail:'Could not save: '}
+ fa:{back:'‹ بازگشت',title:'پروفایل',name:'نام',customerId:'آیدی کد',customerIdError:'خطا در دریافت آیدی',phone:'شماره تلفن',phoneF:'شماره تلفن (۱۰ رقم)',email:'آدرس ایمیل',home:'صفحه اصلی',logout:'خروج از حساب',user:'مشتری ورکشاپ',admin:'مدیر ورکشاپ',loading:'در حال بارگذاری...',login:'برای دیدن پروفایل ابتدا وارد حساب خود شوید.',loginLink:'رفتن به صفحه ورود',none:'ثبت نشده',error:'پروفایل بارگذاری نشد: ',edit:'ویرایش پروفایل',editShort:'ویرایش',save:'ذخیره مشخصات',saving:'در حال ذخیره...',cancel:'انصراف',photo:'تغییر عکس',removePhoto:'حذف عکس',saved:'مشخصات ذخیره شد.',emailSent:'مشخصات ذخیره شد. برای تغییر ایمیل، لینک تأیید به ایمیل جدید فرستاده شد؛ بعد از تأیید تغییر می‌کند.',nameErr:'نام را درست وارد کنید.',phoneErr:'شماره تلفن باید دقیقاً ۱۰ رقم باشد.',emailErr:'لطفاً یک ایمیل معتبر وارد کنید.',photoErr:'این فایل عکس معتبر نیست.',dup:'این شماره یا ایمیل قبلاً ثبت شده است.',fail:'ذخیره نشد: '},
+ ps:{back:'‹ بیرته',title:'پروفایل',name:'نوم',customerId:'د پېژندنې کوډ',customerIdError:'د پېژندنې کوډ ترلاسه نه شو',phone:'د تلیفون شمېره',phoneF:'د تلیفون شمېره (۱۰ عدده)',email:'د بریښنالیک پته',home:'اصلي پاڼه',logout:'له حسابه وتل',user:'د ورکشاپ پیرودونکی',admin:'د ورکشاپ مدیر',loading:'بارېږي...',login:'د پروفایل د لیدو لپاره لومړی خپل حساب ته ننوځئ.',loginLink:'د ننوتلو پاڼې ته تلل',none:'نه دی ثبت',error:'پروفایل ونه بارېد: ',edit:'پروفایل سمول',editShort:'سمول',save:'مشخصات خوندي کړئ',saving:'خوندي کېږي...',cancel:'لغوه',photo:'انځور بدلول',removePhoto:'انځور لرې کول',saved:'مشخصات خوندي شول.',emailSent:'مشخصات خوندي شول. د بریښنالیک د بدلولو لپاره نوي بریښنالیک ته د تایید لینک واستول شو.',nameErr:'نوم سم ولیکئ.',phoneErr:'د تلیفون شمېره باید دقیقا ۱۰ عدده وي.',emailErr:'مهرباني وکړئ سم بریښنالیک ولیکئ.',photoErr:'دا د انځور معتبر فایل نه دی.',dup:'دا شمېره یا بریښنالیک مخکې ثبت شوی.',fail:'خوندي نه شو: '},
+ en:{back:'‹ Back',title:'Profile',name:'Name',customerId:'Customer ID',customerIdError:'Could not load ID',phone:'Phone number',phoneF:'Phone number (10 digits)',email:'Email address',home:'Home',logout:'Sign out',user:'Workshop customer',admin:'Workshop admin',loading:'Loading...',login:'Please sign in first to see your profile.',loginLink:'Go to sign in',none:'Not set',error:'Could not load profile: ',edit:'Edit profile',editShort:'Edit',save:'Save details',saving:'Saving...',cancel:'Cancel',photo:'Change photo',removePhoto:'Remove photo',saved:'Details saved.',emailSent:'Details saved. A confirmation link was sent to the new email; it changes after you confirm.',nameErr:'Please enter a valid name.',phoneErr:'The phone number must be exactly 10 digits.',emailErr:'Please enter a valid email.',photoErr:'That file is not a valid image.',dup:'That phone number or email is already registered.',fail:'Could not save: '}
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';
 if(!W[lang])lang='fa';
-let user=null,profile=null,failed='',photo=null,photoDirty=false,note='',noteErr=false,saving=false;
+let user=null,profile=null,failed='',profileLoadError=null,photo=null,photoDirty=false,note='',noteErr=false,saving=false;
 const editing={name:false,phone:false,email:false};
 const anyEdit=()=>photoDirty||editing.name||editing.phone||editing.email;
 const db=(window.supabase&&window.BOST_SUPABASE_URL&&window.BOST_SUPABASE_ANON_KEY)?window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY):null;
@@ -38,7 +38,9 @@ function render(){
  const c=cur();
  set('pfName',c.name||w.none);set('pfRole',profile?.role==='admin'?w.admin:w.user);
  setAvatar(photoDirty?photo:c.photo,c.name);
- set('vName',c.name||w.none);set('vPhone',c.phone||w.none);set('vEmail',user.email||w.none);set('vCustomerId',profile?.customer_code==null?'—':String(profile.customer_code));
+ set('vName',c.name||w.none);set('vPhone',c.phone||w.none);set('vEmail',user.email||w.none);
+ const customerCode=profile?.customer_code;
+ set('vCustomerId',customerCode==null?(profileLoadError?w.customerIdError:'—'):String(customerCode));
  for(const [f,K] of [['name','Name'],['phone','Phone'],['email','Email']]){
   $('v'+K).hidden=editing[f];$('in'+K).hidden=!editing[f];
   const pen=document.querySelector('[data-pen="'+f+'"]');pen.setAttribute('aria-pressed',editing[f]?'true':'false');
@@ -102,9 +104,30 @@ async function init(){
    const {data:{session}}=await db.auth.getSession();
    user=session?.user||null;
    if(user){
-    let r=await db.from('profiles').select('full_name,phone,role,photo_data_url,customer_code').eq('id',user.id).maybeSingle();
-    if(r.error)r=await db.from('profiles').select('full_name,phone,role').eq('id',user.id).maybeSingle();
-    profile=r.data||null;
+    // Load the customer ID independently of optional profile fields. If an
+    // optional column (for example photo_data_url) is unavailable, do not
+    // silently drop customer_code from the fallback query.
+    let r=await db.from('profiles')
+      .select('full_name,phone,role,photo_data_url,customer_code')
+      .eq('id',user.id).maybeSingle();
+    if(r.error){
+      console.warn('[BOST profile] Full profile query failed; retrying without optional photo field:',r.error);
+      r=await db.from('profiles')
+        .select('full_name,phone,role,customer_code')
+        .eq('id',user.id).maybeSingle();
+    }
+    if(r.error){
+      console.error('[BOST profile] Could not load customer_code:',r.error);
+      // Last-resort profile data keeps the rest of the profile usable.
+      const fallback=await db.from('profiles')
+        .select('full_name,phone,role')
+        .eq('id',user.id).maybeSingle();
+      profile=fallback.data||null;
+      profileLoadError=r.error;
+    }else{
+      profile=r.data||null;
+      profileLoadError=null;
+    }
    }
   }catch(err){failed=err&&err.message?err.message:String(err);}
  }
