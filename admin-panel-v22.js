@@ -18,7 +18,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
  ['dashboard','users','roles','permissions','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':null));if(el)el.hidden=k!==name;});
- if(name==='users'){const choice=$('adminUsersChoice'),view=$('adminUsersView');if(choice)choice.hidden=false;if(view)view.hidden=true;}
+ if(name==='users'){const view=$('adminUsersView');if(view)view.hidden=false;}
  const home=$('adminModulesHome'),back=$('adminModulesBack');
  if(home)home.hidden=name!=='modules';
  if(back)back.hidden=name==='modules';
@@ -325,21 +325,6 @@ async function markComplaintReviewed(id){
 function bind(){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='wheel'){loadWheelAdmin();loadWheelWinners();}if(b.dataset.adminTab==='complaints')loadAdminComplaints();}));
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
- document.querySelectorAll('[data-admin-user-filter]').forEach(b=>b.addEventListener('click',()=>{
-  userListFilter=b.dataset.adminUserFilter;
-  const choice=$('adminUsersChoice'),view=$('adminUsersView');
-  if(choice)choice.hidden=true;
-  if(view)view.hidden=false;
-  const heading=$('adminUsersHeading');
-  if(heading)heading.textContent=userListFilter==='customers'?'مشتریان':'کاربران';
-  const search=$('adminSearch');if(search)search.value='';
-  renderUsers();
- }));
- $('adminUsersChoiceBack')?.addEventListener('click',()=>{
-  const choice=$('adminUsersChoice'),view=$('adminUsersView');
-  if(choice)choice.hidden=false;
-  if(view)view.hidden=true;
- });
  $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
