@@ -72,10 +72,13 @@ form.addEventListener('submit',async event=>{
   const payload={title_fa:form.elements.title_fa.value.trim(),title_ps:form.elements.title_ps.value.trim(),points_required:points,sort_order:sortOrder,image_url:image.image_url||null,image_path:image.image_path||null,is_active:form.elements.is_active.checked};
   if(!payload.title_fa||!payload.title_ps)throw new Error('عنوان جایزه را به هر دو زبان وارد کنید.');
   const id=form.elements.id.value;
-  const result=id?await db.from('loyalty_rewards').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await db.from('loyalty_rewards').insert(payload);
+  const result=id?await db.from('loyalty_rewards').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await db.from('loyalty_rewards').insert(payload).select('id').single();
   if(result.error)throw result.error;
   say(id?'ویرایش جایزه ذخیره شد.':'جایزه با موفقیت ثبت شد.');
-  resetForm();await loadRewards();
+  // Keep the edited record and its exact sort number in the form after update.
+  // For a new record, clear the form and let loadRewards suggest the next number.
+  if(!id)resetForm();
+  await loadRewards();
  }catch(error){say('ذخیره انجام نشد: '+(error.message||error),true);}
  finally{submit.disabled=false;}
 });
