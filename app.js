@@ -591,7 +591,10 @@ setInterval(updateDateTime,1000);
    // Navigate the current tab after the user-initiated location request.
    // This avoids popup blockers and opens WhatsApp without an extra button tap.
    status.textContent=tr('locating');
-   window.location.href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
+   // Open the installed WhatsApp app directly instead of the api.whatsapp.com web page.
+    // The customer still reviews and sends the prepared message inside WhatsApp.
+    const whatsappAppUrl='whatsapp://send?phone='+whatsappNumber+'&text='+encodeURIComponent(message);
+    window.location.href=whatsappAppUrl;
   },error=>{
    const code=error&&error.code;
    if(code===1)showLocationHelp(tr('denied'));
