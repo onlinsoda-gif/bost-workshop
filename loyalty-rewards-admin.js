@@ -38,7 +38,7 @@ async function loadRewards(){
   if(!data?.length){list.textContent='هنوز جایزه‌ای ثبت نشده است.';if(!form.elements.id.value)form.elements.sort_order.value='1';return data||[];}
   if(!form.elements.id.value)form.elements.sort_order.value=String(Math.max(0,...data.map(x=>Number(x.sort_order)||0))+1);
   list.innerHTML=data.map((item,index)=>`<article class="ra-item">
-   <span class="ra-order" aria-label="ترتیب نمایش">${(Number.isInteger(Number(item.sort_order))&&Number(item.sort_order)>0?Number(item.sort_order):index+1).toLocaleString('fa-IR')}</span>
+   <span class="ra-order" aria-label="ترتیب نمایش">${(Number.isInteger(Number(item.sort_order))?Number(item.sort_order):'—').toLocaleString('fa-IR')}</span>
    ${item.image_url?`<img src="${esc(item.image_url)}" alt="">`:'<div class="ra-preview"></div>'}
    <div><strong>${esc(item.title_fa)}</strong><small>${esc(item.title_ps)} · ${Number(item.points_required).toLocaleString('fa-IR')} امتیاز</small><span class="ra-state ${item.is_active?'':'off'}">${item.is_active?'نمایش برای کاربران':'مخفی از کاربران'}</span></div>
    <div class="ra-item-actions"><button type="button" class="ra-edit" data-edit="${esc(item.id)}">ویرایش</button><button type="button" class="ra-delete" data-delete="${esc(item.id)}">حذف</button></div>
@@ -51,7 +51,9 @@ async function loadRewards(){
 function editReward(item){
  if(!item)return;
  form.elements.id.value=item.id;form.elements.title_fa.value=item.title_fa||'';
- form.elements.title_ps.value=item.title_ps||'';form.elements.points_required.value=item.points_required||'';form.elements.sort_order.value=String(Number(item.sort_order)>0?Number(item.sort_order):1);
+ form.elements.title_ps.value=item.title_ps||'';form.elements.points_required.value=item.points_required??'';
+ // Show the exact value stored in Supabase; never silently replace 0 or another value with 1.
+ form.elements.sort_order.value=String(item.sort_order??1);
  form.elements.is_active.checked=!!item.is_active;
  currentImageUrl=item.image_url||'';currentImagePath=item.image_path||'';selectedFile=null;
  fileInput.value='';if(currentImageUrl)preview.src=currentImageUrl;else preview.removeAttribute('src');
@@ -83,7 +85,10 @@ form.addEventListener('submit',async event=>{
    ?await db.from('loyalty_rewards').update({...payload,updated_at:new Date().toISOString()}).eq('id',id).select('id,sort_order').single()
    :await db.from('loyalty_rewards').insert(payload).select('id,sort_order').single();
   if(result.error)throw result.error;
-  if(!result.data||Number(result.data.sort_order)!==sortOrder)throw new Error('شماره ترتیب نمایش در دیتابیس با مقدار واردشده یکسان ذخیره نشد. لطفاً دسترسی و ساختار جدول Supabase را بررسی کنید.');
+  if(!result.data)throw new Error('رکورد جایزه پس از ذخیره از Supabase برنگشت؛ احتمالاً دسترسی ویرایش یا شناسه رکورد مشکل دارد.');
+  const {data:verified,error:verifyError}=await db.from('loyalty_rewards').select('id,sort_order').eq('id',result.data.id).single();
+  if(verifyError)throw verifyError;
+  if(Number(verified.sort_order)!==sortOrder)throw new Error(`شماره ترتیب در دیتابیس ${verified.sort_order} است، اما شما ${sortOrder} وارد کردید. مقدار ذخیره‌شده با مقدار فرم یکسان نیست.`);
   // Keep the saved record selected so the exact number remains visible after reload.
   form.elements.id.value=result.data.id;
   $('rewardSubmit').textContent='ذخیره ویرایش';
