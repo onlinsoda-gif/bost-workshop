@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f28a13"><title>BOST WORKSHOP</title>
-<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=30">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="styles.css?v=31">
 </head><body>
+<div class="startup-splash" id="startupSplash" role="status" aria-label="در حال بارگذاری بست ورکشاپ">
+  <img class="startup-splash-logo" src="assets/splash-logo.png" alt="بست ورکشاپ؛ مرکز ترمیم و خدمات موتر" fetchpriority="high">
+</div>
+<script>
+(()=>{const splash=document.getElementById('startupSplash');if(!splash)return;const finish=()=>{splash.classList.add('startup-splash-done');window.setTimeout(()=>splash.remove(),500);};window.setTimeout(finish,2550);})();
+</script>
 <header class="topbar"></header>
 <main>
 <section class="hero"><img src="assets/banner.jpg" class="banner" alt="Best Workshop banner"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
