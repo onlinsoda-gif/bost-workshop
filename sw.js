@@ -1,8 +1,8 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v67';
+const CACHE = 'bost-workshop-offline-v68';
 const CORE = [
   './', './index.html', './admin.html',
-  './posts.html', './profile.html', './wheel/index.html', './referral.html', './referral.css', './referral-page.js', './bottom-nav-i18n.js', './manifest.json',
+  './posts.html', './profile.html', './wheel/index.html', './loyalty-rewards-admin.html', './loyalty-rewards-admin.js', './referral.html', './referral.css', './referral-page.js', './bottom-nav-i18n.js', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js', './posts.css', './profile.css',
   './app.js', './offline-sync.js', './auth.js', './admin-panel.js', './admin-panel-v22.js',
   './notifications-bell.js', './motor-tips-admin.js', './posts.js', './profile.js', './pwa.js',
@@ -72,7 +72,7 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const pathname = url.pathname;
-    const refreshFirst = pathname.endsWith('/motor-tips-admin.js') || pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname.endsWith('/bottom-nav-i18n.js') || pathname.endsWith('/referral.html') || pathname.endsWith('/referral.css') || pathname.endsWith('/referral-page.js') || pathname.endsWith('/posts.js') || pathname.endsWith('/posts.css') || pathname.endsWith('/posts.html') || pathname.endsWith('/profile.js') || pathname.endsWith('/profile.css') || pathname === '/';
+    const refreshFirst = pathname.endsWith('/loyalty-rewards-admin.js') || pathname.endsWith('/loyalty-rewards-admin.html') || pathname.endsWith('/motor-tips-admin.js') || pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname.endsWith('/bottom-nav-i18n.js') || pathname.endsWith('/referral.html') || pathname.endsWith('/referral.css') || pathname.endsWith('/referral-page.js') || pathname.endsWith('/posts.js') || pathname.endsWith('/posts.css') || pathname.endsWith('/posts.html') || pathname.endsWith('/profile.js') || pathname.endsWith('/profile.css') || pathname === '/';
     if (refreshFirst) {
       try {
         const response = await fetch(request, { cache: 'no-store' });
