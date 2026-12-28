@@ -51,14 +51,19 @@ async function refreshAll(){
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
   $('adminStatRoles').textContent=roles.length;
   $('adminStatPermissions').textContent=permissions.length;
-  renderUsers();renderRoles();renderPermissionRoleSelect();renderPermissions();
+  renderSegmentFilters();renderUsers();renderRoles();renderPermissionRoleSelect();renderPermissions();
   msg(t('success'));
  }catch(e){msg(t('failed')+(e.message||e),true);}
 }
 function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
- const list=profiles.filter(u=>(userListFilter==='customers'?!!u.is_customer:(!u.is_customer&&u.role==='user'))&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)));
+ const list=profiles.filter(u=>{
+  const segs=Array.isArray(u.customer_segments)?u.customer_segments:[];
+  const base=userListFilter==='customers'?!!u.is_customer:(!u.is_customer&&u.role==='user');
+  const categoryMatch=!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code));
+  return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
+ });
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
  Promise.all(list.map(async u=>{
@@ -69,25 +74,27 @@ function renderUsers(){
   const name=document.createElement('strong');name.textContent=u.full_name||'—';
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
-  info.append(name,detail,email);
-  const controls=document.createElement('div');controls.className='admin-user-controls';
-  const customerLabel=document.createElement('label');customerLabel.className='admin-customer-check';
-  const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
-  const customerText=document.createElement('span');customerText.textContent='مشتری واقعی';
-  customerCheck.setAttribute('aria-label','تأیید مشتری واقعی');
-  customerCheck.addEventListener('change',async()=>{
-   customerCheck.disabled=true;
-   try{
-    const {error}=await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:customerCheck.checked});
-    if(error)throw error;
-    u.is_customer=customerCheck.checked;
-    if($('adminStatUsers'))$('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
-    if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
-    msg(customerCheck.checked?'این کاربر به مشتری واقعی منتقل شد.':'این شخص به فهرست کاربران عادی برگشت.');
-    renderUsers();
-   }catch(e){customerCheck.checked=!customerCheck.checked;customerCheck.disabled=false;msg('تغییر وضعیت مشتری ناموفق بود: '+e.message,true);}
+  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—')+' · آخرین مراجعه: '+(u.last_visit_at?new Date(u.last_visit_at).toLocaleDateString(lang==='ps'?'ps-AF':lang==='en'?'en-US':'fa-IR'):'ثبت نشده');
+  info.append(name,detail,email,meta);
+  const segmentBox=document.createElement('div');segmentBox.className='admin-user-segment-checks';
+  const selected=new Set(Array.isArray(u.customer_segments)?u.customer_segments:[]);
+  customerSegments.filter(s=>s.code!=='ordinary').forEach(s=>{
+   const label=document.createElement('label');label.className='admin-user-segment';
+   const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(s.code);
+   const caption=document.createElement('span');caption.textContent=segmentLabel(s);
+   check.addEventListener('change',async()=>{
+    check.disabled=true;
+    const next=[...selected];if(check.checked){if(!next.includes(s.code))next.push(s.code);}else{const i=next.indexOf(s.code);if(i>=0)next.splice(i,1);}
+    try{
+     const {error}=await db.rpc('owner_set_customer_segments',{target_user_id:u.id,segment_codes:next});
+     if(error)throw error;
+     u.customer_segments=next;selected.clear();next.forEach(x=>selected.add(x));renderUsers();msg('دسته‌بندی مشتری ذخیره شد.');
+    }catch(e){check.checked=!check.checked;check.disabled=false;msg('ذخیره دسته‌بندی ناموفق بود: '+e.message,true);}
+   });
+   label.append(check,caption);segmentBox.append(label);
   });
-  customerLabel.append(customerCheck,customerText);
+  info.append(segmentBox);
+  const controls=document.createElement('div');controls.className='admin-user-controls';
   const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
   const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
   roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
