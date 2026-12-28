@@ -19,9 +19,9 @@ async function init(){
  if(error){console.error(error);msg('اطلاعات دعوت بارگذاری نشد. ابتدا فایل‌های SQL راه‌اندازی دعوت را در Supabase اجرا کنید.');return;}
  const result=data||{};
  customers=Array.isArray(result.customers)?result.customers:[];
- const code=result.referral_code;
- if(!code){msg('کد دعوت برای حساب شما ساخته نشده است.');return;}
- refLink=new URL('index.html?ref='+encodeURIComponent(code),window.location.href).href;
+ // The invitation URL uses the inviter's immutable Supabase Auth user ID.
+ if(!user.id){msg('شناسه حساب کاربری دریافت نشد.');return;}
+ refLink=new URL('index.html?ref='+encodeURIComponent(user.id),window.location.href).href;
  $('refUrl').textContent=refLink;
  $('totalCount').textContent=fa(customers.length);
  const used=customers.filter(c=>c.service_used).length;
