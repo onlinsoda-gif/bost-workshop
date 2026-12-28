@@ -27,16 +27,25 @@ $$;
 alter table public.profiles alter column referral_code set default public.generate_referral_code();
 update public.profiles set referral_code = public.generate_referral_code() where referral_code is null;
 
--- New accounts: remember who referred them (referral_code sent at sign-up).
+-- New accounts: remember who referred them (referrer_id UUID sent at sign-up).
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare ref_id uuid;
 begin
   select p.id into ref_id
   from public.profiles p
-  where p.referral_code = upper(trim(coalesce(new.raw_user_meta_data->>'referral_code', '')))
+  where p.id::text = lower(trim(coalesce(new.raw_user_meta_data->>'referrer_id', '')))
     and p.id <> new.id
   limit 1;
+
+  -- Backward compatibility for older referral_code links.
+  if ref_id is null then
+    select p.id into ref_id
+    from public.profiles p
+    where p.referral_code = upper(trim(coalesce(new.raw_user_meta_data->>'referral_code', '')))
+      and p.id <> new.id
+    limit 1;
+  end if;
 
   insert into public.profiles (id, phone, full_name, preferred_language, referred_by)
   values (
