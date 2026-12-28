@@ -1471,10 +1471,3 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 .admin-user-controls select{max-width:180px;padding:8px;border:1px solid #d7dde5;border-radius:9px}
 .admin-user-meta{direction:ltr;overflow-wrap:anywhere;text-align:right}
 @media(max-width:600px){.admin-category-tools{grid-template-columns:1fr}.admin-user-row{flex-direction:column}.admin-user-controls{max-width:100%;justify-content:flex-start}}
-
-/* Animated startup screen: workshop logo glides in from the right and settles. */
-.startup-splash{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bg,#f5f7fa);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease;}
-.startup-splash-logo{display:block;width:min(82vw,440px);max-height:72vh;height:auto;object-fit:contain;transform:translate3d(125vw,0,0) scale(.94);will-change:transform;animation:startup-car-arrive 1.95s cubic-bezier(.18,.78,.22,1) .12s both;}
-.startup-splash.startup-splash-done{opacity:0;visibility:hidden;pointer-events:none;}
-@keyframes startup-car-arrive{0%{transform:translate3d(125vw,0,0) scale(.94)}72%{transform:translate3d(-2.5vw,0,0) scale(1.015)}86%{transform:translate3d(1.1vw,0,0) scale(.995)}100%{transform:translate3d(0,0,0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.startup-splash-logo{animation:none;transform:none}.startup-splash{transition:opacity .2s ease,visibility .2s ease}}
