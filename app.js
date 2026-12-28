@@ -297,7 +297,8 @@ async function loadPublicLoyaltyRewards(){
   const pointsNode=document.getElementById('loyaltyCurrentPoints');
   if(pointsNode) pointsNode.textContent=currentPoints.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')+' '+pointsLabel;
   target.innerHTML=data.map((reward,index)=>{
-   const displayOrder=(index+1).toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR');
+   const storedOrder=Number(reward.sort_order);
+   const displayOrder=(Number.isInteger(storedOrder)&&storedOrder>0?storedOrder:index+1).toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR');
    const points=Math.max(1,Number(reward.points_required)||1);
    const percent=Math.max(0,Math.min(100,Math.round(currentPoints/points*100)));
    const name=lang==='ps'?(reward.title_ps||reward.title_fa):(reward.title_fa||reward.title_ps);
