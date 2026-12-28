@@ -40,10 +40,10 @@ function setLang(){
  
 }
 function hideForms(){[registerForm,loginForm,recoveryForm,newPasswordForm].forEach(f=>f.hidden=true);}
-function showLogin(){hideForms();$('authTitle').textContent=tr('loginTitle');$('authIntro').textContent=tr('loginIntro');loginForm.hidden=false;message.textContent='';}
-function showRegister(){hideForms();$('authTitle').textContent=tr('registerTitle');$('authIntro').textContent=tr('registerIntro');registerForm.hidden=false;message.textContent='';}
-function showRecovery(){hideForms();$('authTitle').textContent=tr('recoveryTitle');$('authIntro').textContent=tr('recoveryIntro');recoveryForm.hidden=false;message.textContent='';}
-function showNewPassword(){hideForms();$('authTitle').textContent=tr('newPasswordTitle');$('authIntro').textContent='';newPasswordForm.hidden=false;message.textContent='';}
+function showLogin(){gate.hidden=false;hideForms();$('authTitle').textContent=tr('loginTitle');$('authIntro').textContent=tr('loginIntro');loginForm.hidden=false;message.textContent='';}
+function showRegister(){gate.hidden=false;hideForms();$('authTitle').textContent=tr('registerTitle');$('authIntro').textContent=tr('registerIntro');registerForm.hidden=false;message.textContent='';}
+function showRecovery(){gate.hidden=false;hideForms();$('authTitle').textContent=tr('recoveryTitle');$('authIntro').textContent=tr('recoveryIntro');recoveryForm.hidden=false;message.textContent='';}
+function showNewPassword(){gate.hidden=false;hideForms();$('authTitle').textContent=tr('newPasswordTitle');$('authIntro').textContent='';newPasswordForm.hidden=false;message.textContent='';}
 async function afterLogin(user){
   if(ownerOnlyMenuItem) ownerOnlyMenuItem.hidden=true;
   gate.remove();
@@ -151,13 +151,26 @@ $('backToLogin').addEventListener('click',showLogin);
 $('authLanguage').value=lang;$('authLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);localStorage.setItem('bostAuthLanguage',lang);setLang();savePreferredLanguage(lang);});
 document.addEventListener('click',async e=>{const logout=e.target.closest('[data-action="logout"]');if(logout&&client){e.preventDefault();await client.auth.signOut();location.reload();}});
 (async()=>{
- setLang();if(!client){showRegister();return;}
+ // Keep the auth overlay hidden until Supabase has finished restoring the saved session.
+ // This prevents the registration form from flashing over the app on every refresh.
+ setLang();
+ if(!client){showRegister();return;}
  client.auth.onAuthStateChange((event)=>{
   if(event==='PASSWORD_RECOVERY')showNewPassword();
  });
- const {data:{session}}=await client.auth.getSession();
- if(session)await afterLogin(session.user);
- else if(location.hash.includes('type=recovery'))showNewPassword();
- else showRegister();
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  const session=data?.session||null;
+  if(session)await afterLogin(session.user);
+  else if(location.hash.includes('type=recovery'))showNewPassword();
+  else showRegister();
+ }catch(err){
+  console.warn('Could not restore Supabase session:',err);
+  // Do not show the registration form when session restoration failed;
+  // offer the sign-in screen instead and keep the user informed.
+  showLogin();
+  setMessage('بررسی وضعیت ورود ناموفق بود. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+ }
 })();
 })();
