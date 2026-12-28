@@ -22,6 +22,27 @@ async function ownerCheck(){
  if(error)throw error;
  if(data!==true)throw new Error('فقط مدیر اصلی اجازه مدیریت جایزه‌ها را دارد.');
 }
+// Rebuild a continuous, unique display order after every save/delete.
+// The edited reward is placed at the requested position; all other rewards shift around it.
+async function renumberRewards(movedId=null,position=null){
+ const {data,error}=await db.from('loyalty_rewards').select('id,sort_order,points_required').order('sort_order',{ascending:true}).order('points_required',{ascending:true});
+ if(error)throw error;
+ const items=[...(data||[])];
+ if(movedId){
+  const movedIndex=items.findIndex(item=>item.id===movedId);
+  if(movedIndex>=0){
+   const [moved]=items.splice(movedIndex,1);
+   const target=Math.max(0,Math.min(items.length,Number(position||1)-1));
+   items.splice(target,0,moved);
+  }
+ }
+ for(let index=0;index<items.length;index++){
+  const item=items[index],wanted=index+1;
+  if(Number(item.sort_order)===wanted)continue;
+  const {error:updateError}=await db.from('loyalty_rewards').update({sort_order:wanted}).eq('id',item.id);
+  if(updateError)throw updateError;
+ }
+}
 async function loadRewards(){
  list.textContent='در حال بارگذاری جایزه‌ها...';
  try{
@@ -31,7 +52,7 @@ async function loadRewards(){
   if(!data?.length){list.textContent='هنوز جایزه‌ای ثبت نشده است.';if(!form.elements.id.value)form.elements.sort_order.value='1';return;}
   if(!form.elements.id.value)form.elements.sort_order.value=String(Math.max(0,...data.map(x=>Number(x.sort_order)||0))+1);
   list.innerHTML=data.map((item,index)=>`<article class="ra-item">
-   <span class="ra-order" aria-label="ترتیب نمایش">${(Number(item.sort_order)||index+1).toLocaleString('fa-IR')}</span>
+   <span class="ra-order" aria-label="ترتیب نمایش">${(index+1).toLocaleString('fa-IR')}</span>
    ${item.image_url?`<img src="${esc(item.image_url)}" alt="">`:'<div class="ra-preview"></div>'}
    <div><strong>${esc(item.title_fa)}</strong><small>${esc(item.title_ps)} · ${Number(item.points_required).toLocaleString('fa-IR')} امتیاز</small><span class="ra-state ${item.is_active?'':'off'}">${item.is_active?'نمایش برای کاربران':'مخفی از کاربران'}</span></div>
    <div class="ra-item-actions"><button type="button" class="ra-edit" data-edit="${esc(item.id)}">ویرایش</button><button type="button" class="ra-delete" data-delete="${esc(item.id)}">حذف</button></div>
@@ -74,9 +95,10 @@ form.addEventListener('submit',async event=>{
   const id=form.elements.id.value;
   const result=id?await db.from('loyalty_rewards').update({...payload,updated_at:new Date().toISOString()}).eq('id',id):await db.from('loyalty_rewards').insert(payload).select('id').single();
   if(result.error)throw result.error;
+  const savedId=id||result.data.id;
+  await renumberRewards(savedId,sortOrder);
   say(id?'ویرایش جایزه ذخیره شد.':'جایزه با موفقیت ثبت شد.');
-  // Keep the edited record and its exact sort number in the form after update.
-  // For a new record, clear the form and let loadRewards suggest the next number.
+  // Keep edit values visible; new records start a fresh form with the next suggested number.
   if(!id)resetForm();
   await loadRewards();
  }catch(error){say('ذخیره انجام نشد: '+(error.message||error),true);}
@@ -88,6 +110,7 @@ async function deleteReward(item){
   await ownerCheck();
   const {error}=await db.from('loyalty_rewards').delete().eq('id',item.id);
   if(error)throw error;
+  await renumberRewards();
   if(item.image_path)await db.storage.from(bucket).remove([item.image_path]);
   say('جایزه حذف شد.');await loadRewards();
  }catch(error){say('حذف انجام نشد: '+(error.message||error),true);}
