@@ -13,6 +13,8 @@ let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
 let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all';
 let initialized=false;
+let activeSegments=new Set();
+let customerCategories=[];
 function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.className='admin-message '+(bad?'is-error':'is-ok');}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
@@ -46,7 +48,7 @@ async function refreshAll(){
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
-  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
+  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];await loadCustomerCategories();
   $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
   $('adminStatRoles').textContent=roles.length;
@@ -55,61 +57,118 @@ async function refreshAll(){
   msg(t('success'));
  }catch(e){msg(t('failed')+(e.message||e),true);}
 }
-function renderUsers(){
+function categoryLabel(c){return c.title||c.name||c.code;}
+async function loadCustomerCategories(){
+ const {data,error}=await db.rpc('owner_list_customer_categories');
+ if(error)throw error;
+ customerCategories=data||[];
+}
+function renderSegmentFilters(){
+ const host=$('adminCustomerSegments');if(!host)return;
+ host.replaceChildren();
+ const addFilter=(value,label)=>{
+  const tag=document.createElement('label');tag.className='admin-segment-filter';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=activeSegments.has(value);
+  cb.addEventListener('change',()=>{if(cb.checked)activeSegments.add(value);else activeSegments.delete(value);renderUsers();});
+  const span=document.createElement('span');span.textContent=label;tag.append(cb,span);host.append(tag);
+ };
+ addFilter('ordinary','کاربران عادی');
+ customerCategories.forEach(c=>addFilter(c.code,categoryLabel(c)));
+ const categorySelect=$('adminCategoryFilter');
+ if(categorySelect){
+  const old=categorySelect.value;categorySelect.replaceChildren();
+  const all=document.createElement('option');all.value='';all.textContent='همه دسته‌بندی‌ها';categorySelect.append(all);
+  customerCategories.forEach(c=>{const o=document.createElement('option');o.value=c.code;o.textContent=categoryLabel(c);categorySelect.append(o);});
+  if([...categorySelect.options].some(o=>o.value===old))categorySelect.value=old;
+ }
+}
+async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
+ const chosenCategory=$('adminCategoryFilter')?.value||'';
  const list=profiles.filter(u=>{
   const segs=Array.isArray(u.customer_segments)?u.customer_segments:[];
-  const base=userListFilter==='customers'?!!u.is_customer:(!u.is_customer&&u.role==='user');
-  const categoryMatch=!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code));
+  const base=userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
+  const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
   return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
  });
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
- Promise.all(list.map(async u=>{
-  const {data}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
-  const assigned=(data||[]).map(x=>x.role_id);
+ for(const u of list){
   const row=document.createElement('div');row.className='admin-user-row';
   const info=document.createElement('div');info.className='admin-user-info';
   const name=document.createElement('strong');name.textContent=u.full_name||'—';
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
-  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—')+' · آخرین مراجعه: '+(u.last_visit_at?new Date(u.last_visit_at).toLocaleDateString(lang==='ps'?'ps-AF':lang==='en'?'en-US':'fa-IR'):'ثبت نشده');
+  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
   info.append(name,detail,email,meta);
-  const segmentBox=document.createElement('div');segmentBox.className='admin-user-segment-checks';
-  const selected=new Set(Array.isArray(u.customer_segments)?u.customer_segments:[]);
-  customerSegments.filter(s=>s.code!=='ordinary').forEach(s=>{
-   const label=document.createElement('label');label.className='admin-user-segment';
-   const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(s.code);
-   const caption=document.createElement('span');caption.textContent=segmentLabel(s);
-   check.addEventListener('change',async()=>{
-    check.disabled=true;
-    const next=[...selected];if(check.checked){if(!next.includes(s.code))next.push(s.code);}else{const i=next.indexOf(s.code);if(i>=0)next.splice(i,1);}
-    try{
-     const {error}=await db.rpc('owner_set_customer_segments',{target_user_id:u.id,segment_codes:next});
-     if(error)throw error;
-     u.customer_segments=next;selected.clear();next.forEach(x=>selected.add(x));renderUsers();msg('دسته‌بندی مشتری ذخیره شد.');
-    }catch(e){check.checked=!check.checked;check.disabled=false;msg('ذخیره دسته‌بندی ناموفق بود: '+e.message,true);}
-   });
-   label.append(check,caption);segmentBox.append(label);
-  });
-  info.append(segmentBox);
   const controls=document.createElement('div');controls.className='admin-user-controls';
-  const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
-  const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
-  roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
-  select.value=assigned[0]||'';
-  const save=document.createElement('button');save.type='button';save.className='outline';save.textContent=t('assign');
-  save.addEventListener('click',async()=>{
-   save.disabled=true;
+  const customerLabel=document.createElement('label');customerLabel.className='admin-customer-toggle';
+  const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
+  const customerText=document.createElement('span');customerText.textContent='افزودن به مشتریان';
+  customerCheck.addEventListener('change',async()=>{
+   customerCheck.disabled=true;
    try{
-    const del=await db.from('workshop_user_roles').delete().eq('user_id',u.id);if(del.error)throw del.error;
-    if(select.value){const ins=await db.from('workshop_user_roles').insert({user_id:u.id,role_id:select.value,assigned_by:currentUserId});if(ins.error)throw ins.error;}
-    msg(t('success'));save.disabled=false;
-   }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
+    const {error}=await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:customerCheck.checked});
+    if(error)throw error;
+    u.is_customer=customerCheck.checked;
+    $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
+    if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
+    msg(customerCheck.checked?'کاربر به مجموعه مشتریان اضافه شد.':'کاربر از مجموعه مشتریان خارج شد.');
+    renderUsers();
+   }catch(e){customerCheck.checked=!customerCheck.checked;customerCheck.disabled=false;msg('تغییر وضعیت مشتری ناموفق بود: '+e.message,true);}
   });
-  controls.append(customerLabel,select,save);row.append(info,controls);box.append(row);
- }));
+  customerLabel.append(customerCheck,customerText);controls.append(customerLabel);
+  if(u.is_customer){
+   const selected=new Set(Array.isArray(u.customer_segments)?u.customer_segments:[]);
+   customerCategories.forEach(c=>{
+    const label=document.createElement('label');label.className='admin-user-segment';
+    const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(c.code);
+    const caption=document.createElement('span');caption.textContent=categoryLabel(c);
+    check.addEventListener('change',async()=>{
+     check.disabled=true;
+     const next=[...selected];if(check.checked){if(!next.includes(c.code))next.push(c.code);}else{const i=next.indexOf(c.code);if(i>=0)next.splice(i,1);}
+     try{
+      const {error}=await db.rpc('owner_set_customer_segments',{target_user_id:u.id,segment_codes:next});
+      if(error)throw error;
+      u.customer_segments=next;selected.clear();next.forEach(x=>selected.add(x));msg('دسته‌بندی مشتری ذخیره شد.');renderUsers();
+     }catch(e){check.checked=!check.checked;check.disabled=false;msg('ذخیره دسته‌بندی ناموفق بود: '+e.message,true);}
+    });
+    label.append(check,caption);controls.append(label);
+   });
+  }
+  if(userListFilter!=='customers'){
+   const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
+   if(error)console.warn(error.message);
+   const assigned=(data||[]).map(x=>x.role_id);
+   const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
+   const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
+   roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
+   select.value=assigned[0]||'';
+   const save=document.createElement('button');save.type='button';save.className='outline';save.textContent=t('assign');
+   save.addEventListener('click',async()=>{
+    save.disabled=true;
+    try{
+     const del=await db.from('workshop_user_roles').delete().eq('user_id',u.id);if(del.error)throw del.error;
+     if(select.value){const ins=await db.from('workshop_user_roles').insert({user_id:u.id,role_id:select.value,assigned_by:currentUserId});if(ins.error)throw ins.error;}
+     msg(t('success'));save.disabled=false;
+    }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
+   });
+   controls.append(select,save);
+  }
+  row.append(info,controls);box.append(row);
+ }
+}
+async function createCustomerCategory(e){
+ e.preventDefault();
+ const input=$('adminNewCategoryName');const title=(input?.value||'').trim();
+ if(!title){msg('نام دسته‌بندی را وارد کنید.',true);return;}
+ const code='category_'+Date.now().toString(36);
+ try{
+  const {error}=await db.rpc('owner_create_customer_category',{category_code:code,category_title:title});
+  if(error)throw error;
+  input.value='';await loadCustomerCategories();renderSegmentFilters();renderUsers();msg('دسته‌بندی جدید اضافه شد.');
+ }catch(err){msg('افزودن دسته‌بندی ناموفق بود: '+err.message,true);}
 }
 function renderRoles(){
  const box=$('adminRoles');if(!box)return;box.replaceChildren();
@@ -335,6 +394,13 @@ function bind(){
  $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
  $('adminSearch')?.addEventListener('input',renderUsers);
+ $('adminCategoryFilter')?.addEventListener('change',renderUsers);
+ document.querySelectorAll('[data-user-list-mode]').forEach(b=>b.addEventListener('click',()=>{
+  userListFilter=b.dataset.userListMode;
+  document.querySelectorAll('[data-user-list-mode]').forEach(x=>x.classList.toggle('active',x===b));
+  renderUsers();
+ }));
+ $('adminNewCategoryForm')?.addEventListener('submit',createCustomerCategory);
  $('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);

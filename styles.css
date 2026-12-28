@@ -1451,3 +1451,21 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 .admin-user-meta{display:block;margin-top:5px;direction:rtl;overflow-wrap:anywhere}
 .admin-user-segment-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .admin-user-segment{padding:6px 8px;font-size:12px}
+
+/* Owner panel: registered users and customer categories */
+.admin-user-list-switch{display:flex;gap:10px;margin:14px 0}
+.admin-user-list-switch button{flex:1;border:1px solid #d8e0e9;border-radius:12px;padding:12px;background:#f5f7fb;color:#24364b;font:inherit;font-weight:700}
+.admin-user-list-switch button.active{background:#173b60;color:#fff;border-color:#173b60}
+.admin-category-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr);gap:10px;margin:12px 0}
+.admin-category-tools form{display:flex;gap:8px;min-width:0}
+.admin-category-tools input,.admin-category-tools select{min-width:0;width:100%;border:1px solid #d7dde5;border-radius:10px;padding:11px;background:#fff;font:inherit}
+.admin-category-tools button{white-space:nowrap}
+.admin-customer-segments{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.admin-segment-filter,.admin-customer-toggle,.admin-user-segment{display:inline-flex;align-items:center;gap:7px;border:1px solid #e0e5ec;border-radius:10px;padding:8px 10px;background:#f8fafc;font-size:.9rem}
+.admin-user-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border:1px solid #e2e7ed;border-radius:13px;padding:14px;margin:10px 0;background:#fff}
+.admin-user-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.admin-user-info strong{overflow-wrap:anywhere}
+.admin-user-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:52%}
+.admin-user-controls select{max-width:180px;padding:8px;border:1px solid #d7dde5;border-radius:9px}
+.admin-user-meta{direction:ltr;overflow-wrap:anywhere;text-align:right}
+@media(max-width:600px){.admin-category-tools{grid-template-columns:1fr}.admin-user-row{flex-direction:column}.admin-user-controls{max-width:100%;justify-content:flex-start}}
