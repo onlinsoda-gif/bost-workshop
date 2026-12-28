@@ -105,7 +105,7 @@ function draw(){
  for(let i=0;i<n;i++){
   const start=-Math.PI/2+i*step,end=start+step;
   ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
-  ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle=(prizes[i]&&typeof prizes[i]==='object'&&/^#[0-9a-f]{6}$/i.test(prizes[i].color||''))?prizes[i].color:colors[i%colors.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
   ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.textAlign='right';ctx.textBaseline='middle';
   const size=Math.min(56,Math.max(32,420/n));
   ctx.font=`bold ${size}px Tahoma,Arial`;ctx.fillStyle='#fff';ctx.shadowColor='#222';ctx.shadowBlur=5;
@@ -231,11 +231,16 @@ async function load(){
   if(!window.supabase?.createClient)throw new Error('کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت یا CDN را بررسی کنید.');
   if(!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('تنظیمات Supabase در دسترس نیست.');
   db=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
-  const result=await requestWithAbort(db.from('wheel_config').select('prizes,enabled').eq('id',true).single(),12000,tr('timeout'));
+  const result=await requestWithAbort(db.from('wheel_config').select('prizes,enabled,title,title_fa,title_ps,title_en,description,description_fa,description_ps,description_en').eq('id',true).single(),12000,tr('timeout'));
   if(result.error)throw result.error;
   if(!result.data)throw new Error('تنظیمات گردونه در پایگاه داده پیدا نشد.');
   if(!result.data.enabled){$('winner').textContent=tr('disabled');return;}
-  prizes=Array.isArray(result.data.prizes)?result.data.prizes:[];draw();
+  prizes=Array.isArray(result.data.prizes)?result.data.prizes:[];
+  const configuredTitle=result.data['title_'+lang]||result.data.title;
+  const configuredDescription=result.data['description_'+lang]||result.data.description;
+  if(configuredTitle)$('title').textContent='🎁 '+configuredTitle;
+  if(configuredDescription)$('subtitle').textContent=configuredDescription;
+  draw();
   if(prizes.length<2){$('winner').textContent=tr('needTwo');return;}
   const sessionResult=await withTimeout(db.auth.getSession(),10000,tr('timeout'));
   if(sessionResult.error)throw sessionResult.error;
