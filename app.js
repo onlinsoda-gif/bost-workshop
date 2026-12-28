@@ -548,73 +548,65 @@ setInterval(updateDateTime,1000);
 })();
 
 
-// GPS location screen: open from the dashboard tile, detect, copy and share.
+// GPS location: request once on tap, then open WhatsApp automatically after a fix.
 (function initGpsLocationWidget(){
  const tile=document.getElementById('gpsLocationWidget');
  const label=document.getElementById('gpsLocationText');
  if(!tile||!label)return;
  const whatsappNumber='93707610026';
  const labels={
-  fa:{title:'موقعیت فعلی',locating:'در حال دریافت موقعیت...',wa:'🟢 ارسال موقعیت در واتساپ',map:'نمایش موقعیت روی نقشه',close:'بستن و برگشت',coords:'مختصات',accuracy:'دقت تقریبی',message:'سلام، موقعیت فعلی من:',denied:'اجازه دسترسی به موقعیت داده نشد',unavailable:'موقعیت‌یابی در دسترس نیست',timeout:'زمان تشخیص موقعیت تمام شد؛ دوباره ویجت را لمس کنید',error:'تشخیص موقعیت ناموفق بود'},
-  ps:{title:'اوسنی موقعیت',locating:'موقعیت ترلاسه کېږي...',wa:'🟢 موقعیت په واټساپ کې لېږل',map:'موقعیت په نقشه کې ښکاره کول',close:'بندول او بېرته تلل',coords:'مختصات',accuracy:'نږدې دقت',message:'سلام، زما اوسنی موقعیت:',denied:'د موقعیت اجازه نه ده ورکړل شوې',unavailable:'موقعیت موندنه شتون نه لري',timeout:'د موقعیت وخت پای ته ورسېد؛ ویجټ بیا کېکاږئ',error:'د موقعیت معلومول ناکام شول'},
-  en:{title:'Current location',locating:'Getting your location...',wa:'🟢 Send location on WhatsApp',map:'View location on map',close:'Close and go back',coords:'Coordinates',accuracy:'Approx. accuracy',message:'Hello, my current location:',denied:'Location permission was denied',unavailable:'Location service is unavailable',timeout:'Location request timed out. Tap the tile to try again.',error:'Could not detect your location'}
+  fa:{title:'موقعیت فعلی',locating:'لطفاً کمی صبر کنید؛ در حال دریافت موقعیت...',enable:'روشن کردن موقعیت',enableHelp:'موقعیت مکانی گوشی خاموش است. از تنظیمات سریع گوشی، Location را روشن کنید و دوباره تلاش کنید.',denied:'اجازه دسترسی به موقعیت داده نشد. مجوز Location را برای مرورگر فعال کنید.',unavailable:'موقعیت‌یابی در دسترس نیست. روشن بودن موقعیت گوشی و GPS را بررسی کنید.',timeout:'دریافت موقعیت بیش از حد طول کشید. دوباره تلاش کنید.',error:'دریافت موقعیت ناموفق بود. اتصال و تنظیمات موقعیت را بررسی کنید.',message:'سلام، موقعیت فعلی من:',accuracy:'دقت تقریبی'},
+  ps:{title:'اوسنی موقعیت',locating:'لطفاً لږ انتظار وکړئ؛ موقعیت ترلاسه کېږي...',enable:'موقعیت روښانه کړئ',enableHelp:'د موبایل موقعیت بند دی. د چټکو تنظیماتو له لارې Location روښانه کړئ او بیا هڅه وکړئ.',denied:'د موقعیت اجازه نشته. د براوزر لپاره د Location اجازه فعاله کړئ.',unavailable:'موقعیت موندنه شتون نه لري. د موبایل موقعیت او GPS وګورئ.',timeout:'د موقعیت ترلاسه کولو وخت ډېر شو. بیا هڅه وکړئ.',error:'موقعیت ترلاسه نه شو. اړیکه او تنظیمات وګورئ.',message:'سلام، زما اوسنی موقعیت:',accuracy:'نږدې دقت'},
+  en:{title:'Current location',locating:'Please wait; getting your location...',enable:'Turn on location',enableHelp:'Your phone location is off. Turn on Location in Quick Settings, then try again.',denied:'Location permission was denied. Allow Location access for your browser.',unavailable:'Location is unavailable. Check that your phone location and GPS are on.',timeout:'Getting your location took too long. Please try again.',error:'Could not get your location. Check your connection and location settings.',message:'Hello, my current location:',accuracy:'Approx. accuracy'}
  };
  const tr=k=>(labels[lang]||labels.fa)[k];
  let screen=document.getElementById('gpsLocationScreen');
  if(!screen){
   screen=document.createElement('section');screen.id='gpsLocationScreen';screen.className='gps-screen';screen.hidden=true;
-  screen.innerHTML='<div class="gps-screen-card gps-minimal-card"><header class="gps-screen-head"><h2 class="gps-screen-title"></h2><button type="button" class="gps-screen-close" aria-label="Close">×</button></header><div class="gps-screen-status" role="status" aria-live="polite"></div><div class="gps-screen-result" hidden><strong class="gps-screen-coords"></strong><a class="gps-screen-map" target="_blank" rel="noopener"></a><a class="gps-screen-wa" target="_blank" rel="noopener"></a></div><button type="button" class="gps-screen-back"></button></div>';
+  screen.innerHTML='<div class="gps-screen-card gps-minimal-card"><header class="gps-screen-head"><h2 class="gps-screen-title"></h2><button type="button" class="gps-screen-close" aria-label="Close">×</button></header><div class="gps-screen-status" role="status" aria-live="polite"></div><button type="button" class="gps-screen-enable" hidden></button><div class="gps-screen-result" hidden></div><button type="button" class="gps-screen-back"></button></div>';
   document.body.appendChild(screen);
  }
- const title=screen.querySelector('.gps-screen-title'),close=screen.querySelector('.gps-screen-close'),status=screen.querySelector('.gps-screen-status'),result=screen.querySelector('.gps-screen-result'),coords=screen.querySelector('.gps-screen-coords'),map=screen.querySelector('.gps-screen-map'),wa=screen.querySelector('.gps-screen-wa'),back=screen.querySelector('.gps-screen-back');
+ const title=screen.querySelector('.gps-screen-title');
+ const close=screen.querySelector('.gps-screen-close');
+ const status=screen.querySelector('.gps-screen-status');
+ const enable=screen.querySelector('.gps-screen-enable');
+ const result=screen.querySelector('.gps-screen-result');
+ const back=screen.querySelector('.gps-screen-back');
  let busy=false;
- function updateText(){title.textContent=tr('title');close.setAttribute('aria-label',tr('close'));back.textContent='‹ '+tr('close');}
- function closeScreen(){screen.hidden=true;document.body.classList.remove('gps-screen-open');}
+ function updateText(){title.textContent=tr('title');close.setAttribute('aria-label',tr('title'));back.textContent='‹ '+tr('title');if(!enable.hidden)enable.textContent=tr('enable');}
+ function closeScreen(){screen.hidden=true;document.body.classList.remove('gps-screen-open');busy=false;}
+ function showLocationHelp(message){busy=false;status.textContent=message;enable.hidden=false;enable.textContent=tr('enable');}
  function detectLocation(){
   if(busy)return;
-  result.hidden=true;status.textContent=tr('locating');
-  if(!window.isSecureContext){status.textContent='GPS requires HTTPS';return;}
-  if(!navigator.geolocation){status.textContent=tr('unavailable');return;}
+  result.hidden=true;enable.hidden=true;status.textContent=tr('locating');
+  if(!window.isSecureContext){showLocationHelp('HTTPS required');return;}
+  if(!navigator.geolocation){showLocationHelp(tr('unavailable'));return;}
   busy=true;
-  let watchId=null,best=null,finished=false;
-  const stop=()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;activeWatchId=null;};
-  const showPosition=position=>{
-   if(finished)return;finished=true;busy=false;stop();
-   if(activeGpsTimer!==null){clearTimeout(activeGpsTimer);activeGpsTimer=null;}
+  navigator.geolocation.getCurrentPosition(position=>{
+   busy=false;
    const lat=position.coords.latitude,lon=position.coords.longitude;
    const accuracy=Math.max(1,Math.round(position.coords.accuracy||0));
    const mapUrl='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
    const message=tr('message')+'\n'+mapUrl+'\n'+tr('accuracy')+': ±'+accuracy+' m';
-   coords.textContent=tr('coords')+': '+lat.toFixed(6)+', '+lon.toFixed(6)+' ('+tr('accuracy')+': ±'+accuracy+' m)';
-   map.href=mapUrl;map.textContent='📍 '+tr('map');
-   wa.href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);wa.textContent=tr('wa');
-   result.hidden=false;status.textContent='';label.textContent=coords.textContent;tile.classList.add('gps-found');
-   tile.dataset.latitude=String(lat);tile.dataset.longitude=String(lon);tile.dataset.accuracy=String(accuracy);
-  };
-  const timer=setTimeout(()=>{
-   if(finished)return;
-   if(best&&best.coords.accuracy<=500)showPosition(best);
-   else{finished=true;busy=false;stop();activeGpsTimer=null;status.textContent='موقعیت دقیق دریافت نشد. دسترسی Precise location را روشن کنید و در فضای باز دوباره تلاش کنید.';}
-  },60000);activeGpsTimer=timer;
-  const success=position=>{
-   if(finished)return;
-   if(!best||position.coords.accuracy<best.coords.accuracy)best=position;
-   if(position.coords.accuracy<=50)showPosition(position);
-   else status.textContent=tr('locating')+' دقت فعلی: ±'+Math.round(position.coords.accuracy)+' متر';
-  };
-  const failure=error=>{
-   if(finished)return;clearTimeout(timer);activeGpsTimer=null;finished=true;busy=false;stop();
-   status.textContent=error&&error.code===1?tr('denied'):error&&error.code===2?tr('unavailable'):error&&error.code===3?tr('timeout'):tr('error');
-  };
-  watchId=navigator.geolocation.watchPosition(success,failure,{enableHighAccuracy:true,timeout:65000,maximumAge:0});activeWatchId=watchId;
+   // Navigate the current tab after the user-initiated location request.
+   // This avoids popup blockers and opens WhatsApp without an extra button tap.
+   status.textContent=tr('locating');
+   window.location.href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
+  },error=>{
+   const code=error&&error.code;
+   if(code===1)showLocationHelp(tr('denied'));
+   else if(code===2)showLocationHelp(tr('unavailable')+' '+tr('enableHelp'));
+   else if(code===3)showLocationHelp(tr('timeout'));
+   else showLocationHelp(tr('error'));
+  },{enableHighAccuracy:true,timeout:45000,maximumAge:30000});
  }
  function openScreen(){updateText();screen.hidden=false;document.body.classList.add('gps-screen-open');detectLocation();}
  tile.addEventListener('click',e=>{e.preventDefault();openScreen();});
+ enable.addEventListener('click',()=>{status.textContent=tr('enableHelp');});
  close.addEventListener('click',closeScreen);back.addEventListener('click',closeScreen);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!screen.hidden)closeScreen();});
  document.addEventListener('bost-language-change',updateText);
 })();
-
 
 /* Live public customer counter (counts registered customer profiles only). */
 (()=>{
