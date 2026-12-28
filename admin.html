@@ -18,6 +18,14 @@
 .admin-users-choice-actions button{min-width:145px;flex:1;padding:14px 18px;border-radius:14px;font-weight:700}
 .admin-customer-check{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #dce5ec;border-radius:10px;background:#f7fafc;font-weight:700;white-space:nowrap}
 .admin-customer-check input{width:21px;height:21px;accent-color:#16a36a}
+
+.wheel-admin-preview,.wheel-admin-card{background:#fff;border:1px solid #dce6ed;border-radius:22px;padding:18px;margin:16px 0;box-shadow:0 4px 18px rgba(20,45,70,.04)}
+.wheel-admin-preview{text-align:center}.wheel-admin-preview h4{margin:0 0 12px}.wheel-admin-preview canvas{display:block;width:min(100%,390px);height:auto;margin:0 auto}.wheel-admin-preview p,.wheel-admin-card .hint{color:#77818b;font-size:.9rem}
+.wheel-admin-card h3{margin:4px 0 18px}.wheel-admin-card input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;margin:5px 0 12px}
+.wheel-admin-toggle{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:700}.wheel-admin-toggle input{width:22px;height:22px;accent-color:#1aa45e}
+.wheel-prize-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(65px,.55fr) 62px 58px 58px 58px;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #e6ebef}
+.wheel-prize-row input{margin:0!important}.wheel-prize-row .wheel-percent{font-weight:800;color:#65717c;text-align:center;white-space:nowrap}.wheel-prize-row .wheel-color{width:48px!important;height:42px;padding:3px}.wheel-prize-row button{padding:9px 10px}.wheel-admin-add{display:grid;grid-template-columns:minmax(0,1.3fr) 90px 64px auto;gap:9px;align-items:center;margin-top:18px}.wheel-admin-add input{margin:0!important}.wheel-admin-add button{white-space:nowrap}.wheel-admin-save{width:100%;padding:17px!important;background:#16a45d!important;border-color:#16a45d!important;font-weight:800}
+@media(max-width:560px){.wheel-prize-row{grid-template-columns:minmax(0,1fr) 60px 45px 42px 48px 48px;gap:5px}.wheel-prize-row input{font-size:13px;padding:10px 6px}.wheel-prize-row button{font-size:12px;padding:8px 4px}.wheel-admin-add{grid-template-columns:1fr 75px 58px}.wheel-admin-add button{grid-column:1/-1}.wheel-prize-row .wheel-percent{font-size:12px}}
 </style>
 </head>
 <body>
@@ -126,31 +134,46 @@
     <h3>خدمات ثبت‌شده</h3><div id="adminServicesList">در حال بارگذاری...</div>
   </section>
   <section id="adminWheelView" class="admin-view" hidden>
-    <h3>🎁 مدیریت گردونه شانس</h3>
-    <p>جایزه‌ها فقط از این بخش مدیریت می‌شوند. برای هر جایزه فقط یک نام وارد کنید. با تغییر زبان سیستم، فیلد همان زبان نمایش داده می‌شود.</p>
-    <div id="adminWheelPrizes"></div>
-    <form id="adminWheelPrizeForm" class="admin-role-form">
-      <input name="name" required maxlength="40" placeholder="نام جایزه" aria-label="نام جایزه">
-      <button class="primary" type="submit">＋ افزودن جایزه</button>
-    </form>
-    <hr>
-    <h3>مدت و سهمیه استفاده کاربران</h3>
-    <label class="admin-field-label" for="wheelPeriod">دوره سهمیه</label>
-    <select id="wheelPeriod"><option value="daily">روزانه</option><option value="weekly">هفتگی</option><option value="monthly">ماهانه</option><option value="yearly">سالانه</option></select>
-    <label class="admin-field-label" for="wheelSpinLimit">تعداد دفعات مجاز در هر دوره</label>
-    <input id="wheelSpinLimit" type="number" min="0" max="100" value="1">
-    <label><input id="wheelEnabled" type="checkbox" checked> گردونه برای کاربران فعال باشد</label>
-    <button id="adminWheelSave" class="primary" type="button">ذخیره تنظیمات گردونه</button>
-    <p class="hint">مثال: دوره هفتگی و تعداد ۳ یعنی هر کاربر در هر هفته سه بار اجازه چرخاندن دارد. مقدار صفر گردونه را برای کاربران غیرفعال می‌کند.</p>
-    <hr>
-    <h3>📋 تاریخچه برندگان گردونه</h3>
-    <p>سوابق موفق چرخاندن گردونه از دیتابیس مرکزی نمایش داده می‌شود.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
-      <input id="wheelWinnerSearch" type="search" placeholder="جست‌وجوی نام، شماره یا جایزه" style="flex:1;min-width:180px">
-      <button id="wheelWinnerRefresh" type="button" class="outline">↻ تازه‌سازی سوابق</button>
-    </div>
-    <p id="wheelWinnerStatus" class="hint" role="status" aria-live="polite"></p>
-    <div id="wheelWinnersList" aria-live="polite">برای دیدن سوابق، این بخش را باز کنید.</div>
+    <h3>🎁 تنظیمات گردونه شانس</h3>
+    <section class="wheel-admin-preview">
+      <h4>پیش‌نمایش گردونه</h4>
+      <canvas id="adminWheelPreview" width="560" height="560" aria-label="پیش‌نمایش گردونه شانس"></canvas>
+      <p>پیش‌نمایش بر اساس جایزه‌ها، رنگ‌ها و شانس‌های ثبت‌شده به‌روزرسانی می‌شود.</p>
+    </section>
+    <section class="wheel-admin-card">
+      <h3>تنظیمات عمومی</h3>
+      <label class="admin-field-label" for="wheelTitle">عنوان گردونه</label>
+      <input id="wheelTitle" type="text" maxlength="80" value="گردونه شانس">
+      <label class="admin-field-label" for="wheelDescription">توضیح کوتاه</label>
+      <input id="wheelDescription" type="text" maxlength="180" value="گردونه را بچرخانید و جایزه بگیرید">
+      <label class="admin-field-label" for="wheelSpinLimit">تعداد چرخش مجاز برای هر مشتری در روز</label>
+      <input id="wheelSpinLimit" type="number" min="0" max="100" value="1">
+      <label class="admin-field-label" for="wheelMinPurchase">حداقل مبلغ خرید برای چرخاندن (افغانی؛ صفر = بدون شرط)</label>
+      <input id="wheelMinPurchase" type="number" min="0" step="1" value="0">
+      <label class="wheel-admin-toggle"><input id="wheelEnabled" type="checkbox" checked> گردونه شانس فعال باشد</label>
+    </section>
+    <section class="wheel-admin-card">
+      <h3>عنوان‌های گردونه</h3>
+      <div id="adminWheelPrizes"></div>
+      <form id="adminWheelPrizeForm" class="wheel-admin-add">
+        <input name="name" required maxlength="40" placeholder="نام جایزه" aria-label="نام جایزه">
+        <input name="chance" type="number" min="1" max="100000" value="10" aria-label="میزان شانس">
+        <input name="color" type="color" value="#f2a51a" aria-label="رنگ جایزه">
+        <button class="primary" type="submit">＋ افزودن عنوان جدید</button>
+      </form>
+      <p class="hint">درصد احتمال هر جایزه به‌صورت خودکار از میزان شانس آن محاسبه می‌شود. مجموع درصدها ۱۰۰٪ است.</p>
+    </section>
+    <button id="adminWheelSave" class="primary wheel-admin-save" type="button">ذخیره تنظیمات</button>
+    <p id="wheelAdminStatus" class="hint" role="status" aria-live="polite"></p>
+    <section class="wheel-admin-card">
+      <h3>📋 تاریخچه برندگان گردونه</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+        <input id="wheelWinnerSearch" type="search" placeholder="جست‌وجوی نام، شماره یا جایزه" style="flex:1;min-width:180px">
+        <button id="wheelWinnerRefresh" type="button" class="outline">↻ تازه‌سازی سوابق</button>
+      </div>
+      <p id="wheelWinnerStatus" class="hint" role="status" aria-live="polite"></p>
+      <div id="wheelWinnersList" aria-live="polite">برای دیدن سوابق، این بخش را باز کنید.</div>
+    </section>
   </section>
   <section id="adminComplaintsView" class="admin-view" hidden>
     <h3>📣 مدیریت شکایات</h3>
@@ -174,7 +197,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script>
-<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=32"></script><script src="motor-tips-admin.js?v=5"></script><script src="services-admin.js?v=20"></script>
+<script src="jalali-calendar.js?v=2"></script><script src="admin-panel-v22.js?v=33"></script><script src="motor-tips-admin.js?v=5"></script><script src="services-admin.js?v=20"></script>
 <script src="/offline.js?v=1"></script>
 <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
 <a class="bottom-nav-item" href="index.html" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>

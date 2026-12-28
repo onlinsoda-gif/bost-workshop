@@ -229,73 +229,116 @@ async function savePermissions(){
 }
 
 let wheelConfig=null;
+const wheelPalette=['#e3484d','#f2a51a','#2ca476','#3f63df','#914ec4','#16a394','#e17c32','#4b8ba8'];
+function wheelPrizeObject(prize,index){
+ const p=prize&&typeof prize==='object'?{...prize}:{fa:String(prize??''),ps:'',en:''};
+ p.chance=Math.max(1,Number(p.chance)||10);
+ p.color=/^#[0-9a-f]{6}$/i.test(p.color||'')?p.color:wheelPalette[index%wheelPalette.length];
+ return p;
+}
+function wheelPrizeName(prize){return typeof prize==='string'?prize:(prize?.[lang]||prize?.fa||prize?.en||prize?.ps||'');}
+function wheelPercentages(prizes){
+ const total=prizes.reduce((sum,p)=>sum+Math.max(1,Number(p.chance)||1),0)||1;
+ return prizes.map(p=>(Math.max(1,Number(p.chance)||1)/total)*100);
+}
+function drawAdminWheelPreview(prizes){
+ const canvas=$('adminWheelPreview');if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const c=canvas.width/2,r=c-8,n=prizes.length;ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(!n)return;
+ const step=Math.PI*2/n;
+ prizes.forEach((p,i)=>{
+  const start=-Math.PI/2+i*step,end=start+step;
+  ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
+  ctx.fillStyle=p.color||wheelPalette[i%wheelPalette.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+  ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.font=`bold ${Math.min(25,Math.max(13,220/n))}px Tahoma,Arial`;ctx.fillStyle='#fff';ctx.shadowColor='#222';ctx.shadowBlur=3;
+  let name=wheelPrizeName(p);while(ctx.measureText(name).width>r*.7&&name.length>4)name=name.slice(0,-2)+'…';
+  ctx.fillText(name,r-22,0);ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(c,c,24,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#d8dee5';ctx.lineWidth=4;ctx.stroke();
+ ctx.beginPath();ctx.arc(c,c,8,0,Math.PI*2);ctx.fillStyle='#334155';ctx.fill();
+}
 function updateWheelFormLanguage(){
  const form=$('adminWheelPrizeForm');if(!form)return;
  const input=form.querySelector('input[name="name"]'),button=form.querySelector('button[type="submit"]');
  if(input){input.placeholder=t('wheelPrizePlaceholder');input.setAttribute('aria-label',t('wheelPrize'));}
- if(button)button.textContent=t('wheelAdd');
+ if(button)button.textContent='＋ افزودن عنوان جدید';
 }
-
 async function loadWheelAdmin(){
  const box=$('adminWheelPrizes');if(!box)return;box.textContent=t('loading');
  try{
   const {data,error}=await db.from('wheel_config').select('*').eq('id',true).single();
   if(error)throw error;if(!data)throw new Error('تنظیمات گردونه در پایگاه داده پیدا نشد.');
-  wheelConfig=data;box.replaceChildren();
-  (data.prizes||[]).forEach((prize,index)=>{
-   const row=document.createElement('div');row.className='admin-user-row';row.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-bottom:1px solid #e5e7eb';
-   const heading=document.createElement('strong');heading.textContent=`${t('wheelPrizeNumber')} ${index+1}`;row.append(heading);
-   const input=document.createElement('input');input.type='text';input.maxLength=40;
-   input.value=typeof prize==='string'?prize:(prize?.[lang]||'');
-   input.placeholder=t('wheelPrizePlaceholder');input.setAttribute('aria-label',t('wheelPrize'));row.append(input);
-   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-   const save=document.createElement('button');save.type='button';save.className='primary';save.textContent=t('wheelSave');
+  wheelConfig=data;
+  const prizes=(data.prizes||[]).map(wheelPrizeObject);
+  box.replaceChildren();
+  const percentages=wheelPercentages(prizes);
+  prizes.forEach((prize,index)=>{
+   const row=document.createElement('div');row.className='wheel-prize-row';
+   const name=document.createElement('input');name.type='text';name.maxLength=40;name.value=wheelPrizeName(prize);name.placeholder='نام جایزه';name.setAttribute('aria-label','نام جایزه');
+   const chance=document.createElement('input');chance.type='number';chance.min='1';chance.max='100000';chance.value=prize.chance;chance.setAttribute('aria-label','میزان شانس');
+   const percent=document.createElement('strong');percent.className='wheel-percent';percent.textContent=percentages[index].toFixed(1).replace(/\.0$/,'')+'٪';
+   const color=document.createElement('input');color.type='color';color.className='wheel-color';color.value=prize.color;color.setAttribute('aria-label','رنگ جایزه');
+   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent='حذف';del.disabled=prizes.length<=2;
+   const updatePreview=()=>{const next=Array.from(box.querySelectorAll('.wheel-prize-row')).map((r,i)=>{const old=prizes[i];return {...old,[lang]:r.querySelector('input[type=text]').value.trim()||wheelPrizeName(old),chance:Math.max(1,Number(r.querySelector('input[type=number]').value)||1),color:r.querySelector('input[type=color]').value};});const p=wheelPercentages(next);box.querySelectorAll('.wheel-percent').forEach((el,i)=>el.textContent=p[i].toFixed(1).replace(/\.0$/,'')+'٪');drawAdminWheelPreview(next);};
+   [name,chance,color].forEach(el=>el.addEventListener('input',updatePreview));
+   const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='ذخیره';
    save.addEventListener('click',async()=>{
-    const value=input.value.trim();
-    if(!value){msg(t('wheelRequired'),true);return;}
-    const updated=prize&&typeof prize==='object'?{...prize}:{fa:'',ps:'',en:''};
-    updated[lang]=value;
-    const next=[...(wheelConfig.prizes||[])];next[index]=updated;save.disabled=true;save.textContent=t('wheelSaving');
-    try{await saveWheelPrizes(next);msg('جایزه با موفقیت ویرایش و ثبت شد.');await loadWheelAdmin();}
-    catch(err){msg('ذخیره جایزه انجام نشد: '+err.message,true);save.disabled=false;save.textContent=t('wheelSave');}
+    const value=name.value.trim(),weight=Number(chance.value);
+    if(!value||!Number.isInteger(weight)||weight<1||weight>100000){msg('نام جایزه و میزان شانس معتبر وارد کنید.',true);return;}
+    const updated={...prize,[lang]:value,chance:weight,color:color.value};
+    const next=prizes.map((p,i)=>i===index?updated:p);save.disabled=true;
+    try{await saveWheelPrizes(next);await loadWheelAdmin();msg('جایزه با موفقیت ذخیره شد.');}
+    catch(err){msg('ذخیره جایزه انجام نشد: '+err.message,true);save.disabled=false;}
    });
-   const del=document.createElement('button');del.type='button';del.className='outline';del.textContent=t('wheelDelete');del.disabled=(data.prizes||[]).length<=2;
    del.addEventListener('click',async()=>{
     if(!confirm('این جایزه حذف شود؟'))return;
-    const next=[...(wheelConfig.prizes||[])];next.splice(index,1);del.disabled=true;
+    const next=prizes.filter((_,i)=>i!==index);del.disabled=true;
     try{await saveWheelPrizes(next);await loadWheelAdmin();msg('جایزه حذف شد.');}
     catch(err){msg('حذف جایزه انجام نشد: '+err.message,true);del.disabled=false;}
    });
-   actions.append(save,del);row.append(actions);box.append(row);
+   row.append(name,chance,percent,color,del,save);box.append(row);
   });
-  $('wheelPeriod').value=data.period||'daily';$('wheelSpinLimit').value=data.spins_per_period??1;$('wheelEnabled').checked=!!data.enabled;
- }catch(e){box.textContent='خطا در بارگذاری تنظیمات گردونه: '+(e.message||e)+' — فایل supabase/wheel-management.sql و دسترسی مدیر را بررسی کنید.';msg('بارگذاری تنظیمات گردونه ناموفق بود: '+e.message,true);}
+  $('wheelTitle').value=data['title_'+lang]||data.title||'گردونه شانس';
+  $('wheelDescription').value=data['description_'+lang]||data.description||'گردونه را بچرخانید و جایزه بگیرید';
+  $('wheelSpinLimit').value=data.spins_per_period??1;
+  $('wheelMinPurchase').value=data.min_purchase_amount??0;
+  $('wheelEnabled').checked=!!data.enabled;
+  drawAdminWheelPreview(prizes);
+ }catch(e){box.textContent='خطا در بارگذاری تنظیمات گردونه: '+(e.message||e)+' — فایل supabase/wheel-management.sql را بررسی کنید.';msg('بارگذاری تنظیمات گردونه ناموفق بود: '+e.message,true);}
 }
 async function saveWheelPrizes(prizes){
  const {data,error}=await db.from('wheel_config').update({prizes,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true).select('id,prizes').single();
- if(error)throw error;if(!data)throw new Error('هیچ ردیفی ذخیره نشد؛ مجوز مدیر یا وجود ردیف تنظیمات را بررسی کنید.');
+ if(error)throw error;if(!data)throw new Error('هیچ ردیفی ذخیره نشد؛ مجوز مدیر را بررسی کنید.');
  wheelConfig={...wheelConfig,prizes:data.prizes};return data;
 }
 async function addWheelPrize(e){
  e.preventDefault();if(!wheelConfig){msg('ابتدا تنظیمات گردونه را بارگذاری کنید.',true);return;}
- const form=e.currentTarget,f=new FormData(form);
- const prize={fa:'',ps:'',en:''};prize[lang]=String(f.get('name')||'').trim();
- if(!prize[lang]){msg(t('wheelRequired'),true);return;}
+ const form=e.currentTarget,f=new FormData(form),name=String(f.get('name')||'').trim(),chance=Number(f.get('chance')),color=String(f.get('color')||wheelPalette[wheelConfig.prizes.length%wheelPalette.length]);
+ if(!name||!Number.isInteger(chance)||chance<1||chance>100000){msg('نام جایزه و میزان شانس معتبر وارد کنید.',true);return;}
  if(wheelConfig.prizes.length>=16){msg('حداکثر ۱۶ جایزه مجاز است.',true);return;}
- const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent=t('wheelAdding');}
- try{await saveWheelPrizes([...(wheelConfig.prizes||[]),prize]);form.reset();await loadWheelAdmin();msg('جایزه جدید با موفقیت ثبت شد و در فهرست نمایش داده می‌شود.');}
+ const prize={fa:'',ps:'',en:'',chance,color};prize[lang]=name;
+ const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent='در حال افزودن...';}
+ try{await saveWheelPrizes([...(wheelConfig.prizes||[]),prize]);form.reset();await loadWheelAdmin();msg('جایزه جدید با موفقیت ثبت شد.');}
  catch(err){msg('ثبت جایزه انجام نشد: '+err.message,true);}
- finally{if(submit){submit.disabled=false;submit.textContent=t('wheelAdd');}}
+ finally{if(submit){submit.disabled=false;submit.textContent='＋ افزودن عنوان جدید';}}
 }
 async function saveWheelSettings(){
- const limit=Number($('wheelSpinLimit').value);if(!Number.isInteger(limit)||limit<0||limit>100){msg('تعداد دفعات باید بین صفر تا ۱۰۰ باشد.',true);return;}
+ const limit=Number($('wheelSpinLimit').value),minimum=Number($('wheelMinPurchase').value);
+ if(!Number.isInteger(limit)||limit<0||limit>100){msg('تعداد دفعات باید بین صفر تا ۱۰۰ باشد.',true);return;}
+ if(!Number.isFinite(minimum)||minimum<0){msg('حداقل مبلغ خرید معتبر نیست.',true);return;}
  const button=$('adminWheelSave');button.disabled=true;button.textContent='در حال ذخیره...';
  try{
-  const {data,error}=await db.from('wheel_config').update({period:$('wheelPeriod').value,spins_per_period:limit,enabled:$('wheelEnabled').checked,updated_at:new Date().toISOString(),updated_by:currentUserId}).eq('id',true).select('id,period,spins_per_period,enabled').single();
+  const title=$('wheelTitle').value.trim()||'گردونه شانس',description=$('wheelDescription').value.trim();
+  const payload={['title_'+lang]:title,['description_'+lang]:description,title,description,period:'daily',spins_per_period:limit,min_purchase_amount:minimum,enabled:$('wheelEnabled').checked,updated_at:new Date().toISOString(),updated_by:currentUserId};
+  const {data,error}=await db.from('wheel_config').update(payload).eq('id',true).select('*').single();
   if(error)throw error;if(!data)throw new Error('هیچ ردیفی ذخیره نشد؛ مجوز مدیر را بررسی کنید.');
-  wheelConfig={...wheelConfig,...data};msg('تنظیمات گردونه با موفقیت ذخیره شد.');
+  wheelConfig={...wheelConfig,...data};
+  const status=$('wheelAdminStatus');if(status)status.textContent='تنظیمات با موفقیت ذخیره شد.';
+  msg('تنظیمات گردونه با موفقیت ذخیره شد.');
  }catch(e){msg('ذخیره تنظیمات ناموفق بود: '+e.message,true);}
- finally{button.disabled=false;button.textContent='ذخیره تنظیمات گردونه';}
+ finally{button.disabled=false;button.textContent='ذخیره تنظیمات';}
 }
 
 
