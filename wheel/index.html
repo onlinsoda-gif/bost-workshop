@@ -9,26 +9,26 @@
 :root{--orange:#f28a13;--navy:#12345b;--muted:#788493;--line:#e3e8ee}
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
-body{margin:0;width:100%;background:#f4f6fa;color:var(--navy);font-family:Tahoma,Arial,sans-serif;padding:18px 14px calc(104px + env(safe-area-inset-bottom,0px))}
+body{margin:0;width:100%;background:#f4f6fa;color:#111827;font-family:Tahoma,Arial,sans-serif;padding:18px 14px calc(104px + env(safe-area-inset-bottom,0px))}
 main{max-width:720px;margin:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px}
-.back{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #ead5bd;border-radius:12px;background:#fff1df;color:#80572f;text-decoration:none;font-weight:700;touch-action:manipulation}
-.brand{font-size:13px;color:#8a95a3}
+.back{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #ead5bd;border-radius:12px;background:#fff1df;color:#111827;text-decoration:none;font-weight:700;touch-action:manipulation}
+.brand{font-size:13px;color:#111827}
 h1{text-align:center;font-size:clamp(25px,6vw,34px);margin:18px 0 5px}
-.subtitle{text-align:center;color:var(--muted);margin:0 0 20px;line-height:1.8}
+.subtitle{text-align:center;color:#111827;margin:0 0 20px;line-height:1.8}
 .card{background:#fff;border:1px solid #e6ebf0;border-radius:20px;padding:18px;box-shadow:0 3px 12px #193b5b08;margin-bottom:16px}
 .wheel-wrap{position:relative;width:min(82vw,480px);max-width:100%;aspect-ratio:1;margin:8px auto 24px;isolation:isolate}
 .wheel-clip{position:absolute;inset:0;overflow:hidden;border-radius:50%;contain:layout paint;touch-action:pan-y}
 #wheel{display:block;width:100%;height:100%;border-radius:50%;border:7px solid #f5c451;box-shadow:0 7px 22px #172b3a22;transform:rotate(0deg);transform-origin:50% 50%;backface-visibility:hidden;will-change:transform;}
 .pointer{position:absolute;z-index:2;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:39px solid #f5c451;filter:drop-shadow(0 2px 2px #777);pointer-events:none}
-.hub{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:5px solid #f5c451;background:white;color:#12345b;display:grid;place-items:center;font-weight:900;box-shadow:0 2px 9px #0003;pointer-events:none}
+.hub{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:5px solid #f5c451;background:white;color:#111827;display:grid;place-items:center;font-weight:900;box-shadow:0 2px 9px #0003;pointer-events:none}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:#16a34a;color:#fff;width:100%;font-size:19px}
+.primary{background:#16a34a;color:#111827;width:100%;font-size:19px}
 #result{margin-top:15px;padding:15px;text-align:center;border:1px solid #e6ebf0;border-radius:14px;background:#f8fafc;min-height:90px;line-height:1.8}
-#result strong{display:block;font-size:21px;color:#d97706;margin-top:7px;overflow-wrap:anywhere}
-#status{font-size:13px;line-height:1.8;color:#9a4d00;text-align:center;margin:8px 0;overflow-wrap:anywhere}
-.secondary{background:#edf2f7;color:#12345b;width:100%;margin-top:8px}
+#result strong{display:block;font-size:21px;color:#111827;margin-top:7px;overflow-wrap:anywhere}
+#status{font-size:13px;line-height:1.8;color:#111827;text-align:center;margin:8px 0;overflow-wrap:anywhere}
+.secondary{background:#edf2f7;color:#111827;width:100%;margin-top:8px}
 #historyPanel{margin-top:10px;padding:14px;border:1px solid #e6ebf0;border-radius:14px;background:#fff}
 #historyList{margin:8px 0 0;padding:0 22px 0 0}
 #historyList li{padding:8px 0;border-bottom:1px solid #edf0f4;line-height:1.7}
@@ -38,9 +38,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){#wheel{transition:none!important}}
 
 .app-bottom-nav{position:fixed;z-index:1000;inset:auto 0 0;width:100%;min-height:70px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around;gap:8px;background:rgba(255,255,255,.97);border-top:1px solid rgba(80,48,20,.14);box-shadow:0 -4px 18px rgba(35,22,10,.09);backdrop-filter:blur(12px);font-family:Tahoma,Arial,sans-serif}
-.bottom-nav-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#684019;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;padding:3px 2px}
+.bottom-nav-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#111827;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;padding:3px 2px}
 .bottom-nav-item svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bottom-nav-item.is-active{background:#fff0dc;color:#d97706;border-radius:15px}.bottom-nav-item:active{background:#ffe7c2;color:#d97706;transform:scale(.97)}
+.bottom-nav-item.is-active{background:#fff0dc;color:#111827;border-radius:15px}.bottom-nav-item:active{background:#ffe7c2;color:#111827;transform:scale(.97)}
 @media(min-width:700px){.app-bottom-nav{max-width:560px;left:50%;right:auto;transform:translateX(-50%);border:1px solid rgba(80,48,20,.14);border-bottom:0;border-radius:16px 16px 0 0}}
 
 </style>
@@ -72,9 +72,9 @@ const spinButton=$('spin');
 const backLink=document.querySelector('.back');
 const colors=['#ef4444','#f59e0b','#22a06b','#3b82f6','#9b59b6','#ec4899','#0d9488','#e87924','#64748b','#ca8a04','#be123c','#0284c7','#65a30d','#9333ea','#db2777','#0f766e'];
 const words={
- fa:{back:'→ بازگشت به صفحه اصلی',title:'🎁 گردونه شانس',subtitle:'گردونه را بچرخانید و جایزه خود را ببینید!',hub:'شانس',spin:'🎡 چرخاندن گردونه',result:'نتیجه قرعه‌کشی',waiting:'آماده شروع هستیم!',loading:'در حال بارگذاری گردونه...',noLogin:'برای استفاده از گردونه ابتدا وارد حساب کاربری خود شوید.',disabled:'گردونه فعلاً فعال نیست.',needTwo:'مدیر باید حداقل دو جایزه تنظیم کند.',spinning:'🎯 گردونه در حال چرخش است...',won:'🎉 جایزه شما: ',error:'خطا: ',requesting:'در حال دریافت نتیجه قرعه‌کشی...',timeout:'سرور پاسخ نداد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',historyButton:'📋 سوابق جوایز',historyTitle:'جوایز ثبت‌شده',historyEmpty:'هنوز جایزه‌ای ثبت نشده است.'},
- ps:{back:'← بېرته اصلي پاڼې ته',title:'🎁 د بخت څرخ',subtitle:'څرخ وګرځوئ او خپله جایزه وګورئ!',hub:'بخت',spin:'🎡 څرخ تاوول',result:'د قرعې پایله',waiting:'پیل ته چمتو دی!',loading:'څرخ بارېږي...',noLogin:'د څرخ کارولو لپاره لومړی خپل حساب ته ننوځئ.',disabled:'څرخ اوس فعال نه دی.',needTwo:'مدیر باید لږ تر لږه دوه جایزې تنظیم کړي.',spinning:'🎯 څرخ تاوېږي...',won:'🎉 ستاسو جایزه: ',error:'تېروتنه: ',requesting:'د قرعې پایله ترلاسه کېږي...',timeout:'سرور ځواب ورنه کړ. انټرنېټ وګورئ او بیا هڅه وکړئ.',historyButton:'📋 د جایزو مخینه',historyTitle:'ثبت شوې جایزې',historyEmpty:'تر اوسه کومه جایزه نه ده ثبت شوې.'},
- en:{back:'← Back to home',title:'🎁 Lucky Wheel',subtitle:'Spin the wheel and see your prize!',hub:'LUCK',spin:'🎡 Spin the wheel',result:'Draw result',waiting:'Ready to begin!',loading:'Loading the wheel...',noLogin:'Please sign in to use the lucky wheel.',disabled:'The wheel is currently disabled.',needTwo:'The administrator must configure at least two prizes.',spinning:'🎯 The wheel is spinning...',won:'🎉 Your prize: ',error:'Error: ',requesting:'Getting the draw result...',timeout:'The server did not respond. Check your internet connection and try again.',historyButton:'📋 Prize history',historyTitle:'Recorded prizes',historyEmpty:'No prizes have been recorded yet.'}
+ fa:{back:'→ بازگشت به صفحه اصلی',title:'🎁 گردونه شانس',subtitle:'گردونه را بچرخانید و جایزه خود را ببینید!',hub:'شانس',spin:'🎡 چرخاندن گردونه',result:'نتیجه قرعه‌کشی',waiting:'آماده شروع هستیم!',loading:'در حال بارگذاری گردونه...',noLogin:'برای استفاده از گردونه ابتدا وارد حساب کاربری خود شوید.',disabled:'گردونه فعلاً فعال نیست.',needTwo:'مدیر باید حداقل دو جایزه تنظیم کند.',spinning:'🎯 گردونه در حال چرخش است...',won:'🎉 جایزه شما: ',error:'خطا: ',requesting:'در حال دریافت نتیجه قرعه‌کشی...',timeout:'سرور پاسخ نداد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',sessionFallback:'بررسی نشست ورود پاسخ نداد؛ گردونه آماده است. با زدن دکمه چرخش، دسترسی شما در سرور بررسی می‌شود.',historyButton:'📋 سوابق جوایز',historyTitle:'جوایز ثبت‌شده',historyEmpty:'هنوز جایزه‌ای ثبت نشده است.'},
+ ps:{back:'← بېرته اصلي پاڼې ته',title:'🎁 د بخت څرخ',subtitle:'څرخ وګرځوئ او خپله جایزه وګورئ!',hub:'بخت',spin:'🎡 څرخ تاوول',result:'د قرعې پایله',waiting:'پیل ته چمتو دی!',loading:'څرخ بارېږي...',noLogin:'د څرخ کارولو لپاره لومړی خپل حساب ته ننوځئ.',disabled:'څرخ اوس فعال نه دی.',needTwo:'مدیر باید لږ تر لږه دوه جایزې تنظیم کړي.',spinning:'🎯 څرخ تاوېږي...',won:'🎉 ستاسو جایزه: ',error:'تېروتنه: ',requesting:'د قرعې پایله ترلاسه کېږي...',timeout:'سرور ځواب ورنه کړ. انټرنېټ وګورئ او بیا هڅه وکړئ.',sessionFallback:'د ننوتلو حالت ځواب ورنه کړ؛ څرخ چمتو دی. د تاوولو تڼۍ کېکاږئ، سرور به اجازه وګوري.',historyButton:'📋 د جایزو مخینه',historyTitle:'ثبت شوې جایزې',historyEmpty:'تر اوسه کومه جایزه نه ده ثبت شوې.'},
+ en:{back:'← Back to home',title:'🎁 Lucky Wheel',subtitle:'Spin the wheel and see your prize!',hub:'LUCK',spin:'🎡 Spin the wheel',result:'Draw result',waiting:'Ready to begin!',loading:'Loading the wheel...',noLogin:'Please sign in to use the lucky wheel.',disabled:'The wheel is currently disabled.',needTwo:'The administrator must configure at least two prizes.',spinning:'🎯 The wheel is spinning...',won:'🎉 Your prize: ',error:'Error: ',requesting:'Getting the draw result...',timeout:'The server did not respond. Check your internet connection and try again.',sessionFallback:'The session check did not respond. The wheel is ready; press Spin and the server will verify access.',historyButton:'📋 Prize history',historyTitle:'Recorded prizes',historyEmpty:'No prizes have been recorded yet.'}
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';
 if(!words[lang])lang='fa';
@@ -108,10 +108,10 @@ function draw(){
   ctx.fillStyle=(prizes[i]&&typeof prizes[i]==='object'&&/^#[0-9a-f]{6}$/i.test(prizes[i].color||''))?prizes[i].color:colors[i%colors.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
   ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.textAlign='right';ctx.textBaseline='middle';
   const size=Math.min(56,Math.max(32,420/n));
-  ctx.font=`bold ${size}px Tahoma,Arial`;ctx.fillStyle='#fff';ctx.shadowColor='#222';ctx.shadowBlur=5;
+  ctx.font=`bold ${size}px Tahoma,Arial`;ctx.fillStyle='#111827';ctx.shadowColor='#fff';ctx.shadowBlur=5;ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.82)';
   let txt=label(prizes[i]);
   while(ctx.measureText(txt).width>r*.78&&txt.length>4)txt=txt.slice(0,-2)+'…';
-  ctx.fillText(txt,r-34,0);ctx.restore();
+  ctx.strokeText(txt,r-34,0);ctx.fillText(txt,r-34,0);ctx.restore();
  }
 }
 function setStatus(value){$('status').textContent=value||'';}
@@ -154,6 +154,7 @@ function explainSpinError(error){
  const code=String(error?.code||'');
  if(code==='PGRST202'||code==='42883'||/could not find the function|function .* does not exist|schema cache/i.test(message))
   return lang==='en'?'The wheel_spin function is missing in Supabase. Run supabase/wheel-management.sql in the Supabase SQL Editor.':lang==='ps'?'د wheel_spin دنده په Supabase کې نشته. د supabase/wheel-management.sql فایل په SQL Editor کې اجرا کړئ.':'تابع چرخش در پایگاه داده نصب نیست. فایل supabase/wheel-management.sql را در بخش SQL Editor در Supabase اجرا کنید.';
+ if(/برای چرخاندن گردونه وارد حساب|sign in|log in|not authenticated|authentication required/i.test(message))return tr('noLogin');
  if(code==='42501'||/permission denied|not authorized|permission/i.test(message))
   return lang==='en'?'Supabase denied permission to run the wheel. Check the execute permission for wheel_spin.':lang==='ps'?'د څرخ د اجرا اجازه نشته. د wheel_spin د اجرا اجازه وګورئ.':'مجوز اجرای گردونه در Supabase صادر نشده است. دسترسی اجرای تابع wheel_spin را بررسی کنید.';
  if(/سهمیه|quota|limit.*reached|allowance.*finished/i.test(message))
@@ -242,10 +243,19 @@ async function load(){
   if(configuredDescription)$('subtitle').textContent=configuredDescription;
   draw();
   if(prizes.length<2){$('winner').textContent=tr('needTwo');return;}
-  const sessionResult=await withTimeout(db.auth.getSession(),10000,tr('timeout'));
-  if(sessionResult.error)throw sessionResult.error;
-  if(!sessionResult.data?.session){$('winner').textContent=tr('noLogin');return;}
-  $('winner').textContent=tr('waiting');spinButton.disabled=false;
+  // A stalled client-side session lookup must not leave the wheel permanently
+  // disabled after its prize configuration has already loaded. The RPC remains
+  // authoritative and checks auth.uid() on the server before recording a spin.
+  try{
+   const sessionResult=await withTimeout(db.auth.getSession(),8000,tr('timeout'));
+   if(sessionResult.error)throw sessionResult.error;
+   if(!sessionResult.data?.session){$('winner').textContent=tr('noLogin');return;}
+   $('winner').textContent=tr('waiting');spinButton.disabled=false;
+  }catch(sessionError){
+   $('winner').textContent=tr('waiting');
+   setStatus(tr('sessionFallback'));
+   spinButton.disabled=false;
+  }
  }catch(error){
   if(leaving)return;
   $('winner').textContent=tr('error')+(error.message||error);
