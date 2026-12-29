@@ -79,6 +79,21 @@ async function afterLogin(user){
     }catch(ownerCheckError){console.warn('Could not verify workshop owner:',ownerCheckError);}
   }
 }
+// Restore the same signed-in account after refresh, browser back/forward, or app resume.
+// The marker is only a hint for choosing the sign-in screen; the real session is always
+// validated by Supabase and no authentication token is stored by this code.
+let handledUserId=null, authHandlingPromise=null;
+async function handleAuthenticatedUser(user){
+ if(!user?.id)return;
+ if(handledUserId===user.id&&!gate.isConnected)return;
+ if(authHandlingPromise)return authHandlingPromise;
+ authHandlingPromise=(async()=>{
+  await afterLogin(user);
+  handledUserId=user.id;
+  localStorage.setItem('bostHasSignedInBefore','1');
+ })();
+ try{await authHandlingPromise;}finally{authHandlingPromise=null;}
+}
 // Password visibility controls: the eye button sits on the left of each password field.
 document.querySelectorAll('[data-password-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
  const input=btn.parentElement.querySelector('input');if(!input)return;
@@ -108,7 +123,7 @@ registerForm.addEventListener('submit',async e=>{
   if(error)throw error;
   // The inviter ID has already been attached to this new account's metadata.
   if(data?.user) localStorage.removeItem('bostReferralUserId');
-  if(data.session){setMessage(tr('success'),false);await afterLogin(data.user);}
+  if(data.session){setMessage(tr('success'),false);await handleAuthenticatedUser(data.user);}
   else setMessage(tr('confirmStillOn')); 
  }catch(err){setMessage(err.message||tr('loginError'));}
 });
@@ -120,7 +135,7 @@ loginForm.addEventListener('submit',async e=>{
   if(identifier.includes('@')){
    const email=identifier.toLowerCase();
    const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
-   await afterLogin(data.user);
+   await handleAuthenticatedUser(data.user);
   }else{
    const phone=phoneValue(identifier);if(!phone)return setMessage(tr('phoneError'));
    const {data,error}=await client.functions.invoke('login-by-phone',{body:{phone,password}});
@@ -128,7 +143,7 @@ loginForm.addEventListener('submit',async e=>{
    if(data?.error)throw new Error(data.error);
    if(!data?.session||!data?.user)throw new Error(tr('loginError'));
    const {error:setError}=await client.auth.setSession(data.session);if(setError)throw setError;
-   await afterLogin(data.user);
+   await handleAuthenticatedUser(data.user);
   }
  }catch(err){setMessage(err.message||tr('loginError'));}
 });
@@ -142,33 +157,43 @@ newPasswordForm.addEventListener('submit',async e=>{
  e.preventDefault();if(!client)return;setMessage('');
  const f=new FormData(newPasswordForm),password=String(f.get('password')||'');
  if(password.length<8)return setMessage(tr('passwordError'));if(password!==String(f.get('confirmPassword')||''))return setMessage(tr('passwordMismatch'));
- try{const {error}=await client.auth.updateUser({password});if(error)throw error;setMessage(tr('passwordUpdated'),false);await client.auth.signOut();showLogin();}catch(err){setMessage(err.message||tr('loginError'));}
+ try{const {error}=await client.auth.updateUser({password});if(error)throw error;setMessage(tr('passwordUpdated'),false);await client.auth.signOut();localStorage.removeItem('bostHasSignedInBefore');showLogin();}catch(err){setMessage(err.message||tr('loginError'));}
 });
 $('showRegister').addEventListener('click',()=>{registerForm.reset();showRegister();});
 $('showLogin').addEventListener('click',showLogin);
 $('forgotPassword').addEventListener('click',e=>{e.preventDefault();showRecovery();});
 $('backToLogin').addEventListener('click',showLogin);
 $('authLanguage').value=lang;$('authLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);localStorage.setItem('bostAuthLanguage',lang);setLang();savePreferredLanguage(lang);});
-document.addEventListener('click',async e=>{const logout=e.target.closest('[data-action="logout"]');if(logout&&client){e.preventDefault();await client.auth.signOut();location.reload();}});
+document.addEventListener('click',async e=>{const logout=e.target.closest('[data-action="logout"]');if(logout&&client){e.preventDefault();await client.auth.signOut();localStorage.removeItem('bostHasSignedInBefore');location.reload();}});
 (async()=>{
- // Keep the auth overlay hidden until Supabase has finished restoring the saved session.
- // This prevents the registration form from flashing over the app on every refresh.
+ // Keep the auth overlay hidden until Supabase has had time to restore its session.
  setLang();
  if(!client){showRegister();return;}
- client.auth.onAuthStateChange((event)=>{
-  if(event==='PASSWORD_RECOVERY')showNewPassword();
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){showNewPassword();return;}
+  if((event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='TOKEN_REFRESHED')&&session?.user){
+   // Do not await Supabase work inside its auth callback.
+   setTimeout(()=>handleAuthenticatedUser(session.user).catch(err=>console.warn('Could not apply auth session:',err)),0);
+  }
  });
  try{
-  const {data,error}=await client.auth.getSession();
-  if(error)throw error;
-  const session=data?.session||null;
-  if(session)await afterLogin(session.user);
+  let session=null,lastError=null;
+  // Some mobile WebViews finish loading persisted storage just after the page script starts.
+  for(let attempt=0;attempt<4;attempt++){
+   const {data,error}=await client.auth.getSession();
+   if(error){lastError=error;}else if(data?.session){session=data.session;break;}
+   if(attempt<3)await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  if(session)await handleAuthenticatedUser(session.user);
   else if(location.hash.includes('type=recovery'))showNewPassword();
+  else if(localStorage.getItem('bostHasSignedInBefore')==='1')showLogin();
   else showRegister();
+  if(lastError&&!session){
+   console.warn('Could not restore Supabase session:',lastError);
+   setMessage('بررسی وضعیت ورود انجام نشد. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+  }
  }catch(err){
   console.warn('Could not restore Supabase session:',err);
-  // Do not show the registration form when session restoration failed;
-  // offer the sign-in screen instead and keep the user informed.
   showLogin();
   setMessage('بررسی وضعیت ورود ناموفق بود. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
  }
