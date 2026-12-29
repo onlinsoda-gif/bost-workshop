@@ -1,25 +1,43 @@
-/* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v71';
+/* BOST WORKSHOP offline support + Web Push notifications.
+   Versioned cache-first delivery avoids repeat downloads on slow mobile networks. */
+const CACHE = 'bost-workshop-offline-v73';
 const CORE = [
-  './', './index.html', './admin.html',
-  './posts.html', './profile.html', './wheel/index.html', './loyalty-rewards-admin.html', './loyalty-rewards-admin.js', './referral.html', './referral.css', './referral-page.js', './bottom-nav-i18n.js', './manifest.json',
-  './styles.css', './pwa-install.css', './pwa-install.js', './posts.css', './profile.css',
-  './app.js', './offline-sync.js', './auth.js', './admin-panel.js', './admin-panel-v22.js',
-  './notifications-bell.js', './motor-tips-admin.js', './posts.js', './profile.js', './pwa.js',
-  './service-dictionary.js', './service-widgets.js', './services-admin.js',
-  './supabase-config.js', './site-i18n.js', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/favicon-48.png', './assets/apple-touch-icon.png',
-  './assets/banner.jpg', './assets/whatsapp-business.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+  './', './index.html', './manifest.json',
+  './styles.css', './pwa-install.css', './pwa-install.js',
+  './app.js', './offline-sync.js', './offline.js', './auth.js', './pwa.js',
+  './service-dictionary.js', './supabase-config.js', './site-i18n.js',
+  './bottom-nav-i18n.js',
+  './assets/icon-192.png', './assets/icon-512.png',
+  './assets/banner.webp', './assets/whatsapp-business.webp'
 ];
+
+async function fetchWithTimeout(request, timeoutMs = 7000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function saveResponse(request, response) {
+  if (response && response.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    // Cache essential files independently so one slow/missing file cannot block installation.
     await Promise.all(CORE.map(async path => {
       try {
-        const response = await fetch(path, { cache: 'reload' });
-        if (response.ok) await cache.put(path, response);
-      } catch (_) { /* keep installing; unavailable files can be cached later */ }
+        const response = await fetchWithTimeout(new Request(path, { cache: 'reload' }), 7000);
+        if (response && response.ok) await cache.put(path, response);
+      } catch (_) { /* the file can be cached on its first successful visit */ }
     }));
     await self.skipWaiting();
   })());
@@ -28,7 +46,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('bost-workshop-') && key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(keys
+      .filter(key => key.startsWith('bost-workshop-') && key !== CACHE)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -37,73 +57,45 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  // Keep the Supabase browser SDK available offline after its first successful load.
+
+  // The Supabase SDK is reused from cache after its first successful download.
   if (url.hostname === 'cdn.jsdelivr.net' && request.destination === 'script') {
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) { const cache = await caches.open(CACHE); await cache.put(request, response.clone()); }
-        return response;
-      } catch (_) { return (await caches.match(request)) || new Response('', { status: 504, statusText: 'Offline' }); }
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      try { return await saveResponse(request, await fetchWithTimeout(request, 9000)); }
+      catch (_) { return new Response('', { status: 504, statusText: 'Offline' }); }
     })());
     return;
   }
-  if (url.origin !== self.location.origin) return; // Other external services need internet.
 
+  if (url.origin !== self.location.origin) return;
+
+  // Show a previously visited page immediately; refresh its cached copy in the background.
   if (request.mode === 'navigate') {
+    const cachedPage = caches.match(request, { ignoreSearch: true })
+      .then(hit => hit || caches.match('./index.html'));
+    const refreshPage = fetchWithTimeout(request, 9000).then(response => saveResponse(request, response));
+    event.waitUntil(refreshPage.catch(() => undefined));
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch (_) {
-        return (await caches.match(request, { ignoreSearch: true })) ||
-          (await caches.match('./index.html')) ||
-          new Response('برای بازشدن این صفحه، ابتدا یک‌بار با اینترنت آن را باز کنید.', {
-            status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          });
+      const cached = await cachedPage;
+      if (cached) return cached;
+      try { return await refreshPage; }
+      catch (_) {
+        return new Response('برای بازشدن این صفحه، ابتدا یک‌بار با اینترنت آن را باز کنید.', {
+          status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
       }
     })());
     return;
   }
 
+  // Cache-first: cached scripts/styles/images do not trigger another network request.
   event.respondWith((async () => {
-    const pathname = url.pathname;
-    const refreshFirst = pathname.endsWith('/loyalty-rewards-admin.js') || pathname.endsWith('/loyalty-rewards-admin.html') || pathname.endsWith('/motor-tips-admin.js') || pathname.endsWith('/app.js') || (pathname.endsWith('/admin-panel.js') || pathname.endsWith('/admin-panel-v22.js')) || pathname.endsWith('/styles.css') || pathname.endsWith('/index.html') || pathname.endsWith('/wheel/index.html') || pathname.endsWith('/supabase-config.js') || pathname.endsWith('/site-i18n.js') || pathname.endsWith('/bottom-nav-i18n.js') || pathname.endsWith('/referral.html') || pathname.endsWith('/referral.css') || pathname.endsWith('/referral-page.js') || pathname.endsWith('/posts.js') || pathname.endsWith('/posts.css') || pathname.endsWith('/posts.html') || pathname.endsWith('/profile.js') || pathname.endsWith('/profile.css') || pathname === '/';
-    if (refreshFirst) {
-      try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch (_) {
-        const direct = await caches.match(request, { ignoreSearch: true });
-        if (direct) return direct;
-        const fallbackPath = pathname.endsWith('/styles.css') ? './styles.css' :
-          pathname.endsWith('/app.js') ? './app.js' :
-          pathname.endsWith('/wheel/index.html') ? './wheel/index.html' :
-          pathname.endsWith('/supabase-config.js') ? './supabase-config.js' :
-          pathname.endsWith('/site-i18n.js') ? './site-i18n.js' : './index.html';
-        return (await caches.match(fallbackPath)) || new Response('', { status: 504, statusText: 'Offline' });
-      }
-    }
     const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE);
-        await cache.put(request, response.clone());
-      }
-      return response;
-    } catch (_) {
-      return new Response('', { status: 504, statusText: 'Offline' });
-    }
+    try { return await saveResponse(request, await fetchWithTimeout(request, 9000)); }
+    catch (_) { return new Response('', { status: 504, statusText: 'Offline' }); }
   })());
 });
 
@@ -127,10 +119,7 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   const target = new URL(event.notification.data?.url || './index.html', self.location.origin);
   event.waitUntil((async () => {
-    // Facebook links must open as an external page rather than navigating the app shell.
-    if (target.origin !== self.location.origin) {
-      return clients.openWindow(target.href);
-    }
+    if (target.origin !== self.location.origin) return clients.openWindow(target.href);
     const list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of list) {
       if (client.url.startsWith(self.location.origin) && 'focus' in client) {
