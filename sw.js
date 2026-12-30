@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v72';
+const CACHE = 'bost-workshop-offline-v73';
 const CORE = [
   './', './index.html', './admin.html',
   './posts.html', './profile.html', './wheel/index.html', './loyalty-rewards-admin.html', './loyalty-rewards-admin.js', './referral.html', './referral.css', './referral-page.js', './bottom-nav-i18n.js', './manifest.json',
@@ -8,7 +8,7 @@ const CORE = [
   './notifications-bell.js', './motor-tips-admin.js', './posts.js', './profile.js', './pwa.js',
   './service-dictionary.js', './service-widgets.js', './services-admin.js',
   './supabase-config.js', './site-i18n.js', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/favicon-48.png', './assets/apple-touch-icon.png',
-  './assets/banner.jpg', './assets/whatsapp-business.png',
+  './assets/banner.webp', './assets/whatsapp-business.webp',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
