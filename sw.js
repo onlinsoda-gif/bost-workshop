@@ -1,9 +1,10 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v77';
+const CACHE = 'bost-workshop-offline-v78';
 const CORE = [
   './', './index.html', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js',
   './app.js', './offline-sync.js', './auth.js', './pwa.js',
+  './referral.html', './referral.css', './referral-page.js',
   './service-dictionary.js', './service-widgets.js',
   './supabase-config.js', './site-i18n.js', './bottom-nav-i18n.js',
   './notifications-bell.js', './jalali-calendar.js', './offline.js',

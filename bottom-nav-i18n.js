@@ -27,7 +27,7 @@
     const nav = document.querySelector('.app-bottom-nav');
     if (!nav) return;
     const here = new URL(window.location.href);
-    const normalizePath = path => path.endsWith('/') ? path + 'index.html' : path;
+    const normalizePath = path => path.replace(/\/index\.html$/, '/') || '/';
     const currentPath = normalizePath(here.pathname);
     nav.querySelectorAll('.bottom-nav-item').forEach(el => {
       const target = new URL(el.getAttribute('href') || '', window.location.href);

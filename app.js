@@ -673,6 +673,6 @@ setInterval(updateDateTime,1000);
  if(!tile)return;
  tile.addEventListener('click',event=>{
   event.preventDefault();
-  window.location.href='referral.html';
+  window.location.href='/referral.html';
  });
 })();
