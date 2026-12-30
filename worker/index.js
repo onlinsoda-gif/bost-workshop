@@ -154,7 +154,7 @@ async function sendFcmNotifications(env, headers, body, title, message, targetUs
           title: localizedTitle,
           body: localizedBody || "اطلاعیه جدیدی از بست ورکشاپ دارید."
         },
-        data: { url: body.url?.startsWith("/") ? body.url : "/index.html" },
+        data: { url: body.url?.startsWith("/") ? body.url : "/" },
         android: { priority: "HIGH", notification: { channel_id: "bost_workshop_notifications" } }
       }
     };
