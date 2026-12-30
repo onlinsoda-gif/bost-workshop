@@ -82,6 +82,65 @@ function renderSegmentFilters(){
   if([...categorySelect.options].some(o=>o.value===old))categorySelect.value=old;
  }
 }
+function setupAdminSearchSuggestions(){
+ const input=$('adminSearch');
+ if(!input||input.dataset.suggestionsReady==='1')return;
+ input.dataset.suggestionsReady='1';
+ const wrap=document.createElement('div');
+ wrap.className='admin-search-autocomplete';
+ wrap.style.cssText='position:relative;width:100%;z-index:30;';
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ const menu=document.createElement('div');
+ menu.className='admin-search-suggestions';
+ menu.hidden=true;
+ menu.style.cssText='position:absolute;top:calc(100% + 5px);right:0;left:0;max-height:300px;overflow-y:auto;background:#fff;border:1px solid #d8e0e7;border-radius:13px;box-shadow:0 8px 24px rgba(20,40,60,.16);z-index:1000;';
+ wrap.appendChild(menu);
+ const norm=v=>String(v??'').toLocaleLowerCase().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const addMatch=(parent,value,query)=>{
+  const raw=String(value??'');const q=String(query??'');
+  if(!q){parent.append(document.createTextNode(raw));return;}
+  const hay=norm(raw),needle=norm(q);let from=0,index=hay.indexOf(needle);
+  if(index<0){parent.append(document.createTextNode(raw));return;}
+  // Preserve the original displayed text while highlighting each matching occurrence.
+  while(index>=0){
+   parent.append(document.createTextNode(raw.slice(from,index)));
+   const mark=document.createElement('mark');mark.textContent=raw.slice(index,index+q.length);
+   mark.style.cssText='background:#ff9a1f;color:#172536;border-radius:4px;padding:0 2px;font-weight:800;';parent.append(mark);
+   from=index+q.length;index=hay.indexOf(needle,from);
+  }
+  parent.append(document.createTextNode(raw.slice(from)));
+ };
+ const close=()=>{menu.hidden=true;menu.replaceChildren();};
+ const update=()=>{
+  const q=input.value.trim();menu.replaceChildren();
+  if(!q){close();return;}
+  const nq=norm(q);
+  const matches=profiles.filter(u=>[u.full_name,u.phone,u.email,u.id].some(v=>norm(v).includes(nq))).slice(0,10);
+  if(!matches.length){close();return;}
+  matches.forEach(u=>{
+   const item=document.createElement('button');item.type='button';
+   item.style.cssText='display:block;width:100%;text-align:right;padding:11px 14px;border:0;border-bottom:1px solid #edf0f2;background:#fff;color:#1d2935;cursor:pointer;font:inherit;';
+   const name=document.createElement('strong');name.style.cssText='display:block;font-size:14px;';addMatch(name,u.full_name||'نام ثبت نشده',q);
+   const detail=document.createElement('small');detail.style.cssText='display:block;margin-top:4px;color:#687582;font-size:12px;direction:rtl;';
+   const fields=[];
+   if(u.phone)fields.push('تلفن: '+u.phone);
+   if(u.id)fields.push('آیدی: '+u.id);
+   if(u.email)fields.push('ایمیل: '+u.email);
+   addMatch(detail,fields.join(' · '),q);
+   item.append(name,detail);
+   item.addEventListener('mouseenter',()=>item.style.background='#fff6e9');
+   item.addEventListener('mouseleave',()=>item.style.background='#fff');
+   item.addEventListener('click',()=>{input.value=u.full_name||u.phone||u.email||u.id||q;close();renderUsers();input.focus();});
+   menu.appendChild(item);
+  });
+  menu.hidden=false;
+ };
+ input.addEventListener('input',update);
+ input.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ input.addEventListener('blur',()=>setTimeout(close,180));
+ input.addEventListener('focus',update);
+}
+
 async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
@@ -440,6 +499,7 @@ function bind(){
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
  $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
+ setupAdminSearchSuggestions();
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminCategoryFilter')?.addEventListener('change',renderUsers);
  document.querySelectorAll('[data-user-list-mode]').forEach(b=>b.addEventListener('click',()=>{
