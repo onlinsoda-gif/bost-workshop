@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v77';
+const CACHE = 'bost-workshop-offline-v76';
 const CORE = [
   './', './index.html', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js',
@@ -67,7 +67,7 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
 
   const isNavigation = request.mode === 'navigate';
-  const isStaticAsset = /\.(?:html|css|js|png|jpe?g|webp|svg|ico|woff2?|json)$/i.test(url.pathname);
+  const isStaticAsset = /\\.(?:html|css|js|png|jpe?g|webp|svg|ico|woff2?|json)$/i.test(url.pathname);
   if (!isNavigation && !isStaticAsset) return;
 
   // Stale-while-revalidate: show the saved page/assets immediately on repeat
