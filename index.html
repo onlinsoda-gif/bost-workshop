@@ -7,7 +7,7 @@
 </head><body>
 <header class="topbar"></header>
 <main>
-<section class="hero"><img src="assets/banner.webp" class="banner" alt="Best Workshop banner"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
+<section class="hero"><img src="assets/banner.webp" class="banner" alt="Best Workshop banner" fetchpriority="high" decoding="async"><div class="hero-brand"><div class="brand-name" id="brandName"><span class="brand-orange">بست</span> <span class="brand-black">ورکشاپ</span></div><h1 id="welcome">موترت را بهتر نگهداری کن</h1></div></section>
 <div class="below-banner"><div class="dropdown-wrap lang"><button class="dropdown-trigger lang-trigger" id="languageTrigger" aria-expanded="false" aria-label="Language">دری <span class="chevron">⌄</span></button><div class="dropdown-pop lang-pop hidden" id="languagePop"><button data-lang="fa">دری</button><button data-lang="ps">پښتو</button><button data-lang="en">English</button></div></div><div class="social-links" aria-label="شبکه‌های اجتماعی">
 <a class="social-icon facebook" href="https://www.facebook.com/profile.php?id=61594178946967" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2v2.3H7.7V13h2.7v8z"/></svg>
@@ -62,9 +62,9 @@
 <a class="feature" href="?feature=history"><span>🛠️</span><b data-t="history">سوابق تعمیرات</b><small data-t="historyDesc">کارهای انجام‌شده و پرزه‌ها</small></a>
 <a class="feature" href="?feature=discounts"><span>🎁</span><b data-t="discounts">تخفیف‌های من</b><small data-t="discountsDesc">پیشنهادهای ویژه</small></a>
 <a class="feature expenses-feature" href="?feature=expenses"><span>💰</span><b data-t="expenses">مصارف موتر</b><small data-t="expensesDesc">حساب هزینه‌ها</small><strong class="feature-expense-total" id="expensesTotalHome">0 AFN</strong></a>
-<a class="feature ask-question-feature" href="https://wa.me/93707610026" target="_blank" rel="noopener noreferrer" aria-label="سوال خود بپرس"><img src="assets/whatsapp-business.webp" alt="WhatsApp Business"><b data-t="askQuestion">سوال خود بپرس</b><small data-t="askQuestionDesc">از طریق واتساپ با ما در تماس شوید</small></a>
+<a class="feature ask-question-feature" href="https://wa.me/93707610026" target="_blank" rel="noopener noreferrer" aria-label="سوال خود بپرس"><img src="assets/whatsapp-business.webp" alt="WhatsApp Business" loading="lazy" decoding="async"><b data-t="askQuestion">سوال خود بپرس</b><small data-t="askQuestionDesc">از طریق واتساپ با ما در تماس شوید</small></a>
 <a class="feature complaints-feature" href="?feature=complaints"><span>📣</span><b data-t="complaints">ثبت شکایات</b><small data-t="complaintsDesc">ثبت و پیگیری شکایات</small></a>
-<a class="feature gps-feature" href="#gps-location" id="gpsLocationWidget" role="button" aria-label="ارسال موقعیت در واتساپ"><span class="gps-feature-icons"><span class="gps-pin-icon" aria-hidden="true">📍</span><img src="assets/whatsapp-business.webp" alt="WhatsApp" class="gps-whatsapp-icon"></span><b data-t="gpsLocation">ارسال موقعیت در واتساپ</b><small data-t="gpsLocationDesc" id="gpsLocationText">موقعیت فعلی را پیدا و ارسال کنید</small></a>
+<a class="feature gps-feature" href="#gps-location" id="gpsLocationWidget" role="button" aria-label="ارسال موقعیت در واتساپ"><span class="gps-feature-icons"><span class="gps-pin-icon" aria-hidden="true">📍</span><img src="assets/whatsapp-business.webp" alt="WhatsApp" class="gps-whatsapp-icon" loading="lazy" decoding="async"></span><b data-t="gpsLocation">ارسال موقعیت در واتساپ</b><small data-t="gpsLocationDesc" id="gpsLocationText">موقعیت فعلی را پیدا و ارسال کنید</small></a>
 <a class="feature emergency" href="tel:+93707610026"><span>🆘</span><b data-t="emergency">کمک فوری</b><small data-t="emergencyDesc">تماس با ورکشاپ</small></a>
 </section>
 <section class="panel" id="panel"><div class="panel-head"><h2 id="panelTitle">امکانات</h2><button class="close" id="panelClose">×</button></div><div id="panelContent"></div></section>
@@ -76,7 +76,7 @@
 <div id="authGate" class="auth-gate" hidden>
   <section class="auth-card" aria-labelledby="authTitle">
     <div class="auth-banner-wrap">
-      <img class="auth-banner" src="assets/banner.webp" alt="بنر بست ورکشاپ">
+      <img class="auth-banner" src="assets/banner.webp" alt="بنر بست ورکشاپ" loading="lazy" decoding="async">
       <div class="auth-banner-copy" aria-label="بست ورکشاپ، موترت را بهتر نگهداری کن">
         <strong><span>بست</span> ورکشاپ</strong>
         <small data-auth="welcome">موترت را بهتر نگهداری کن</small>
@@ -84,7 +84,7 @@
     </div>
     <div class="auth-tools-row">
       <div class="auth-contact-row">
-        <a class="auth-whatsapp" href="https://wa.me/93704689507" target="_blank" rel="noopener noreferrer" aria-label="تماس با ما از طریق واتساپ" title="تماس با ما در واتساپ"><img src="assets/whatsapp-business.webp" alt="WhatsApp Business"></a>
+        <a class="auth-whatsapp" href="https://wa.me/93704689507" target="_blank" rel="noopener noreferrer" aria-label="تماس با ما از طریق واتساپ" title="تماس با ما در واتساپ"><img src="assets/whatsapp-business.webp" alt="WhatsApp Business" loading="lazy" decoding="async"></a>
         <span class="auth-contact-caption" data-auth="contactUs">تماس با ما</span>
       </div>
       <div class="auth-language">
@@ -156,4 +156,4 @@
 <a class="bottom-nav-item" href="referral.html" data-bottom-invite aria-label="دعوت دوستان"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>دعوت دوستان</span></a>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="offline-sync.js?v=2"></script><script src="service-dictionary.js?v=2"></script><script src="app.js?v=47"></script><script src="jalali-calendar.js?v=2"></script><script src="notifications-bell.js?v=16"></script><script src="admin-panel-v22.js?v=28"></script><script src="motor-tips-admin.js?v=4"></script><script src="services-admin.js?v=20"></script><script src="auth.js?v=18"></script><script src="pwa.js?v=6"></script><script src="/offline.js?v=1"></script><script src="bottom-nav-i18n.js?v=3"></script></body></html>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="offline-sync.js?v=2"></script><script defer src="service-dictionary.js?v=2"></script><script defer src="app.js?v=47"></script><script defer src="jalali-calendar.js?v=2"></script><script defer src="notifications-bell.js?v=16"></script><script defer src="admin-panel-v22.js?v=28"></script><script defer src="motor-tips-admin.js?v=4"></script><script defer src="services-admin.js?v=20"></script><script defer src="auth.js?v=18"></script><script defer src="pwa.js?v=6"></script><script defer src="/offline.js?v=1"></script><script defer src="bottom-nav-i18n.js?v=3"></script></body></html>
