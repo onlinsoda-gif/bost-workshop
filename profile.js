@@ -32,7 +32,7 @@ function render(){
  if(failed){say(w.error+failed,true);card.hidden=true;return;}
  if(!db||!user){
   msg.textContent='';msg.classList.remove('err');msg.append(w.login+' ');
-  const a=document.createElement('a');a.href='index.html';a.textContent=w.loginLink;msg.append(a);
+  const a=document.createElement('a');a.href='/';a.textContent=w.loginLink;msg.append(a);
   msg.hidden=false;card.hidden=true;$('logoutBtn').hidden=true;$('saveBtn').hidden=true;$('photoPen').hidden=true;set('pfName',w.title);$('avatar').textContent='👤';set('pfRole','');return;
  }
  const c=cur();
@@ -86,7 +86,7 @@ $('saveBtn').addEventListener('click',async()=>{
  }
 });
 $('pfLanguage').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('bostPreferredLanguage',lang);localStorage.setItem('bostAuthLanguage',lang);render();});
-$('logoutBtn').addEventListener('click',async()=>{try{await db.auth.signOut();}catch(e){}location.href='index.html';});
+$('logoutBtn').addEventListener('click',async()=>{try{await db.auth.signOut();}catch(e){}location.href='/';});
 async function init(){
  say(W[lang].loading);
  if(db){

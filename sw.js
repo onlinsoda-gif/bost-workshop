@@ -1,10 +1,9 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
 const CACHE = 'bost-workshop-offline-v78';
 const CORE = [
-  './', './index.html', './manifest.json',
+  './', './/', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js',
   './app.js', './offline-sync.js', './auth.js', './pwa.js',
-  './referral.html', './referral.css', './referral-page.js',
   './service-dictionary.js', './service-widgets.js',
   './supabase-config.js', './site-i18n.js', './bottom-nav-i18n.js',
   './notifications-bell.js', './jalali-calendar.js', './offline.js',
@@ -91,7 +90,7 @@ self.addEventListener('fetch', event => {
     try { return await update; }
     catch (_) {
       if (isNavigation) {
-        const home = await caches.match('./index.html');
+        const home = await caches.match('.//');
         if (home) return home;
       }
       return new Response('', { status: 504, statusText: 'Offline' });
@@ -108,7 +107,7 @@ self.addEventListener('push', event => {
     body: data.body || 'اطلاعیه جدیدی از بست ورکشاپ دارید.',
     icon: data.icon || './assets/icon-192.png',
     badge: data.badge || './assets/icon-192.png',
-    data: { url: data.url || './index.html' },
+    data: { url: data.url || './/' },
     tag: data.tag || 'bost-workshop-notification',
     renotify: false
   };
@@ -117,7 +116,7 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || './index.html', self.location.origin);
+  const target = new URL(event.notification.data?.url || './/', self.location.origin);
   event.waitUntil((async () => {
     // Facebook links must open as an external page rather than navigating the app shell.
     if (target.origin !== self.location.origin) {
