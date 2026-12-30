@@ -313,10 +313,10 @@ async function loadPublicLoyaltyRewards(){
    return `<article class="loyalty-reward-card">
     <div class="loyalty-reward-top">
      <span class="loyalty-reward-order">${displayOrder}</span>
-     <div class="loyalty-reward-name">${reward.image_url?`<img class="loyalty-reward-icon" src="${String(reward.image_url).replace(/["<>]/g,'')}" alt="">`:'<span class="loyalty-reward-icon">🎁</span>'}<strong>${String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong></div>
+     <div class="loyalty-reward-name">${reward.image_url?`<img class="loyalty-reward-icon" src="${String(reward.image_url).replace(/["<>]/g,'')}" alt="">`:'<span class="loyalty-reward-icon">🎁</span>'}<div class="loyalty-reward-copy"><strong>${String(name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><span class="loyalty-reward-target">${lang==='ps'?'اړین امتیاز:':lang==='en'?'Required:':'هدف:'} ${points.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')} ${lang==='en'?'points':'امتیاز'}</span></div></div>
      <span class="loyalty-lock" aria-label="قفل">🔒</span>
     </div>
-    <div class="loyalty-reward-meta"><span>${lang==='ps'?'اړین امتیاز:':lang==='en'?'Required:':'هدف:'} ${points.toLocaleString(lang==='ps'?'ps-AF':lang==='en'?'en':'fa-IR')} ${lang==='en'?'points':'امتیاز'}</span><span>${percent}٪</span></div>
+    <div class="loyalty-reward-meta"><span>${percent}٪</span></div>
     <div class="loyalty-progress"><span style="width:${percent}%"></span></div>
    </article>`;
   }).join('');

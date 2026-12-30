@@ -1433,9 +1433,11 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 .loyalty-current strong{font-size:17px}
 .loyalty-reward-card{padding:13px 14px;border:1px solid #e8e8e8;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.035)}
 .loyalty-reward-top,.loyalty-reward-name,.loyalty-reward-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.loyalty-reward-name{justify-content:flex-start;min-width:0}
+.loyalty-reward-name{justify-content:flex-start;align-items:center;min-width:0;flex:1;gap:14px}
+.loyalty-reward-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
 .loyalty-reward-name strong{font-size:14px;color:#263142}
-.loyalty-reward-icon{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#fff4e5;font-size:19px;flex:none}
+.loyalty-reward-target{font-size:12px;color:#777}
+.loyalty-reward-icon{width:102px;height:102px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#fff4e5;font-size:38px;flex:none}
 .loyalty-reward-name img.loyalty-reward-icon{display:block;object-fit:cover;background:#f4f6f8}
 .loyalty-lock{font-size:18px;filter:grayscale(1);opacity:.65}
 .loyalty-reward-meta{margin-top:11px;color:#777;font-size:12px}
