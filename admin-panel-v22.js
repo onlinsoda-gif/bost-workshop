@@ -80,10 +80,10 @@ async function loadCustomerServiceCatalog(){
  if(error)throw error;customerServiceCatalog=data||[];
 }
 function customerServiceRow(record=null,onAdd=()=>{}){
- const row=document.createElement('div');row.className='bost-customer-service-draft';row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) calc(8ch + 20px) 72px;gap:8px;padding:14px 0;border-bottom:1px solid #e8edf1;align-items:start;';
+ const row=document.createElement('div');row.className='bost-customer-service-draft';row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) calc(8ch + 20px) 38px;gap:8px;padding:14px 0;border-bottom:1px solid #e8edf1;align-items:center;';
  const description=document.createElement('textarea');description.placeholder='توضیحات خدمت';description.rows=1;description.style.cssText='grid-column:1/2;width:100%;min-width:0;height:42px;min-height:42px;max-height:42px;box-sizing:border-box;padding:8px 10px;border:1px solid #d9e0e6;border-radius:10px;font:inherit;resize:vertical;';
  const amount=document.createElement('input');amount.type='number';amount.min='0';amount.step='0.01';amount.inputMode='decimal';amount.placeholder='مبلغ';amount.style.cssText='width:100%;height:42px;min-width:0;box-sizing:border-box;padding:6px 4px;border:1px solid #d9e0e6;border-radius:10px;font:inherit;text-align:center;';
- const add=document.createElement('button');add.type='button';add.textContent='+';add.title='افزودن خدمت';add.setAttribute('aria-label','افزودن خدمت');add.style.cssText='width:72px;height:72px;min-width:72px;min-height:72px;padding:0;border:1px solid #d5dde5;border-radius:14px;background:#f7f9fb;color:#173b5d;font-size:38px;line-height:64px;cursor:pointer;';add.addEventListener('click',()=>onAdd(row));
+ const add=document.createElement('button');add.type='button';add.textContent='+';add.title='افزودن خدمت';add.setAttribute('aria-label','افزودن خدمت');add.style.cssText='width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border:1px solid #d5dde5;border-radius:10px;background:#f7f9fb;color:#173b5d;font-size:25px;line-height:34px;cursor:pointer;';add.addEventListener('click',()=>onAdd(row));
  if(record){description.value=record.description||'';amount.value=record.amount??'';row.dataset.recordId=record.id;}
  row.append(description,amount,add);return row;
 }
