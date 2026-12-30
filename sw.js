@@ -1,7 +1,7 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v78';
+const CACHE = 'bost-workshop-offline-v79';
 const CORE = [
-  './', './/', './manifest.json',
+  './', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js',
   './app.js', './offline-sync.js', './auth.js', './pwa.js',
   './service-dictionary.js', './service-widgets.js',
@@ -13,13 +13,22 @@ const CORE = [
   './assets/whatsapp-business.webp'
 ]
 
+// A navigation cannot be answered with a redirected response (ERR_FAILED),
+// so rebuild it as a plain response before caching or returning it.
+async function clean(response) {
+  if (!response || !response.redirected) return response;
+  return new Response(await response.blob(), {
+    status: response.status, statusText: response.statusText, headers: response.headers
+  });
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await Promise.all(CORE.map(async path => {
       try {
         const response = await fetch(path, { cache: 'reload' });
-        if (response.ok) await cache.put(path, response);
+        if (response.ok) await cache.put(path, await clean(response));
       } catch (_) { /* keep installing; unavailable files can be cached later */ }
     }));
     await self.skipWaiting();
@@ -73,8 +82,9 @@ self.addEventListener('fetch', event => {
   // Stale-while-revalidate: show the saved page/assets immediately on repeat
   // visits, while refreshing the cache in the background for the next visit.
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    const update = fetch(request, { cache: 'no-store' }).then(async response => {
+    const cached = await clean(await caches.match(request, { ignoreSearch: true }));
+    const update = fetch(request, { cache: 'no-store' }).then(async raw => {
+      const response = await clean(raw);
       if (response && response.ok) {
         const cache = await caches.open(CACHE);
         await cache.put(request, response.clone());
@@ -90,7 +100,7 @@ self.addEventListener('fetch', event => {
     try { return await update; }
     catch (_) {
       if (isNavigation) {
-        const home = await caches.match('.//');
+        const home = await clean(await caches.match('./'));
         if (home) return home;
       }
       return new Response('', { status: 504, statusText: 'Offline' });
@@ -107,7 +117,7 @@ self.addEventListener('push', event => {
     body: data.body || 'اطلاعیه جدیدی از بست ورکشاپ دارید.',
     icon: data.icon || './assets/icon-192.png',
     badge: data.badge || './assets/icon-192.png',
-    data: { url: data.url || './/' },
+    data: { url: data.url || './' },
     tag: data.tag || 'bost-workshop-notification',
     renotify: false
   };
@@ -116,7 +126,7 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || './/', self.location.origin);
+  const target = new URL(event.notification.data?.url || './', self.location.origin);
   event.waitUntil((async () => {
     // Facebook links must open as an external page rather than navigating the app shell.
     if (target.origin !== self.location.origin) {

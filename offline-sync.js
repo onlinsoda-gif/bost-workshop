@@ -270,7 +270,7 @@
     };
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('./sw.js?v=42', { scope: './', updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => renderStatus(), { once: true }); else renderStatus();
   setInterval(() => window.__BOST_OFFLINE_SYNC_NOW__?.(), 30000);
