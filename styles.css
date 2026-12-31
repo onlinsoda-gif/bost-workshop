@@ -1474,3 +1474,16 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 .admin-user-controls select{max-width:180px;padding:8px;border:1px solid #d7dde5;border-radius:9px}
 .admin-user-meta{direction:ltr;overflow-wrap:anywhere;text-align:right}
 @media(max-width:600px){.admin-category-tools{grid-template-columns:1fr}.admin-user-row{flex-direction:column}.admin-user-controls{max-width:100%;justify-content:flex-start}}
+
+
+/* Workshop-recorded customer repair history */
+.workshop-customer-history{margin-top:22px}
+.workshop-customer-history>h3{color:#173b5d;margin:0 0 12px;font-size:1.05rem}
+.workshop-customer-history-card{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:14px;margin:10px 0}
+.workshop-customer-history-card>strong{display:block;color:#173b5d;line-height:1.6}
+.workshop-customer-history-card>small{display:block;color:#f28c13;font-weight:700;margin:8px 0 12px}
+.workshop-customer-history-line{display:flex;direction:rtl;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e5e9ed}
+.workshop-customer-history-line>span{flex:1;min-width:0;white-space:pre-wrap;color:#34495e}
+.workshop-customer-history-line>strong{flex:0 0 auto;color:#f28c13;white-space:nowrap}
+.workshop-customer-history-total{display:flex;direction:rtl;justify-content:flex-start;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:2px solid #e8edf1}
+.workshop-customer-history-total strong:last-child{color:#f28c13}

@@ -231,6 +231,53 @@ function refreshHistoryFilter(){
  if(list)list.innerHTML=renderHistoryRecords(start,end);if(message)message.textContent='';
 }
 function addEntry(type,extra=''){const note=prompt(t('note'));if(note===null)return;const amount=(type==='expenses'||type==='estimate')?prompt(t('amount')):'';records.push({id:`r${Date.now()}${Math.random().toString(36).slice(2,7)}`,type,date:new Date().toISOString(),note,amount:amount||'',extra});persist();showPanel(type);}
+
+async function loadWorkshopCustomerServiceHistory(){
+ const host=document.getElementById('workshopCustomerHistoryList');
+ if(!host)return;
+ const labels={
+  fa:{loading:'در حال بارگذاری سوابق خدمات...',login:'برای مشاهده سوابق خدمات وارد حساب کاربری شوید.',empty:'هنوز خدمتی از طرف ورکشاپ برای شما ثبت نشده است.',error:'بارگذاری سوابق خدمات ممکن نشد. اتصال اینترنت را بررسی کنید.',total:'مجموع',afn:'افغانی',noDesc:'بدون توضیحات'},
+  ps:{loading:'د خدمتونو سابقې بارېږي...',login:'د خدمتونو د سابقو لیدلو لپاره خپل حساب ته ننوځئ.',empty:'تر اوسه ورکشاپ ستاسو لپاره کوم خدمت نه دی ثبت کړی.',error:'د خدمتونو سابقې ونه لوډ شوې. انټرنېټ وګورئ.',total:'ټولټال',afn:'افغانۍ',noDesc:'بې له تشریحه'},
+  en:{loading:'Loading service history...',login:'Sign in to view your service history.',empty:'No workshop services have been recorded for you yet.',error:'Could not load service history. Check your connection.',total:'Total',afn:'AFN',noDesc:'No description'}
+ };
+ const text=labels[lang]||labels.fa;
+ host.textContent=text.loading;
+ try{
+  if(!window.supabase?.createClient||!window.BOST_SUPABASE_URL||!window.BOST_SUPABASE_ANON_KEY)throw new Error('Supabase configuration is missing');
+  const client=window.supabase.createClient(window.BOST_SUPABASE_URL,window.BOST_SUPABASE_ANON_KEY);
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError)throw userError;
+  if(!user){host.textContent=text.login;return;}
+  const {data,error}=await client.from('customer_service_records')
+   .select('record_no,service_title_snapshot,description,amount,created_at')
+   .eq('customer_id',user.id).order('created_at',{ascending:false});
+  if(error)throw error;
+  host.replaceChildren();
+  if(!data?.length){host.textContent=text.empty;return;}
+  const money=value=>new Intl.NumberFormat(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-AF').format(Number(value)||0);
+  data.forEach(record=>{
+   const card=document.createElement('article');card.className='workshop-customer-history-card';
+   const heading=document.createElement('strong');
+   heading.textContent=(lang==='en'?'Record #':lang==='ps'?'د ثبت شمېره ':'ثبت شماره ')+(record.record_no??'—')+' · '+(record.service_title_snapshot||'');
+   const date=document.createElement('small');const dt=new Date(record.created_at);
+   date.textContent=Number.isNaN(dt.getTime())?'':dt.toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');
+   const details=document.createElement('div');let items=[];const raw=String(record.description||'');const marker='[[BOST_SERVICES_V1]]';
+   if(raw.startsWith(marker)){try{const parsed=JSON.parse(raw.slice(marker.length));if(Array.isArray(parsed))items=parsed.filter(x=>x&&typeof x.description==='string');}catch(_){}}
+   if(!items.length){const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);items=lines.length?lines.map(description=>({description,amount:null})):[{description:text.noDesc,amount:null}];}
+   items.forEach(item=>{
+    const line=document.createElement('div');line.className='workshop-customer-history-line';
+    const description=document.createElement('span');description.textContent=item.description;
+    const amount=document.createElement('strong');amount.textContent=item.amount===null?'—':money(item.amount)+' '+text.afn;
+    line.append(description,amount);details.append(line);
+   });
+   const total=document.createElement('div');total.className='workshop-customer-history-total';
+   const totalLabel=document.createElement('strong');totalLabel.textContent=text.total;
+   const totalValue=document.createElement('strong');totalValue.textContent=money(record.amount)+' '+text.afn;
+   total.append(totalLabel,totalValue);card.append(heading,date,details,total);host.append(card);
+  });
+ }catch(error){console.error('Workshop customer service history could not be loaded:',error);host.textContent=text.error;}
+}
+
 function showPanel(type){activeServiceDetail=null;panel.classList.add('open');let html='',title=t(type);if(type==='history'){
  title=t('history');
  const historyItems=records.filter(x=>x.type==='history');
@@ -239,7 +286,8 @@ function showPanel(type){activeServiceDetail=null;panel.classList.add('open');le
   : `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${t('vehicleNotRegistered')}</p></section>`;
  html=vehicleDetails+(historyItems.length
   ? `<p class="history-thanks">${t('historyThanks')}</p>${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div>`
-  : `<p class="history-empty">${t('historyVisit')}</p>${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div>`);
+  : `<p class="history-empty">${t('historyVisit')}</p>${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div>`)
+  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Workshop service history':'سوابق خدمات ثبت‌شده توسط ورکشاپ'}</h3><div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`;
 }
 else if(type==='expenses'){title=t('expenses');html=renderExpenseForm()+`<h3 class="expense-history-title">سوابق مصارف</h3>`+renderExpenseFilters()+`<div id="expenseFilteredRecords">${renderExpenseRecords()}</div>`;}
 else if(type==='oil'){title=t('oil');html=renderOilLog();}
@@ -318,7 +366,7 @@ else if(type==='tips'){
 }
 else if(type==='complaints'){title=t('complaints');html=renderComplaintsPage();}
 else if(type==='tires'){title=t('tires');html=`<p>${t('tiresText')}</p>${listRecords('tires')}<button class="primary" onclick="addEntry('tires')">${t('addRecord')}</button>`}
-document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='warranty')loadPublicServices();if(type==='loyalty')loadPublicLoyaltyRewards();if(type==='complaints')loadComplaints();panel.scrollIntoView({behavior:'smooth',block:'center'});}
+document.getElementById('panelTitle').textContent=title;content.innerHTML=html;if(type==='history')loadWorkshopCustomerServiceHistory();if(type==='warranty')loadPublicServices();if(type==='loyalty')loadPublicLoyaltyRewards();if(type==='complaints')loadComplaints();panel.scrollIntoView({behavior:'smooth',block:'center'});}
 
 
 async function loadPublicLoyaltyRewards(){
