@@ -31,7 +31,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#edf2f7;color:#12345b;width:100%;margin-top:8px}
 #historyPanel{margin-top:10px;padding:14px;border:1px solid #e6ebf0;border-radius:14px;background:#fff}
 #historyList{margin:8px 0 0;padding:0 22px 0 0}
-#historyList li{padding:8px 0;border-bottom:1px solid #edf0f4;line-height:1.7}
+#historyList li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf0f4;line-height:1.7}
+.history-entry-text{min-width:0;overflow-wrap:anywhere}
+.history-delete{flex:0 0 auto;padding:7px 11px;border-radius:9px;background:#fee2e2;color:#b91c1c;font-size:13px}
 #historyList li:last-child{border-bottom:0}
 #historyEmpty{color:var(--muted);text-align:center;margin:8px 0}
 @media(min-width:650px){.card{padding:22px}}
@@ -72,9 +74,9 @@ const spinButton=$('spin');
 const backLink=document.querySelector('.back');
 const colors=['#ef4444','#f59e0b','#22a06b','#3b82f6','#9b59b6','#ec4899','#0d9488','#e87924','#64748b','#ca8a04','#be123c','#0284c7','#65a30d','#9333ea','#db2777','#0f766e'];
 const words={
- fa:{back:'→ بازگشت به صفحه اصلی',title:'🎁 گردونه شانس',subtitle:'گردونه را بچرخانید و جایزه خود را ببینید!',hub:'شانس',spin:'🎡 چرخاندن گردونه',result:'نتیجه قرعه‌کشی',waiting:'آماده شروع هستیم!',loading:'در حال بارگذاری گردونه...',noLogin:'برای استفاده از گردونه ابتدا وارد حساب کاربری خود شوید.',disabled:'گردونه فعلاً فعال نیست.',needTwo:'مدیر باید حداقل دو جایزه تنظیم کند.',spinning:'🎯 گردونه در حال چرخش است...',won:'🎉 جایزه شما: ',error:'خطا: ',requesting:'در حال دریافت نتیجه قرعه‌کشی...',timeout:'سرور پاسخ نداد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',historyButton:'📋 سوابق جوایز',historyTitle:'جوایز ثبت‌شده',historyEmpty:'هنوز جایزه‌ای ثبت نشده است.'},
- ps:{back:'← بېرته اصلي پاڼې ته',title:'🎁 د بخت څرخ',subtitle:'څرخ وګرځوئ او خپله جایزه وګورئ!',hub:'بخت',spin:'🎡 څرخ تاوول',result:'د قرعې پایله',waiting:'پیل ته چمتو دی!',loading:'څرخ بارېږي...',noLogin:'د څرخ کارولو لپاره لومړی خپل حساب ته ننوځئ.',disabled:'څرخ اوس فعال نه دی.',needTwo:'مدیر باید لږ تر لږه دوه جایزې تنظیم کړي.',spinning:'🎯 څرخ تاوېږي...',won:'🎉 ستاسو جایزه: ',error:'تېروتنه: ',requesting:'د قرعې پایله ترلاسه کېږي...',timeout:'سرور ځواب ورنه کړ. انټرنېټ وګورئ او بیا هڅه وکړئ.',historyButton:'📋 د جایزو مخینه',historyTitle:'ثبت شوې جایزې',historyEmpty:'تر اوسه کومه جایزه نه ده ثبت شوې.'},
- en:{back:'← Back to home',title:'🎁 Lucky Wheel',subtitle:'Spin the wheel and see your prize!',hub:'LUCK',spin:'🎡 Spin the wheel',result:'Draw result',waiting:'Ready to begin!',loading:'Loading the wheel...',noLogin:'Please sign in to use the lucky wheel.',disabled:'The wheel is currently disabled.',needTwo:'The administrator must configure at least two prizes.',spinning:'🎯 The wheel is spinning...',won:'🎉 Your prize: ',error:'Error: ',requesting:'Getting the draw result...',timeout:'The server did not respond. Check your internet connection and try again.',historyButton:'📋 Prize history',historyTitle:'Recorded prizes',historyEmpty:'No prizes have been recorded yet.'}
+ fa:{back:'→ بازگشت به صفحه اصلی',title:'🎁 گردونه شانس',subtitle:'گردونه را بچرخانید و جایزه خود را ببینید!',hub:'شانس',spin:'🎡 چرخاندن گردونه',result:'نتیجه قرعه‌کشی',waiting:'آماده شروع هستیم!',loading:'در حال بارگذاری گردونه...',noLogin:'برای استفاده از گردونه ابتدا وارد حساب کاربری خود شوید.',disabled:'گردونه فعلاً فعال نیست.',needTwo:'مدیر باید حداقل دو جایزه تنظیم کند.',spinning:'🎯 گردونه در حال چرخش است...',won:'🎉 جایزه شما: ',error:'خطا: ',requesting:'در حال دریافت نتیجه قرعه‌کشی...',timeout:'سرور پاسخ نداد. اتصال اینترنت را بررسی و دوباره تلاش کنید.',historyButton:'📋 سوابق جوایز',historyTitle:'جوایز ثبت‌شده',historyEmpty:'هنوز جایزه‌ای ثبت نشده است.',historyDelete:'حذف',historyDeleteConfirm:'این سابقه جایزه حذف شود؟'},
+ ps:{back:'← بېرته اصلي پاڼې ته',title:'🎁 د بخت څرخ',subtitle:'څرخ وګرځوئ او خپله جایزه وګورئ!',hub:'بخت',spin:'🎡 څرخ تاوول',result:'د قرعې پایله',waiting:'پیل ته چمتو دی!',loading:'څرخ بارېږي...',noLogin:'د څرخ کارولو لپاره لومړی خپل حساب ته ننوځئ.',disabled:'څرخ اوس فعال نه دی.',needTwo:'مدیر باید لږ تر لږه دوه جایزې تنظیم کړي.',spinning:'🎯 څرخ تاوېږي...',won:'🎉 ستاسو جایزه: ',error:'تېروتنه: ',requesting:'د قرعې پایله ترلاسه کېږي...',timeout:'سرور ځواب ورنه کړ. انټرنېټ وګورئ او بیا هڅه وکړئ.',historyButton:'📋 د جایزو مخینه',historyTitle:'ثبت شوې جایزې',historyEmpty:'تر اوسه کومه جایزه نه ده ثبت شوې.',historyDelete:'حذف',historyDeleteConfirm:'دا د جایزې مخینه حذف شي؟'},
+ en:{back:'← Back to home',title:'🎁 Lucky Wheel',subtitle:'Spin the wheel and see your prize!',hub:'LUCK',spin:'🎡 Spin the wheel',result:'Draw result',waiting:'Ready to begin!',loading:'Loading the wheel...',noLogin:'Please sign in to use the lucky wheel.',disabled:'The wheel is currently disabled.',needTwo:'The administrator must configure at least two prizes.',spinning:'🎯 The wheel is spinning...',won:'🎉 Your prize: ',error:'Error: ',requesting:'Getting the draw result...',timeout:'The server did not respond. Check your internet connection and try again.',historyButton:'📋 Prize history',historyTitle:'Recorded prizes',historyEmpty:'No prizes have been recorded yet.',historyDelete:'Delete',historyDeleteConfirm:'Delete this prize record?'}
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||localStorage.getItem('bostAuthLanguage')||'fa';
 if(!words[lang])lang='fa';
@@ -86,7 +88,21 @@ function renderPrizeHistory(){
   const items=readPrizeHistory(),list=$('historyList'),empty=$('historyEmpty');
   list.replaceChildren();empty.hidden=items.length>0;
   list.style.listStyle='none';
-  items.forEach((item,index)=>{const li=document.createElement('li');const when=new Date(item.at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');li.textContent=`${items.length-index}. ${item.prize} — ${when}`;list.appendChild(li);});
+  items.forEach((item,index)=>{
+    const li=document.createElement('li');
+    const text=document.createElement('span');text.className='history-entry-text';
+    const when=new Date(item.at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');
+    text.textContent=`${items.length-index}. ${item.prize} — ${when}`;
+    const del=document.createElement('button');del.type='button';del.className='history-delete';del.textContent=tr('historyDelete');
+    del.setAttribute('aria-label',`${tr('historyDelete')}: ${item.prize||''}`);
+    del.addEventListener('click',()=>{
+      if(!confirm(tr('historyDeleteConfirm')))return;
+      const current=readPrizeHistory();current.splice(index,1);
+      try{localStorage.setItem(HISTORY_KEY,JSON.stringify(current));renderPrizeHistory();}
+      catch(_){alert(lang==='en'?'Could not delete this record.':lang==='ps'?'د حذفولو هڅه ناکامه شوه.':'حذف این سابقه انجام نشد.');}
+    });
+    li.append(text,del);list.appendChild(li);
+  });
 }
 function recordPrize(prize){
  try{const items=readPrizeHistory();items.unshift({prize:label(prize),at:Date.now()});localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,100)));}catch(_){}
