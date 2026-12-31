@@ -48,7 +48,21 @@ async function refreshAll(){
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
-  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];await loadCustomerCategories();
+  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
+  // Calculate each user's total from all saved service-history records.
+  const serviceTotalsResult=await db.from('customer_service_records').select('customer_id,amount');
+  const serviceTotals=new Map();
+  if(serviceTotalsResult.error){
+   console.warn('Could not load customer service totals:',serviceTotalsResult.error.message);
+  }else{
+   (serviceTotalsResult.data||[]).forEach(record=>{
+    const customerId=record.customer_id;
+    if(!customerId)return;
+    serviceTotals.set(customerId,(serviceTotals.get(customerId)||0)+(Number(record.amount)||0));
+   });
+  }
+  profiles.forEach(u=>{u.service_total=serviceTotals.get(u.id)||0;});
+  await loadCustomerCategories();
   $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
   $('adminStatRoles').textContent=roles.length;
@@ -380,11 +394,15 @@ async function renderUsers(){
   row.addEventListener('click',e=>{if(e.target.closest('button,input,select,label,a'))return;openCustomerDetail(u);});
   row.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();openCustomerDetail(u);}});
   const info=document.createElement('div');info.className='admin-user-info';
-  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—');
+  const nameLine=document.createElement('div');nameLine.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;';
+  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—');name.style.cssText='display:block;min-width:0;flex:1;';
+  const serviceTotal=document.createElement('span');serviceTotal.textContent='مجموع: '+new Intl.NumberFormat('fa-AF',{maximumFractionDigits:2}).format(Number(u.service_total)||0);
+  serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
+  nameLine.append(name,serviceTotal);
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
   const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
-  info.append(name,detail,email,meta);
+  info.append(nameLine,detail,email,meta);
   const controls=document.createElement('div');controls.className='admin-user-controls';controls.addEventListener('click',e=>e.stopPropagation());
   const customerLabel=document.createElement('label');customerLabel.className='admin-customer-toggle';
   const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
