@@ -102,7 +102,7 @@ async function loadCustomerServiceRecords(userId,host){
   let serviceItems=[];const storedDescription=String(record.description||'');
   if(storedDescription.startsWith('[[BOST_SERVICES_V1]]')){try{const parsed=JSON.parse(storedDescription.slice('[[BOST_SERVICES_V1]]'.length));if(Array.isArray(parsed))serviceItems=parsed.filter(item=>item&&typeof item.description==='string');}catch(_){serviceItems=[];}}
   if(!serviceItems.length){
-   const legacyLines=storedDescription.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+   const legacyLines=storedDescription.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
    serviceItems=legacyLines.length?legacyLines.map(description=>({description,amount:null})):[{description:'بدون توضیحات',amount:null}];
   }
   serviceItems.forEach(item=>{
@@ -123,7 +123,7 @@ async function loadCustomerServiceRecords(userId,host){
    const targetRows=form.querySelector('.bost-customer-service-rows');let editableItems=[];const stored=String(record.description||'');
    if(stored.startsWith('[[BOST_SERVICES_V1]]')){try{const parsed=JSON.parse(stored.slice('[[BOST_SERVICES_V1]]'.length));if(Array.isArray(parsed))editableItems=parsed;}catch(_){}}
    if(!editableItems.length){
-    const legacyLines=stored.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+    const legacyLines=stored.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
     if(legacyLines.length>1)editableItems=legacyLines.map(description=>({description,amount:''}));
     else editableItems=[{description:legacyLines[0]||stored,amount:record.amount}];
    }
