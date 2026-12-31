@@ -216,7 +216,7 @@ function historyRecordsInRange(start='',end=''){
   return (!from||d>=from)&&(!to||d<=to);
  }).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
 }
-function renderHistoryFilters(){return `<div class="expense-filter-box history-filter-box"><div class="expense-filter-dates"><label>${lang==='ps'?'له نېټې':'از تاریخ'}<input type="text" id="historyFilterStart" data-jalali-picker data-date-only readonly inputmode="none" placeholder="۱۴۰۵/۰۱/۰۱"></label><label>${lang==='ps'?'تر نېټې':'تا تاریخ'}<input type="text" id="historyFilterEnd" data-jalali-picker data-date-only readonly inputmode="none" placeholder="۱۴۰۵/۱۲/۲۹"></label></div><small id="historyFilterMessage" class="expense-filter-message" aria-live="polite"></small></div>`;}
+function renderHistoryFilters(){return `<div class="expense-filter-box history-filter-box"><div class="expense-filter-dates"><label>${lang==='ps'?'له نېټې':lang==='en'?'From date':'از تاریخ'}<input type="text" id="historyFilterStart" data-jalali-picker data-date-only readonly inputmode="none" placeholder="۱۴۰۵/۰۱/۰۱"></label><label>${lang==='ps'?'تر نېټې':lang==='en'?'To date':'تا تاریخ'}<input type="text" id="historyFilterEnd" data-jalali-picker data-date-only readonly inputmode="none" placeholder="۱۴۰۵/۱۲/۲۹"></label></div><small id="historyFilterMessage" class="expense-filter-message" aria-live="polite"></small></div>`;}
 function renderHistoryRecords(start='',end=''){
  const items=historyRecordsInRange(start,end);
  if(!items.length)return `<p class="history-empty">${start||end?(lang==='ps'?'په دې نېټه کې د ترمیم سابقه نشته.':'در این بازه سابقه تعمیراتی وجود ندارد.'):t('empty')}</p>`;
@@ -232,13 +232,45 @@ function refreshHistoryFilter(){
 }
 function addEntry(type,extra=''){const note=prompt(t('note'));if(note===null)return;const amount=(type==='expenses'||type==='estimate')?prompt(t('amount')):'';records.push({id:`r${Date.now()}${Math.random().toString(36).slice(2,7)}`,type,date:new Date().toISOString(),note,amount:amount||'',extra});persist();showPanel(type);}
 
+let workshopCustomerHistoryRows=[];
+function renderWorkshopCustomerHistoryRows(){
+ const host=document.getElementById('workshopCustomerHistoryList');
+ if(!host)return;
+ const start=document.getElementById('historyFilterStart')?.value||'';
+ const end=document.getElementById('historyFilterEnd')?.value||'';
+ const message=document.getElementById('historyFilterMessage');
+ const from=start?solarInputToDate(start,'00:00'):null;
+ const to=end?solarInputToDate(end,'23:59'):null;
+ if((start&&!from)||(end&&!to)){if(message)message.textContent=lang==='en'?'Please choose valid dates.':'تاریخ انتخاب‌شده معتبر نیست.';return;}
+ if(from&&to&&from>to){if(message)message.textContent=lang==='en'?'Start date must not be after end date.':'تاریخ شروع نباید بعد از تاریخ پایان باشد.';host.innerHTML=`<p class="history-empty">${lang==='en'?'Please correct the date range.':'لطفاً بازه تاریخ را اصلاح کنید.'}</p>`;return;}
+ if(message)message.textContent='';
+ const filtered=workshopCustomerHistoryRows.filter(record=>{
+  const date=new Date(record.created_at||'');
+  return !Number.isNaN(date.getTime())&&(!from||date>=from)&&(!to||date<=to);
+ });
+ if(!filtered.length){host.innerHTML=`<p class="history-empty">${start||end?(lang==='en'?'No workshop records in this date range.':'در این بازه زمانی سابقه‌ای از طرف ورکشاپ ثبت نشده است.'):(lang==='ps'?'تر اوسه ورکشاپ ستاسو لپاره کوم خدمت نه دی ثبت کړی.':lang==='en'?'No workshop services have been recorded for you yet.':'هنوز خدمتی از طرف ورکشاپ برای شما ثبت نشده است.')}</p>`;return;}
+ const money=value=>new Intl.NumberFormat(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-AF').format(Number(value)||0);
+ filtered.forEach(record=>{
+  const card=document.createElement('article');card.className='workshop-customer-history-card';
+  const heading=document.createElement('strong');
+  heading.textContent=(lang==='en'?'Record #':lang==='ps'?'د ثبت شمېره ':'ثبت شماره ')+(record.record_no??'—')+' · '+(record.service_title_snapshot||'');
+  const date=document.createElement('small');const dt=new Date(record.created_at);
+  date.textContent=Number.isNaN(dt.getTime())?'':dt.toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');
+  const details=document.createElement('div');let items=[];const raw=String(record.description||'');const marker='[[BOST_SERVICES_V1]]';
+  if(raw.startsWith(marker)){try{const parsed=JSON.parse(raw.slice(marker.length));if(Array.isArray(parsed))items=parsed.filter(x=>x&&typeof x.description==='string');}catch(_){}}
+  if(!items.length){const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);items=lines.length?lines.map(description=>({description,amount:null})):[{description:lang==='en'?'No description':lang==='ps'?'بې له تشریحه':'بدون توضیحات',amount:null}];}
+  items.forEach(item=>{const line=document.createElement('div');line.className='workshop-customer-history-line';const description=document.createElement('span');description.textContent=item.description;const amount=document.createElement('strong');amount.textContent=item.amount===null?'—':money(item.amount)+' '+(lang==='en'?'AFN':lang==='ps'?'افغانۍ':'افغانی');line.append(description,amount);details.append(line);});
+  const total=document.createElement('div');total.className='workshop-customer-history-total';const totalLabel=document.createElement('strong');totalLabel.textContent=lang==='en'?'Total':lang==='ps'?'ټولټال':'مجموع';const totalValue=document.createElement('strong');totalValue.textContent=money(record.amount)+' '+(lang==='en'?'AFN':lang==='ps'?'افغانۍ':'افغانی');total.append(totalLabel,totalValue);card.append(heading,date,details,total);host.append(card);
+ });
+}
+
 async function loadWorkshopCustomerServiceHistory(){
  const host=document.getElementById('workshopCustomerHistoryList');
  if(!host)return;
  const labels={
-  fa:{loading:'در حال بارگذاری سوابق خدمات...',login:'برای مشاهده سوابق خدمات وارد حساب کاربری شوید.',empty:'هنوز خدمتی از طرف ورکشاپ برای شما ثبت نشده است.',error:'بارگذاری سوابق خدمات ممکن نشد. اتصال اینترنت را بررسی کنید.',total:'مجموع',afn:'افغانی',noDesc:'بدون توضیحات'},
-  ps:{loading:'د خدمتونو سابقې بارېږي...',login:'د خدمتونو د سابقو لیدلو لپاره خپل حساب ته ننوځئ.',empty:'تر اوسه ورکشاپ ستاسو لپاره کوم خدمت نه دی ثبت کړی.',error:'د خدمتونو سابقې ونه لوډ شوې. انټرنېټ وګورئ.',total:'ټولټال',afn:'افغانۍ',noDesc:'بې له تشریحه'},
-  en:{loading:'Loading service history...',login:'Sign in to view your service history.',empty:'No workshop services have been recorded for you yet.',error:'Could not load service history. Check your connection.',total:'Total',afn:'AFN',noDesc:'No description'}
+  fa:{loading:'در حال بارگذاری سوابق خدمات...',login:'برای مشاهده سوابق خدمات وارد حساب کاربری شوید.',error:'بارگذاری سوابق خدمات ممکن نشد. اتصال اینترنت را بررسی کنید.'},
+  ps:{loading:'د خدمتونو سابقې بارېږي...',login:'د خدمتونو د سابقو لیدلو لپاره خپل حساب ته ننوځئ.',error:'د خدمتونو سابقې ونه لوډ شوې. انټرنېټ وګورئ.'},
+  en:{loading:'Loading service history...',login:'Sign in to view your service history.',error:'Could not load service history. Check your connection.'}
  };
  const text=labels[lang]||labels.fa;
  host.textContent=text.loading;
@@ -249,33 +281,12 @@ async function loadWorkshopCustomerServiceHistory(){
   if(userError)throw userError;
   if(!user){host.textContent=text.login;return;}
   const {data,error}=await client.from('customer_service_records')
-   .select('*')
+   .select('record_no,service_title_snapshot,description,amount,created_at')
    .eq('customer_id',user.id).order('created_at',{ascending:false});
   if(error)throw error;
-  host.replaceChildren();
-  if(!data?.length){host.textContent=text.empty;return;}
-  const money=value=>new Intl.NumberFormat(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-AF').format(Number(value)||0);
-  data.forEach(record=>{
-   const card=document.createElement('article');card.className='workshop-customer-history-card';
-   const heading=document.createElement('strong');
-   heading.textContent=(lang==='en'?'Record #':lang==='ps'?'د ثبت شمېره ':'ثبت شماره ')+(record.record_no??'—')+' · '+(record.service_title_snapshot||'');
-   const date=document.createElement('small');const dt=new Date(record.created_at);
-   date.textContent=Number.isNaN(dt.getTime())?'':dt.toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');
-   const details=document.createElement('div');let items=[];const raw=String(record.description||'');const marker='[[BOST_SERVICES_V1]]';
-   if(raw.startsWith(marker)){try{const parsed=JSON.parse(raw.slice(marker.length));if(Array.isArray(parsed))items=parsed.filter(x=>x&&typeof x.description==='string');}catch(_){}}
-   if(!items.length){const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);items=lines.length?lines.map(description=>({description,amount:null})):[{description:text.noDesc,amount:null}];}
-   items.forEach(item=>{
-    const line=document.createElement('div');line.className='workshop-customer-history-line';
-    const description=document.createElement('span');description.textContent=item.description;
-    const amount=document.createElement('strong');amount.textContent=item.amount===null?'—':money(item.amount)+' '+text.afn;
-    line.append(description,amount);details.append(line);
-   });
-   const total=document.createElement('div');total.className='workshop-customer-history-total';
-   const totalLabel=document.createElement('strong');totalLabel.textContent=text.total;
-   const totalValue=document.createElement('strong');totalValue.textContent=money(record.amount)+' '+text.afn;
-   total.append(totalLabel,totalValue);card.append(heading,date,details,total);host.append(card);
-  });
- }catch(error){console.error('Workshop customer service history could not be loaded:',error);host.textContent=text.error+' ('+(error?.message||'unknown error')+')';}
+  workshopCustomerHistoryRows=Array.isArray(data)?data:[];
+  renderWorkshopCustomerHistoryRows();
+ }catch(error){console.error('Workshop customer service history could not be loaded:',error);host.textContent=text.error;}
 }
 
 function showPanel(type){activeServiceDetail=null;panel.classList.add('open');let html='',title=t(type);if(type==='history'){
@@ -285,8 +296,8 @@ function showPanel(type){activeServiceDetail=null;panel.classList.add('open');le
   ? `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${escapeHTML(vehicle.make||'—')}${vehicle.color?` · ${escapeHTML(vehicle.color)}`:''}${vehicle.year?` · ${escapeHTML(String(vehicle.year))}`:''}${vehicle.km?` · ${escapeHTML(String(vehicle.km))} km`:''}</p></section>`
   : `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${t('vehicleNotRegistered')}</p></section>`;
  html=vehicleDetails
-  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'ستاسو د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Repair history recorded by the workshop for you':'سوابق تعمیرات ثبت‌شده برای شما توسط ورکشاپ'}</h3><p class="workshop-customer-history-note">${lang==='ps'?'دا سابقې د ورکشاپ له خوا ستاسو حساب ته ثبتېږي.':lang==='en'?'Services recorded by the workshop for your account appear here.':'خدماتی که مدیر ورکشاپ برای حساب شما ثبت می‌کند، در این قسمت نمایش داده می‌شود.'}</p><div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`
-  + `<section class="personal-history-records"><h3>${lang==='ps'?'شخصي ثبت شوې سابقې':lang==='en'?'My own records':'سوابق ثبت‌شده توسط خودم'}</h3>${historyItems.length?`<p class="history-thanks">${t('historyThanks')}</p>`:`<p class="history-empty">${t('historyVisit')}</p>`}${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div></section>`;
+  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'ستاسو د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Repair history recorded by the workshop for you':'سوابق تعمیرات ثبت‌شده برای شما توسط ورکشاپ'}</h3><p class="workshop-customer-history-note">${lang==='ps'?'دا سابقې د ورکشاپ له خوا ستاسو حساب ته ثبتېږي.':lang==='en'?'Services recorded by the workshop for your account appear here.':'خدماتی که مدیر ورکشاپ برای حساب شما ثبت می‌کند، در این قسمت نمایش داده می‌شود.'}</p>${renderHistoryFilters()}<div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`
+  + `<section class="personal-history-records"><h3>${lang==='ps'?'شخصي ثبت شوې سابقې':lang==='en'?'My own records':'سوابق ثبت‌شده توسط خودم'}</h3>${historyItems.length?`<p class="history-thanks">${t('historyThanks')}</p>`:`<p class="history-empty">${t('historyVisit')}</p>`}<div id="historyFilteredRecords">${renderHistoryRecords()}</div></section>`;
 }
 else if(type==='expenses'){title=t('expenses');html=renderExpenseForm()+`<h3 class="expense-history-title">سوابق مصارف</h3>`+renderExpenseFilters()+`<div id="expenseFilteredRecords">${renderExpenseRecords()}</div>`;}
 else if(type==='oil'){title=t('oil');html=renderOilLog();}
@@ -509,7 +520,7 @@ document.addEventListener('click',e=>{
 });
 
 document.addEventListener('submit',async e=>{if(e.target?.id==='complaintForm'){e.preventDefault();await saveComplaintForm(e.target);return;}if(e.target?.id==='scheduledNotificationForm'){saveScheduledNotification(e);return;}if(e.target?.id==='expenseForm'){e.preventDefault();const form=e.target;const data=new FormData(form);const date=String(data.get('date')||'');const time=String(data.get('time')||'');const note=String(data.get('note')||'').trim();const amount=Number(data.get('amount'));if(!date||!time||!note||!Number.isFinite(amount)||amount<0){alert('لطفاً تاریخ، ساعت، توضیحات و مبلغ معتبر وارد کنید.');return;}const stamp=new Date(`${date}T${time}:00`);if(Number.isNaN(stamp.getTime()))return;const payload={type:'expenses',date:stamp.toISOString(),note,amount:String(amount)};if(expenseEditingId){const existing=records.find(x=>String(x.id)===String(expenseEditingId));if(existing)Object.assign(existing,payload);else records.push({...payload,id:`r${Date.now()}`});}else records.push({...payload,id:`r${Date.now()}${Math.random().toString(36).slice(2,7)}`});expenseEditingId=null;persist();showPanel('expenses');return;}});
-document.addEventListener('change',e=>{if(e.target?.id==='expenseFilterStart'||e.target?.id==='expenseFilterEnd')refreshExpenseFilter();if(e.target?.id==='historyFilterStart'||e.target?.id==='historyFilterEnd')refreshHistoryFilter();});
+document.addEventListener('change',e=>{if(e.target?.id==='expenseFilterStart'||e.target?.id==='expenseFilterEnd')refreshExpenseFilter();if(e.target?.id==='historyFilterStart'||e.target?.id==='historyFilterEnd')renderWorkshopCustomerHistoryRows();});
 document.addEventListener('click',async e=>{const complaintSubmit=e.target.closest('[data-complaint-submit]');if(complaintSubmit){const complaintForm=complaintSubmit.closest('#complaintForm');if(complaintForm)await saveComplaintForm(complaintForm);return;}const complaintEdit=e.target.closest('[data-complaint-edit]');if(complaintEdit){try{const db=getComplaintDb();const {data:{user}}=await db.auth.getUser();if(!user){showComplaintNotice(t('complaintLogin'),'error');return;}const {data,error}=await db.from('workshop_complaints').select('id,title,description').eq('id',complaintEdit.dataset.complaintEdit).eq('user_id',user.id).single();if(error)throw error;const form=document.getElementById('complaintForm');form.outerHTML=renderComplaintForm(data);document.querySelector('.complaint-form')?.scrollIntoView({behavior:'smooth',block:'center'});}catch(error){showComplaintNotice(t('complaintError'),'error');}return;}const complaintCancel=e.target.closest('[data-complaint-cancel]');if(complaintCancel){showPanel('complaints');return;}const complaintDelete=e.target.closest('[data-complaint-delete]');if(complaintDelete){if(!confirm(t('complaintDeleteConfirm')))return;try{const db=getComplaintDb();const {data:{user}}=await db.auth.getUser();if(!user)throw new Error('Not signed in');const {error}=await db.from('workshop_complaints').delete().eq('id',complaintDelete.dataset.complaintDelete).eq('user_id',user.id);if(error)throw error;showComplaintNotice(t('complaintDeleted'),'success');loadComplaints();}catch(error){showComplaintNotice(t('complaintError'),'error');}return;}const complaintSend=e.target.closest('[data-complaint-send]');if(complaintSend){try{const db=getComplaintDb();const {data:{user}}=await db.auth.getUser();if(!user)throw new Error('Not signed in');const {error}=await db.from('workshop_complaints').update({status:'submitted',submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',complaintSend.dataset.complaintSend).eq('user_id',user.id);if(error)throw error;showComplaintNotice(t('complaintSentMsg'),'success');loadComplaints();}catch(error){showComplaintNotice(t('complaintError'),'error');}return;}const expenseEdit=e.target.closest('[data-expense-edit]');if(expenseEdit){const id=expenseEdit.dataset.expenseEdit;const entry=records.find(x=>String(x.id||'')===id);if(entry){showPanel('expenses');expenseEditingId=id;content.innerHTML=renderExpenseForm(entry)+`<h3 class="expense-history-title">سوابق مصارف</h3>`+renderExpenseFilters()+`<div id="expenseFilteredRecords">${renderExpenseRecords()}</div>`;}return;}const expenseDelete=e.target.closest('[data-expense-delete]');if(expenseDelete){const id=expenseDelete.dataset.expenseDelete;const entry=records.find(x=>String(x.id||'')===id);if(entry&&confirm('این مصرف حذف شود؟')){records=records.filter(x=>x!==entry);persist();showPanel('expenses');}return;}if(e.target.closest('[data-expense-cancel]')){expenseEditingId=null;showPanel('expenses');return;}if(e.target.closest('#enableBrowserNotifications')){requestBrowserNotifications();return;}const oilDel=e.target.closest('[data-oil-log-delete]');if(oilDel){if(!confirm(t('oilLogConfirm')))return;const entries=getOilLog().filter(x=>x.id!==oilDel.dataset.oilLogDelete);localStorage.setItem('bostOilLog',JSON.stringify(entries));renderServiceChecklist();showPanel('oil');return;}const del=e.target.closest('[data-notice-delete]');if(del){scheduledNotifications=scheduledNotifications.filter(x=>x.id!==del.dataset.noticeDelete);localStorage.setItem('bostScheduledNotifications',JSON.stringify(scheduledNotifications));showPanel('reminders');}});
 updateExpensesTotal();checkScheduledNotifications();setInterval(checkScheduledNotifications,15000);
 function serviceText(key){const words={
