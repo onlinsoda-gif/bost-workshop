@@ -662,24 +662,22 @@ async function loadWheelWinners(){
  const box=$('wheelWinnersList'),status=$('wheelWinnerStatus');if(!box)return;
  box.textContent=t('loading');if(status)status.textContent='';
  try{
-  const {data,error}=await db.from('wheel_winners').select('id,user_id,prize,period_key,spins_used,created_at').order('created_at',{ascending:false}).limit(500);
+  // The owner-only RPC joins wheel winners to both profiles and auth.users.
+  // This also recovers names/phone numbers when profile fields are blank.
+  const {data,error}=await db.rpc('owner_list_wheel_winners');
   if(error)throw error;
-  const rows=data||[],ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
-  let profileMap=new Map();
-  if(ids.length){
-   const profilesResult=await db.from('profiles').select('id,full_name,phone').in('id',ids);
-   if(profilesResult.error)throw profilesResult.error;
-   profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
-  }
-  wheelWinnersCache=rows.map(r=>({...r,...(profileMap.get(r.user_id)||{})}));
+  wheelWinnersCache=(Array.isArray(data)?data:[]).map(row=>({
+   ...row,
+   full_name:String(row.full_name||'').trim(),
+   phone:String(row.phone||'').trim()
+  }));
   if(status)status.textContent=`${wheelWinnersCache.length} سابقه دریافت شد.`;
   renderWheelWinners();
  }catch(error){
-  box.textContent='بارگذاری تاریخچه برندگان ناموفق بود: '+(error.message||error)+' — فایل supabase/wheel-management.sql را در SQL Editor اجرا کنید.';
+  box.textContent='بارگذاری تاریخچه برندگان ناموفق بود: '+(error.message||error)+' — فایل supabase/wheel-winners-owner-list.sql را در SQL Editor اجرا کنید.';
   if(status)status.textContent='';
  }
 }
-
 
 let adminComplaintsCache=[];
 function renderAdminComplaints(){
