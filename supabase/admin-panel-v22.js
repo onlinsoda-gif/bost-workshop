@@ -639,34 +639,56 @@ function renderWheelWinners(){
  if(!rows.length){box.textContent=wheelWinnersCache.length?'موردی با این جست‌وجو پیدا نشد.':'هنوز برنده‌ای ثبت نشده است.';return;}
  rows.forEach((row,index)=>{
   const item=document.createElement('article');item.className='admin-user-row';
-  item.style.cssText='display:grid;grid-template-columns:1fr;gap:5px;padding:12px;margin:8px 0;border:1px solid #e5e7eb;border-radius:12px';
+  item.style.cssText='display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #e5e7eb;border-radius:12px';
+  const content=document.createElement('div');
+  content.style.cssText='display:grid;grid-template-columns:1fr;gap:5px;min-width:0';
   const title=document.createElement('strong');title.textContent=`${index+1}. ${row.full_name||'کاربر بدون نام ثبت‌شده'} — ${winnerPrizeLabel(row.prize)}`;
   const detail=document.createElement('small');detail.textContent=`${row.phone||'بدون شماره تلفن'} · ${new Date(row.created_at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR')} · ${row.period_key||''}`;
-  item.append(title,detail);box.append(item);
+  const del=document.createElement('button');
+  del.type='button';del.className='outline';del.textContent='حذف';
+  del.style.cssText='background:#dc2626;color:#fff;border:0;border-radius:8px;padding:9px 14px;min-width:58px;cursor:pointer;align-self:center';
+  del.addEventListener('click',()=>deleteWheelWinner(row,del));
+  content.append(title,detail);item.append(content,del);box.append(item);
  });
+}
+
+async function deleteWheelWinner(row,button){
+ if(!row||row.id===undefined||row.id===null)return;
+ if(!confirm(`آیا مطمئن هستید که سابقه برنده «${row.full_name||'بدون نام'}» حذف شود؟ این عمل برگشت‌پذیر نیست.`))return;
+ const oldText=button.textContent;
+ button.disabled=true;button.textContent='در حال حذف...';
+ try{
+  const {error}=await db.rpc('owner_delete_wheel_winner',{p_winner_id:row.id});
+  if(error)throw error;
+  wheelWinnersCache=wheelWinnersCache.filter(item=>String(item.id)!==String(row.id));
+  const status=$('wheelWinnerStatus');
+  if(status)status.textContent='سابقه موردنظر حذف شد.';
+  renderWheelWinners();
+ }catch(error){
+  alert('حذف سابقه ناموفق بود: '+(error.message||error)+' — فایل supabase/wheel-winners-owner-delete.sql را در SQL Editor اجرا کنید.');
+  button.disabled=false;button.textContent=oldText;
+ }
 }
 async function loadWheelWinners(){
  const box=$('wheelWinnersList'),status=$('wheelWinnerStatus');if(!box)return;
  box.textContent=t('loading');if(status)status.textContent='';
  try{
-  const {data,error}=await db.from('wheel_winners').select('id,user_id,prize,period_key,spins_used,created_at').order('created_at',{ascending:false}).limit(500);
+  // The owner-only RPC joins wheel winners to both profiles and auth.users.
+  // This also recovers names/phone numbers when profile fields are blank.
+  const {data,error}=await db.rpc('owner_list_wheel_winners');
   if(error)throw error;
-  const rows=data||[],ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
-  let profileMap=new Map();
-  if(ids.length){
-   const profilesResult=await db.from('profiles').select('id,full_name,phone').in('id',ids);
-   if(profilesResult.error)throw profilesResult.error;
-   profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
-  }
-  wheelWinnersCache=rows.map(r=>({...r,...(profileMap.get(r.user_id)||{})}));
+  wheelWinnersCache=(Array.isArray(data)?data:[]).map(row=>({
+   ...row,
+   full_name:String(row.full_name||'').trim(),
+   phone:String(row.phone||'').trim()
+  }));
   if(status)status.textContent=`${wheelWinnersCache.length} سابقه دریافت شد.`;
   renderWheelWinners();
  }catch(error){
-  box.textContent='بارگذاری تاریخچه برندگان ناموفق بود: '+(error.message||error)+' — فایل supabase/wheel-management.sql را در SQL Editor اجرا کنید.';
+  box.textContent='بارگذاری تاریخچه برندگان ناموفق بود: '+(error.message||error)+' — فایل supabase/wheel-winners-owner-list.sql را در SQL Editor اجرا کنید.';
   if(status)status.textContent='';
  }
 }
-
 
 let adminComplaintsCache=[];
 function renderAdminComplaints(){
