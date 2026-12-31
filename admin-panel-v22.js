@@ -150,8 +150,8 @@ async function openCustomerDetail(u){
  const back=document.createElement('button');back.type='button';back.textContent='← بازگشت';back.style.cssText='border:0;border-radius:12px;background:#fff;padding:12px 16px;color:#173b5d;font:inherit;cursor:pointer;';back.addEventListener('click',()=>{panel.hidden=true;});
  const title=document.createElement('h2');title.textContent='پرونده مشتری';title.style.cssText='margin:0;font-size:21px;color:#173b5d;';head.append(back,title);
  const card=document.createElement('div');card.style.cssText='position:sticky;top:0;z-index:20;background:#fff;border:1px solid #e0e5e9;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 5px 14px rgba(20,40,60,.06);';
- const name=document.createElement('h3');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+'  ·  '+(u.full_name||'نام ثبت نشده')+'  ·  '+(u.phone||'شماره ثبت نشده');name.style.cssText='margin:0 0 12px;color:#173b5d;font-size:20px;';card.append(name);
- [['ایمیل',u.email||'ثبت نشده']].forEach(([label,value])=>{const line=document.createElement('div');line.style.cssText='padding:8px 0;border-bottom:1px solid #edf0f2;';const val=document.createElement('span');val.textContent=label+' : '+String(value);val.style.cssText='display:block;color:#526273;overflow-wrap:anywhere;';line.append(val);card.append(line);});
+ const name=document.createElement('h3');name.textContent=(u.full_name||'نام ثبت نشده')+'  ·  '+(u.phone||'شماره ثبت نشده');name.style.cssText='margin:0 0 12px;color:#173b5d;font-size:20px;';card.append(name);
+ [['ایمیل',u.email||'ثبت نشده'],['شناسه کاربر',u.id||'ثبت نشده']].forEach(([label,value])=>{const line=document.createElement('div');line.style.cssText='padding:8px 0;border-bottom:1px solid #edf0f2;';const val=document.createElement('span');val.textContent=label+' : '+String(value);val.style.cssText='display:block;color:#526273;overflow-wrap:anywhere;';line.append(val);card.append(line);});
  const form=document.createElement('section');form.className='bost-customer-service-form';form.style.cssText='background:#fff;border:1px solid #e0e5e9;border-radius:18px;padding:18px;margin-bottom:18px;';
  const formHead=document.createElement('div');formHead.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;';
  const formTitle=document.createElement('h3');formTitle.textContent='ثبت خدمات مشتری';formTitle.style.cssText='margin:0;color:#173b5d;';
@@ -284,7 +284,7 @@ async function renderUsers(){
   row.addEventListener('click',e=>{if(e.target.closest('button,input,select,label,a'))return;openCustomerDetail(u);});
   row.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();openCustomerDetail(u);}});
   const info=document.createElement('div');info.className='admin-user-info';
-  const name=document.createElement('strong');name.textContent=u.full_name||'—';
+  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—');
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
   const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
