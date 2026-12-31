@@ -384,9 +384,9 @@ function setupAdminSearchSuggestions(){
 
 function updateServiceTotalSortButton(){
  const button=$('adminServiceTotalSort');if(!button)return;
- const labels={fa:'بالاترین مبلغ',ps:'تر ټولو لوړ مبلغ',en:'Highest amount'};
  const on=serviceTotalSortActive;
- button.textContent=(labels[lang]||labels.fa)+(on?' ✓':'');
+ const labels={fa:on?'بالاترین مبلغ':'کمترین مبلغ',ps:on?'تر ټولو لوړ مبلغ':'تر ټولو ټیټ مبلغ',en:on?'Highest amount':'Lowest amount'};
+ button.textContent=labels[lang]||labels.fa;
  button.setAttribute('aria-pressed',on?'true':'false');
  button.style.background=on?'#d97706':'#fff';
  button.style.borderColor=on?'#d97706':'#cbd5df';
@@ -402,8 +402,8 @@ async function renderUsers(){
   const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
   return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
  });
- // Off: keep the original order. On: highest total first (sort is stable for ties).
- if(serviceTotalSortActive)list.sort((a,b)=>(Number(b.service_total)||0)-(Number(a.service_total)||0));
+ // On: highest to lowest. Off: lowest to highest.
+ list.sort((a,b)=>{const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);return serviceTotalSortActive?-diff:diff;});
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
  for(const u of list){
