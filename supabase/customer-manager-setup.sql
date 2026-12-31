@@ -99,3 +99,33 @@ end;
 $$;
 revoke all on function public.owner_set_customer_segments(uuid,text[]) from public,anon;
 grant execute on function public.owner_set_customer_segments(uuid,text[]) to authenticated;
+
+
+-- مدیریت ویرایش و حذف دسته‌بندی‌های مشتریان (مدیر کارگاه)
+create or replace function public.owner_update_customer_category(category_code text, category_title text)
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if not public.is_workshop_owner() then raise exception 'Only the workshop owner can update categories'; end if;
+ if length(trim(category_title)) not between 1 and 60 then raise exception 'Category name must be 1 to 60 characters'; end if;
+ update public.customer_categories set title=trim(category_title) where code=category_code;
+ if not found then raise exception 'Customer category was not found'; end if;
+end;
+$$;
+revoke all on function public.owner_update_customer_category(text,text) from public,anon;
+grant execute on function public.owner_update_customer_category(text,text) to authenticated;
+
+create or replace function public.owner_delete_customer_category(category_code text)
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if not public.is_workshop_owner() then raise exception 'Only the workshop owner can delete categories'; end if;
+ update public.profiles
+ set customer_segments=array_remove(coalesce(customer_segments,'{}'::text[]),category_code),updated_at=now()
+ where category_code=any(coalesce(customer_segments,'{}'::text[]));
+ delete from public.customer_categories where code=category_code;
+ if not found then raise exception 'Customer category was not found'; end if;
+end;
+$$;
+revoke all on function public.owner_delete_customer_category(text) from public,anon;
+grant execute on function public.owner_delete_customer_category(text) to authenticated;
