@@ -1505,3 +1505,18 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 @media(max-width:600px){
   .workshop-customer-history-grand-total{font-size:1.3rem;padding:14px 15px;}
 }
+
+/* Multi-select customer category dropdown */
+.admin-category-dropdown{position:relative;width:100%;min-width:0}
+.admin-category-dropdown-toggle{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #d6d1cb;border-radius:14px;background:#fffaf6;color:#292522;font:inherit;text-align:right;cursor:pointer}
+.admin-category-dropdown-toggle:after{content:'⌄';font-size:22px;color:#8b542d}
+.admin-category-dropdown-panel{position:absolute;z-index:80;top:calc(100% + 7px);right:0;left:0;max-height:340px;overflow-y:auto;padding:7px;background:#fffaf6;border:1px solid #ded5ce;border-radius:14px;box-shadow:0 12px 30px rgba(30,20,10,.18)}
+.admin-category-dropdown-panel[hidden]{display:none}
+.admin-category-dropdown-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 7px;border-bottom:1px solid #eee5de}
+.admin-category-dropdown-item:last-child{border-bottom:0}
+.admin-category-choice{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.admin-category-choice input{width:19px;height:19px;accent-color:#9b5b2e;flex:0 0 auto}
+.admin-category-actions{display:flex;gap:6px;flex:0 0 auto}
+.admin-category-actions button{border:0;border-radius:8px;padding:6px 9px;font:inherit;font-size:12px;cursor:pointer}
+.admin-category-edit{background:#f0e7df;color:#754522}
+.admin-category-delete{background:#fae5e2;color:#a12c22}
