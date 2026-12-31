@@ -223,6 +223,27 @@ function renderSegmentFilters(){
   panel.hidden=!panel.hidden;
   toggle.setAttribute('aria-expanded',String(!panel.hidden));
  });
+ // Add-category control lives inside the dropdown, above the ordinary-users filter.
+ const addRow=document.createElement('div');addRow.className='admin-category-add-row';
+ const addButton=document.createElement('button');addButton.type='button';
+ addButton.className='admin-category-add-toggle';addButton.textContent='＋';
+ addButton.setAttribute('aria-label','افزودن دسته‌بندی جدید');
+ const addForm=document.createElement('form');addForm.className='admin-category-add-form';addForm.hidden=true;
+ const addInput=document.createElement('input');addInput.id='adminNewCategoryName';addInput.type='text';
+ addInput.maxLength=60;addInput.placeholder='نام دسته‌بندی جدید';addInput.setAttribute('aria-label','نام دسته‌بندی جدید');
+ const addSubmit=document.createElement('button');addSubmit.type='submit';addSubmit.textContent='افزودن';
+ addForm.append(addInput,addSubmit);addRow.append(addButton,addForm);panel.append(addRow);
+ addButton.addEventListener('click',event=>{
+  event.preventDefault();event.stopPropagation();
+  addForm.hidden=!addForm.hidden;
+  if(!addForm.hidden)addInput.focus();
+ });
+ addForm.addEventListener('click',event=>event.stopPropagation());
+ addForm.addEventListener('submit',async event=>{
+  event.preventDefault();event.stopPropagation();
+  await createCustomerCategory(event);
+  if(!addInput.value.trim()){addForm.hidden=true;}
+ });
  const addFilter=(value,label,category=null)=>{
   const item=document.createElement('div');item.className='admin-category-dropdown-item';
   const choice=document.createElement('label');choice.className='admin-category-choice';
@@ -707,7 +728,6 @@ function bind(){
   document.querySelectorAll('[data-user-list-mode]').forEach(x=>x.classList.toggle('active',x===b));
   renderUsers();
  }));
- $('adminNewCategoryForm')?.addEventListener('submit',createCustomerCategory);
  $('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
