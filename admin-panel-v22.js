@@ -192,7 +192,8 @@ async function loadCustomerCategories(){
 }
 function renderSegmentFilters(){
  const host=$('adminCustomerSegments');if(!host)return;
- // Close the dropdown only when a click happens outside its container.
+ // Only clicks outside the complete dropdown close it. Interactions inside
+ // (checkboxes, edit/delete controls and their prompts) leave it open.
  if(!document.documentElement.dataset.categoryDropdownOutsideClose){
   document.documentElement.dataset.categoryDropdownOutsideClose='1';
   document.addEventListener('click',event=>{
@@ -205,14 +206,72 @@ function renderSegmentFilters(){
   });
  }
  host.replaceChildren();
- const addFilter=(value,label)=>{
-  const tag=document.createElement('label');tag.className='admin-segment-filter';
+ const dropdown=document.createElement('div');dropdown.className='admin-category-dropdown';
+ const toggle=document.createElement('button');toggle.type='button';
+ toggle.className='admin-category-dropdown-toggle';toggle.setAttribute('aria-expanded','false');
+ const toggleText=document.createElement('span');
+ const updateToggle=()=>{
+  const selectedCount=activeSegments.size;
+  toggleText.textContent=selectedCount
+   ? `${selectedCount.toLocaleString('fa-AF')} دسته‌بندی انتخاب شده`
+   : 'همه دسته‌بندی‌ها';
+ };
+ updateToggle();toggle.append(toggleText);
+ const panel=document.createElement('div');panel.className='admin-category-dropdown-panel';panel.hidden=true;
+ toggle.addEventListener('click',event=>{
+  event.stopPropagation();
+  panel.hidden=!panel.hidden;
+  toggle.setAttribute('aria-expanded',String(!panel.hidden));
+ });
+ const addFilter=(value,label,category=null)=>{
+  const item=document.createElement('div');item.className='admin-category-dropdown-item';
+  const choice=document.createElement('label');choice.className='admin-category-choice';
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=activeSegments.has(value);
-  cb.addEventListener('change',()=>{if(cb.checked)activeSegments.add(value);else activeSegments.delete(value);renderUsers();});
-  const span=document.createElement('span');span.textContent=label;tag.append(cb,span);host.append(tag);
+  cb.addEventListener('change',()=>{
+   if(cb.checked)activeSegments.add(value);else activeSegments.delete(value);
+   updateToggle();renderUsers();
+  });
+  const span=document.createElement('span');span.textContent=label;
+  choice.append(cb,span);item.append(choice);
+  if(category){
+   const actions=document.createElement('div');actions.className='admin-category-actions';
+   const edit=document.createElement('button');edit.type='button';edit.className='admin-category-edit';edit.textContent='ویرایش';
+   edit.addEventListener('click',async event=>{
+    event.preventDefault();event.stopPropagation();
+    const next=window.prompt('نام جدید دسته‌بندی را وارد کنید:',categoryLabel(category));
+    if(next===null)return;
+    const title=next.trim();
+    if(!title){msg('نام دسته‌بندی نمی‌تواند خالی باشد.',true);return;}
+    try{
+     const {error}=await db.rpc('owner_update_customer_category',{category_code:category.code,category_title:title});
+     if(error)throw error;
+     await loadCustomerCategories();renderSegmentFilters();renderUsers();
+     const currentPanel=$('adminCustomerSegments')?.querySelector('.admin-category-dropdown-panel');
+     if(currentPanel){currentPanel.hidden=false;currentPanel.parentElement?.querySelector('.admin-category-dropdown-toggle')?.setAttribute('aria-expanded','true');}
+     msg('نام دسته‌بندی ویرایش شد.');
+    }catch(err){msg('ویرایش دسته‌بندی ناموفق بود: '+err.message,true);}
+   });
+   const del=document.createElement('button');del.type='button';del.className='admin-category-delete';del.textContent='حذف';
+   del.addEventListener('click',async event=>{
+    event.preventDefault();event.stopPropagation();
+    if(!window.confirm(`آیا از حذف دسته‌بندی «${categoryLabel(category)}» مطمئن هستید؟`))return;
+    try{
+     const {error}=await db.rpc('owner_delete_customer_category',{category_code:category.code});
+     if(error)throw error;
+     activeSegments.delete(category.code);
+     await loadCustomerCategories();renderSegmentFilters();renderUsers();
+     const currentPanel=$('adminCustomerSegments')?.querySelector('.admin-category-dropdown-panel');
+     if(currentPanel){currentPanel.hidden=false;currentPanel.parentElement?.querySelector('.admin-category-dropdown-toggle')?.setAttribute('aria-expanded','true');}
+     msg('دسته‌بندی حذف شد.');
+    }catch(err){msg('حذف دسته‌بندی ناموفق بود: '+err.message,true);}
+   });
+   actions.append(edit,del);item.append(actions);
+  }
+  panel.append(item);
  };
  addFilter('ordinary','کاربران عادی');
- customerCategories.forEach(c=>addFilter(c.code,categoryLabel(c)));
+ customerCategories.forEach(c=>addFilter(c.code,categoryLabel(c),c));
+ dropdown.append(toggle,panel);host.append(dropdown);
  const categorySelect=$('adminCategoryFilter');
  if(categorySelect){
   const old=categorySelect.value;categorySelect.replaceChildren();
