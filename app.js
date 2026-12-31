@@ -284,10 +284,9 @@ function showPanel(type){activeServiceDetail=null;panel.classList.add('open');le
  const vehicleDetails=vehicle
   ? `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${escapeHTML(vehicle.make||'—')}${vehicle.color?` · ${escapeHTML(vehicle.color)}`:''}${vehicle.year?` · ${escapeHTML(String(vehicle.year))}`:''}${vehicle.km?` · ${escapeHTML(String(vehicle.km))} km`:''}</p></section>`
   : `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${t('vehicleNotRegistered')}</p></section>`;
- html=vehicleDetails+(historyItems.length
-  ? `<p class="history-thanks">${t('historyThanks')}</p>${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div>`
-  : `<p class="history-empty">${t('historyVisit')}</p>${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div>`)
-  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Workshop service history':'سوابق خدمات ثبت‌شده توسط ورکشاپ'}</h3><div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`;
+ html=vehicleDetails
+  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'ستاسو د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Repair history recorded by the workshop for you':'سوابق تعمیرات ثبت‌شده برای شما توسط ورکشاپ'}</h3><p class="workshop-customer-history-note">${lang==='ps'?'دا سابقې د ورکشاپ له خوا ستاسو حساب ته ثبتېږي.':lang==='en'?'Services recorded by the workshop for your account appear here.':'خدماتی که مدیر ورکشاپ برای حساب شما ثبت می‌کند، در این قسمت نمایش داده می‌شود.'}</p><div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`
+  + `<section class="personal-history-records"><h3>${lang==='ps'?'شخصي ثبت شوې سابقې':lang==='en'?'My own records':'سوابق ثبت‌شده توسط خودم'}</h3>${historyItems.length?`<p class="history-thanks">${t('historyThanks')}</p>`:`<p class="history-empty">${t('historyVisit')}</p>`}${renderHistoryFilters()}<div id="historyFilteredRecords">${renderHistoryRecords()}</div></section>`;
 }
 else if(type==='expenses'){title=t('expenses');html=renderExpenseForm()+`<h3 class="expense-history-title">سوابق مصارف</h3>`+renderExpenseFilters()+`<div id="expenseFilteredRecords">${renderExpenseRecords()}</div>`;}
 else if(type==='oil'){title=t('oil');html=renderOilLog();}

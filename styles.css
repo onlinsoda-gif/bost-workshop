@@ -1478,6 +1478,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
 
 /* Workshop-recorded customer repair history */
 .workshop-customer-history{margin-top:22px}
+.workshop-customer-history-note{margin:0 0 12px;color:#687786;font-size:.9rem;line-height:1.8}
+.personal-history-records{margin-top:24px;padding-top:18px;border-top:1px solid #e5e9ed}
+.personal-history-records>h3{color:#173b5d;margin:0 0 10px;font-size:1.05rem}
 .workshop-customer-history>h3{color:#173b5d;margin:0 0 12px;font-size:1.05rem}
 .workshop-customer-history-card{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:14px;margin:10px 0}
 .workshop-customer-history-card>strong{display:block;color:#173b5d;line-height:1.6}

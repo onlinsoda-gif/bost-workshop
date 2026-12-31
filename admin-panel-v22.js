@@ -135,7 +135,7 @@ async function loadCustomerServiceRecords(userId,host){
   });
   del.addEventListener('click',async()=>{
    if(!confirm(`ثبت شماره ${record.record_no} حذف شود؟`))return;
-   del.disabled=true;const {error}=await db.from('customer_service_records').delete().eq('id',record.id);
+   del.disabled=true;const {error}=await db.from('customer_service_records').delete().eq('id',record.id).eq('customer_id',userId);
    if(error){del.disabled=false;msg('حذف خدمت ناموفق بود: '+error.message,true);return;}
    msg('خدمت حذف شد.');await loadCustomerServiceRecords(userId,host);
   });
@@ -143,6 +143,7 @@ async function loadCustomerServiceRecords(userId,host){
  });
 }
 async function openCustomerDetail(u){
+ if(!u?.id){msg('شناسه حساب مشتری پیدا نشد؛ امکان ثبت خدمات وجود ندارد.',true);return;}
  let panel=document.getElementById('adminCustomerDetailPage');
  if(!panel){panel=document.createElement('section');panel.id='adminCustomerDetailPage';panel.style.cssText='position:fixed;inset:0;z-index:99999;background:#f4f6f9;overflow-y:auto;padding:18px 16px 32px;direction:rtl;';document.body.append(panel);}
  panel.replaceChildren();panel.hidden=false;activeCustomerDetail=u;
@@ -175,7 +176,7 @@ async function openCustomerDetail(u){
    }
    const payload={customer_id:u.id,service_catalog_id:categoryId,service_title_snapshot:serviceTitle(catalog),description:'[[BOST_SERVICES_V1]]'+JSON.stringify(serviceItems),amount:totalAmount};
    const recordId=draftRows[0].dataset.recordId;
-   const result=recordId?await db.from('customer_service_records').update(payload).eq('id',recordId):await db.from('customer_service_records').insert(payload);
+   const result=recordId?await db.from('customer_service_records').update(payload).eq('id',recordId).eq('customer_id',u.id):await db.from('customer_service_records').insert(payload);
    if(result.error)throw result.error;
    rows.replaceChildren();categorySelect.value='';form.__appendCustomerServiceRow();delete save.dataset.editing;save.textContent='ثبت خدمات';msg(editing?'خدمت با موفقیت ویرایش شد.':'تمام خدمات در یک رکورد ثبت شدند و مبلغ‌ها با هم جمع شدند.');await loadCustomerServiceRecords(u.id,history);
   }catch(e){msg('ثبت خدمات ناموفق بود: '+(e.message||e),true);}finally{save.disabled=false;}
