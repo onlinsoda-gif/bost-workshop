@@ -249,7 +249,7 @@ async function loadWorkshopCustomerServiceHistory(){
   if(userError)throw userError;
   if(!user){host.textContent=text.login;return;}
   const {data,error}=await client.from('customer_service_records')
-   .select('record_no,service_title_snapshot,description,amount,created_at')
+   .select('*')
    .eq('customer_id',user.id).order('created_at',{ascending:false});
   if(error)throw error;
   host.replaceChildren();
@@ -275,7 +275,7 @@ async function loadWorkshopCustomerServiceHistory(){
    const totalValue=document.createElement('strong');totalValue.textContent=money(record.amount)+' '+text.afn;
    total.append(totalLabel,totalValue);card.append(heading,date,details,total);host.append(card);
   });
- }catch(error){console.error('Workshop customer service history could not be loaded:',error);host.textContent=text.error;}
+ }catch(error){console.error('Workshop customer service history could not be loaded:',error);host.textContent=text.error+' ('+(error?.message||'unknown error')+')';}
 }
 
 function showPanel(type){activeServiceDetail=null;panel.classList.add('open');let html='',title=t(type);if(type==='history'){
