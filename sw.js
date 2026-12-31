@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v79';
+const CACHE = 'bost-workshop-offline-v80';
 const CORE = [
   './', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js',
@@ -79,10 +79,36 @@ self.addEventListener('fetch', event => {
   const isStaticAsset = /\.(?:html|css|js|png|jpe?g|webp|svg|ico|woff2?|json)$/i.test(url.pathname);
   if (!isNavigation && !isStaticAsset) return;
 
-  // Stale-while-revalidate: show the saved page/assets immediately on repeat
-  // visits, while refreshing the cache in the background for the next visit.
+  // Always fetch the current app shell and main script first. Older code used
+  // ignoreSearch:true, which could return app.js?v=48 even after index.html
+  // requested app.js?v=50. Keep exact URLs so versioned scripts cannot collide.
+  const isMainAppScript = /(?:^|\/)app\.js$/i.test(url.pathname);
+  if (isNavigation || isMainAppScript) {
+    event.respondWith((async () => {
+      try {
+        const raw = await fetch(request, { cache: 'no-store' });
+        const response = await clean(raw);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        const cached = await clean(await caches.match(request));
+        if (cached) return cached;
+        if (isNavigation) {
+          const home = await clean(await caches.match('./'));
+          if (home) return home;
+        }
+        return new Response('', { status: 504, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
+
+  // Stale-while-revalidate for secondary static assets, using exact URLs.
   event.respondWith((async () => {
-    const cached = await clean(await caches.match(request, { ignoreSearch: true }));
+    const cached = await clean(await caches.match(request));
     const update = fetch(request, { cache: 'no-store' }).then(async raw => {
       const response = await clean(raw);
       if (response && response.ok) {
@@ -98,13 +124,7 @@ self.addEventListener('fetch', event => {
     }
 
     try { return await update; }
-    catch (_) {
-      if (isNavigation) {
-        const home = await clean(await caches.match('./'));
-        if (home) return home;
-      }
-      return new Response('', { status: 504, statusText: 'Offline' });
-    }
+    catch (_) { return new Response('', { status: 504, statusText: 'Offline' }); }
   })());
 });
 
