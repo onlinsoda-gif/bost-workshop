@@ -111,9 +111,11 @@ async function loadCustomerServiceRecords(userId,host){
    const itemAmount=document.createElement('strong');itemAmount.textContent=item.amount===null?'—':new Intl.NumberFormat('fa-AF').format(Number(item.amount)||0);itemAmount.style.cssText='flex:0 0 auto;color:#f28c13;white-space:nowrap;font-weight:700;text-align:left;';
    line.append(itemDescription,itemAmount);invoiceItems.append(line);
   });
+  const totalRow=document.createElement('div');totalRow.style.cssText='display:flex;direction:rtl;justify-content:flex-start;align-items:center;gap:10px;margin-top:10px;padding:10px 0;border-top:2px solid #e8edf1;';
   const totalLabel=document.createElement('strong');totalLabel.textContent='مجموع';
   const totalAmount=document.createElement('strong');totalAmount.textContent=new Intl.NumberFormat('fa-AF').format(Number(record.amount)||0);totalAmount.style.cssText='color:#f28c13;font-size:16px;white-space:nowrap;';
-  const buttons=document.createElement('div');buttons.style.cssText='display:flex;direction:rtl;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:2px solid #e8edf1;flex-wrap:wrap;';
+  totalRow.append(totalLabel,totalAmount);
+  const buttons=document.createElement('div');buttons.style.cssText='display:flex;direction:rtl;align-items:center;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid #e8edf1;flex-wrap:wrap;';
   const edit=document.createElement('button');edit.type='button';edit.textContent='ویرایش';edit.style.cssText='padding:8px 14px;border:1px solid #cbd5df;border-radius:9px;background:#f7f9fb;font:inherit;';
   const del=document.createElement('button');del.type='button';del.textContent='حذف';del.style.cssText='padding:8px 14px;border:1px solid #e5b0b0;border-radius:9px;background:#fff7f7;color:#a33;font:inherit;';
   edit.addEventListener('click',()=>{
@@ -137,7 +139,7 @@ async function loadCustomerServiceRecords(userId,host){
    if(error){del.disabled=false;msg('حذف خدمت ناموفق بود: '+error.message,true);return;}
    msg('خدمت حذف شد.');await loadCustomerServiceRecords(userId,host);
   });
-  buttons.append(edit,del,totalLabel,totalAmount);card.append(title,date,invoiceItems,buttons);host.append(card);
+  buttons.append(edit,del);card.append(title,date,invoiceItems,totalRow,buttons);host.append(card);
  });
 }
 async function openCustomerDetail(u){
