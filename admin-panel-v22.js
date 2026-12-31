@@ -50,19 +50,21 @@ async function refreshAll(){
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
   profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
-  // Calculate each user's total from all saved service-history records.
-  const serviceTotalsResult=await db.from('customer_service_records').select('customer_id,amount');
+  // Read service totals through an owner-only SECURITY DEFINER RPC.
+  // Direct table reads are blocked by customer-only RLS policies for the owner UI.
+  const serviceTotalsResult=await db.rpc('owner_customer_service_totals');
   const serviceTotals=new Map();
   if(serviceTotalsResult.error){
-   console.warn('Could not load customer service totals:',serviceTotalsResult.error.message);
+   console.error('Could not load customer service totals:',serviceTotalsResult.error.message);
+   msg('مجموع خدمات بارگذاری نشد. فایل SQL جدید را در Supabase اجرا کنید: '+serviceTotalsResult.error.message,true);
   }else{
    (serviceTotalsResult.data||[]).forEach(record=>{
     const customerId=record.customer_id;
     if(!customerId)return;
-    serviceTotals.set(customerId,(serviceTotals.get(customerId)||0)+(Number(record.amount)||0));
+    serviceTotals.set(String(customerId),Number(record.service_total)||0);
    });
   }
-  profiles.forEach(u=>{u.service_total=serviceTotals.get(u.id)||0;});
+  profiles.forEach(u=>{u.service_total=serviceTotals.get(String(u.id))||0;});
   await loadCustomerCategories();
   $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
