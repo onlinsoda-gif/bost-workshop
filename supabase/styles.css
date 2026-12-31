@@ -1,0 +1,1531 @@
+:root{--orange:#f28a13;--navy:#12345b;--ink:#192534;--bg:#f5f7fa;--white:#fff;--muted:#697586}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}.topbar{background:white;padding:12px clamp(12px,4vw,40px);display:flex;align-items:center;justify-content:flex-start;gap:12px;box-shadow:0 2px 10px #15283b0c}.lang{display:flex;gap:4px}.lang select{border:1px solid #d9e0e8;background:#fff7eb;color:#12345b;padding:8px 12px;border-radius:9px;cursor:pointer;font:inherit;font-weight:600;min-width:112px;box-shadow:0 1px 3px #132b4515}.lang select:hover,.lang select:focus{background:#fff7eb;color:#12345b;border-color:#d9e0e8;outline:2px solid #f28a1320}main{max-width:1000px;margin:16px auto;padding:0 14px}.hero{position:relative;border-radius:18px;overflow:hidden;background:#dfe7ef;min-height:120px}.banner{width:100%;height:auto;display:block;max-height:none;object-fit:contain;visibility:visible;opacity:1}.hero-brand{position:absolute;left:5%;top:50%;transform:translateY(-50%);width:40%;text-align:center;color:#17212c;text-shadow:0 1px 0 #fff9}.brand-name{font-weight:900;letter-spacing:.4px;font-size:clamp(18px,4vw,34px);line-height:1.1}.brand-name span{color:var(--orange)}.brand-name strong{color:#101820}.hero-brand h1{font-size:clamp(13px,2.1vw,19px);font-weight:750;margin:10px 0 0;color:#18212b;line-height:1.35}.workshop-address{color:var(--orange)!important;font-weight:800!important;margin-bottom:7px!important}.banner-info{text-align:center;margin:10px 0 14px;padding:12px 10px;background:#fff;border-radius:14px;border:1px solid #e5ebf2;box-shadow:0 2px 8px #193b5b07}.banner-info p{margin:0 0 8px;color:var(--navy);font-weight:650}.date-time{display:flex;justify-content:center;align-items:center;gap:12px;color:#667588;font-size:13px}.clock{font-weight:750;color:var(--orange);font-variant-numeric:tabular-nums}.below-banner{display:flex;gap:10px;justify-content:center;margin:14px 0}.primary,.outline,.small{cursor:pointer;border-radius:11px;padding:11px 18px;font:inherit}.primary{background:var(--orange);border:1px solid var(--orange);color:white;font-weight:700}.outline{background:white;border:1px solid #ccd6e2;color:var(--navy)}.profile-card,.vehicle-summary,.quick-note,.panel{background:white;border-radius:15px;padding:14px;margin:12px 0;box-shadow:0 3px 14px #193b5b0a}.profile-card{display:flex;align-items:center;gap:12px;position:relative}.profile-card img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--orange)}.profile-card p{margin:3px 0;color:var(--muted);font-size:13px}.vehicle-summary{display:flex;align-items:center;gap:12px}.vehicle-summary .car-icon{font-size:28px}.vehicle-summary .vehicle-details{flex:1;min-width:0}.vehicle-summary small{display:block;color:var(--muted);margin-top:3px}.small{padding:7px 10px;border:0;background:#f0f4f8}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.feature{min-height:116px;border:1px solid #e6ebf0;border-radius:15px;background:white;padding:13px;text-align:start;display:flex;flex-direction:column;gap:5px;color:inherit;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px #193b5b07}.feature:hover{border-color:var(--orange);transform:translateY(-1px)}.feature span{font-size:24px}.feature b{color:var(--navy)}.feature small{color:var(--muted);line-height:1.5}.emergency{border-color:#ffddd6;background:#fff9f8}.emergency b{color:#b83820}.panel{display:none}.panel.open{display:block}.panel-head{display:flex;justify-content:space-between;align-items:center}.panel-head h2{margin:0}.close{border:0;background:#f0f3f6;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:20px}.panel-content,.panel form{line-height:1.8}.panel ul{padding-inline-start:22px}.panel input,.panel select,.panel textarea{display:block;width:100%;border:1px solid #d7dfe8;border-radius:10px;padding:10px;margin:5px 0 12px;font:inherit}.panel label{display:block;margin-top:8px}.quick-note{border-right:4px solid var(--orange)}.quick-note p{margin:5px 0 0;color:var(--muted)}footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}.modal{position:fixed;inset:0;background:#10243b80;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}.modal form{background:white;border-radius:16px;padding:20px;width:min(440px,100%);box-shadow:0 12px 50px #0003}.modal h2{margin-top:0}.modal label{display:block;margin:10px 0}.modal input{width:100%;padding:10px;border:1px solid #d6dfe8;border-radius:10px;margin-top:5px;font:inherit}.actions{display:flex;gap:8px;margin-top:16px}.hidden{display:none!important}[dir=ltr] .quick-note{border-right:0;border-left:4px solid var(--orange)}[dir=ltr] .hero-brand{left:5%;right:auto}[dir=ltr] .feature{text-align:left}@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.feature{min-height:132px}}@media(max-width:440px){.hero-brand{width:42%;left:4%}.brand-name{font-size:clamp(14px,4.1vw,20px)}.hero-brand h1{font-size:clamp(11px,3vw,14px);margin-top:7px}.topbar{align-items:flex-start}.lang select{font-size:12px;padding:5px 8px;min-width:90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Requested compact controls beneath the banner: language left, account menu right */
+.below-banner{justify-content:space-between;align-items:center;direction:ltr;margin:10px 0 14px;gap:8px}
+.below-banner .lang select,.account-menu select{min-width:0;width:auto;max-width:150px;padding:6px 9px;font-size:12px;border:1px solid #d9e0e8;background:#fff7eb;color:#12345b;border-radius:8px;box-shadow:0 1px 3px #132b4515;font:inherit;font-weight:600;cursor:pointer}
+.account-menu{display:flex;justify-content:flex-end}
+.account-menu select{min-width:128px;direction:rtl}
+[dir=ltr] .account-menu select{direction:ltr}
+.brand-name{font-weight:900;letter-spacing:0;font-size:clamp(18px,4vw,34px);line-height:1.1;color:#101820;text-shadow:0 1px 0 #fff9}
+@media(max-width:440px){.below-banner .lang select,.account-menu select{font-size:12px;padding:5px 8px}.account-menu select{min-width:115px}}
+
+/* Targeted requested refinements only */
+.brand-orange{color:#f28a13!important}.brand-black{color:#101820!important}
+.workshop-address{display:block;text-align:center;margin:6px 0 10px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.date-time{direction:ltr;justify-content:space-between;width:100%;padding:0 8px}
+.lang select,.account-menu select{appearance:auto;-webkit-appearance:menulist}
+
+/* Screenshot review fixes: compact header, readable banner overlay, calmer address */
+.topbar:empty{display:none}
+.hero-brand{width:43%;max-width:43%;left:4%;right:auto;text-align:center;overflow:visible}
+.brand-name{font-size:clamp(16px,3.3vw,28px);line-height:1.08;white-space:nowrap}
+.hero-brand h1{font-size:clamp(10px,1.75vw,15px);line-height:1.25;margin-top:6px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.workshop-address{font-size:clamp(12px,2.3vw,16px)!important;line-height:1.35!important;margin:4px 0 10px!important;padding:0 4px!important;color:var(--navy)!important;font-weight:650!important;max-width:100%;overflow-wrap:anywhere}
+.banner-info{margin-top:8px}
+.date-time{direction:ltr;justify-content:space-between}
+@media(max-width:440px){.hero-brand{width:44%;max-width:44%;left:3%;right:auto}.brand-name{font-size:clamp(15px,4vw,20px)}.hero-brand h1{font-size:clamp(9px,2.8vw,12px);margin-top:4px}.workshop-address{font-size:12px!important;line-height:1.35!important}}
+
+/* Dropdowns styled like the provided mobile screenshot */
+.below-banner{display:flex;justify-content:space-between;align-items:center;margin:14px 0;position:relative;z-index:4}
+.dropdown-wrap{position:relative}
+.dropdown-trigger{border:1px solid #d9c7ae;background:#f5e7d4;color:#754b24;border-radius:13px;padding:10px 15px;font:inherit;font-weight:650;box-shadow:0 2px 5px #3a241510;cursor:pointer;min-height:48px}
+.lang-trigger{min-width:108px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;background:var(--orange);color:#432812;border-color:#da7a08;border-radius:13px;min-height:58px;box-shadow:0 2px 5px #3a241510}
+.menu-trigger{width:58px;height:58px;background:var(--orange);color:#432812;border-color:#da7a08;font-size:26px;display:grid;place-items:center}
+.hamburger{line-height:1}
+.chevron{font-size:15px;opacity:.75}
+.dropdown-pop{position:absolute;top:calc(100% + 8px);background:#f4e5d2;border:1px solid #e2c9ac;border-radius:18px;padding:8px;box-shadow:0 10px 30px #35211125;z-index:20;display:flex;flex-direction:column;gap:2px;min-width:180px;max-width:min(80vw,280px)}
+.dropdown-pop button{border:0;background:transparent;color:#5e452d;text-align:start;font:inherit;padding:14px 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.dropdown-pop button:hover,.dropdown-pop button:focus{background:#f9f0e5;outline:none}
+.lang-pop{left:0;min-width:150px}
+.menu-pop{right:0;min-width:230px}
+.dropdown-pop.hidden{display:none!important}
+@media(max-width:440px){.below-banner{margin:12px 0}.lang-trigger{min-width:98px;padding:9px 12px}.menu-trigger{width:56px;height:56px}.menu-pop{min-width:min(230px,80vw)}}
+
+/* Requested alignment: menu and language option labels right-aligned */
+.lang-pop,.menu-pop{direction:rtl;text-align:right}
+.lang-pop button,.menu-pop button{text-align:right}
+
+
+/* Banner text adjustment only */
+.hero-brand{top:44%;width:40%}
+.brand-name{font-size:clamp(22px,4.8vw,38px)}
+.hero-brand h1{font-size:clamp(14px,2.6vw,21px);margin-top:7px}
+@media(max-width:440px){
+  .hero-brand{top:43%;width:42%;left:4%}
+  .brand-name{font-size:clamp(20px,5.2vw,27px)}
+  .hero-brand h1{font-size:clamp(12px,3.5vw,16px);margin-top:5px}
+}
+
+
+/* Final requested placement and lighter appearance for language/menu controls only */
+.below-banner{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  direction:ltr;
+  position:relative;
+  z-index:30;
+  height:0;
+  margin:0;
+  padding:0;
+  pointer-events:none;
+}
+.below-banner .dropdown-wrap{
+  position:absolute;
+  top:5px;
+  pointer-events:auto;
+}
+.below-banner .lang{left:0}
+.below-banner .account-menu{right:0}
+.below-banner .dropdown-trigger{
+  background:#fff1df;
+  color:#80572f;
+  border:1px solid #ead5bd;
+  box-shadow:0 1px 4px #53371a12;
+  border-radius:11px;
+  font-weight:600;
+}
+.below-banner .lang-trigger{
+  min-width:68px;
+  min-height:38px;
+  height:38px;
+  padding:5px 9px;
+  gap:6px;
+  font-size:12px;
+}
+.below-banner .menu-trigger{
+  width:42px;
+  height:38px;
+  min-height:38px;
+  padding:4px;
+  font-size:20px;
+  display:grid;
+  place-items:center;
+}
+.below-banner .dropdown-pop{
+  background:#fff7ed;
+  border-color:#ead8c3;
+  color:#765533;
+  box-shadow:0 8px 22px #53371a18;
+}
+.below-banner .dropdown-pop button{color:#765533}
+.below-banner .dropdown-pop button:hover,
+.below-banner .dropdown-pop button:focus{background:#f8ead9}
+.below-banner .lang-pop{left:0;right:auto;min-width:112px}
+.below-banner .menu-pop{right:0;left:auto;min-width:170px}
+@media(max-width:440px){
+  .below-banner .dropdown-wrap{top:5px}
+  .below-banner .lang-trigger{min-width:66px;width:66px;height:36px;min-height:36px;padding:4px 8px}
+  .below-banner .menu-trigger{width:40px;height:36px;min-height:36px;font-size:19px}
+}
+
+
+/* Latest requested refinements: spacing below controls and slightly deeper control tint */
+.below-banner .dropdown-trigger{
+  background:#f8e7d2;
+  border-color:#e4c9a8;
+}
+.banner-info{
+  margin-top:48px !important;
+}
+
+
+/* Latest requested adjustment: larger, slightly lower workshop address; tighter gap before history box */
+.workshop-address{
+  font-size:clamp(15px,4vw,20px) !important;
+  margin-top:10px !important;
+  margin-bottom:5px !important;
+}
+.banner-info{
+  margin-top:22px !important;
+}
+
+
+/* Requested changes only: shorter workshop address and social icons above vehicle card */
+.workshop-address{
+  font-size:clamp(11px,2.8vw,15px)!important;
+  line-height:1.3!important;
+}
+@media(max-width:440px){
+  .workshop-address{font-size:12px!important;line-height:1.3!important}
+}
+.social-links{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  direction:ltr;
+  margin:12px 4px 10px;
+  min-height:34px;
+}
+.social-icon{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  box-shadow:0 2px 6px #172b3a12;
+}
+.social-icon svg{width:19px;height:19px;fill:#fff}
+.social-icon.facebook{background:#1877f2}
+.social-icon.youtube{background:#ff0033}
+.social-icon.whatsapp{background:#25d366}
+
+/* Final requested adjustments: centered social icons and compact language control */
+.social-links{
+  justify-content:center!important;
+  direction:rtl!important;
+}
+.below-banner .lang-trigger{
+  min-width:0!important;
+  width:auto!important;
+  padding:5px 8px!important;
+  font-size:12px!important;
+  min-height:34px!important;
+}
+
+
+/* Fix: keep language and menu controls in the page flow, never floating over dialogs */
+.below-banner{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  direction:ltr!important;
+  position:relative!important;
+  z-index:1!important;
+  height:auto!important;
+  min-height:38px!important;
+  margin:10px 0 14px!important;
+  padding:0!important;
+  pointer-events:auto!important;
+}
+.below-banner .dropdown-wrap{
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  pointer-events:auto!important;
+}
+.below-banner .lang{left:auto!important}
+.below-banner .account-menu{right:auto!important}
+
+
+/* Place social icons in the control row between language and menu */
+.below-banner{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:6px!important;
+}
+.below-banner .social-links{
+  position:relative!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:8px!important;
+  direction:rtl!important;
+  margin:0!important;
+  min-height:36px!important;
+  padding:0!important;
+}
+.below-banner .social-icon{
+  width:32px!important;
+  height:32px!important;
+  flex:0 0 32px!important;
+}
+.below-banner .social-icon svg{width:18px!important;height:18px!important}
+
+
+/* First-visit registration and returning-user login gate */
+.auth-gate[hidden]{display:none!important}
+.auth-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:18px 12px;background:linear-gradient(145deg,#fff7ed,#f2f5f9 55%,#e8eef5);font-family:Tahoma,Arial,sans-serif}
+.auth-card{width:min(100%,440px);background:#fff;border:1px solid #e7eaf0;border-radius:22px;padding:23px 20px;box-shadow:0 16px 48px #18324d1c;text-align:right;color:#192534;margin:auto}
+.auth-logo{text-align:center;color:#172b43;font-weight:900;font-size:20px;letter-spacing:.5px;margin-bottom:8px}.auth-logo span{color:#f28a13;font-size:12px}
+.auth-avatar{width:68px;height:68px;border-radius:50%;margin:10px auto;background:#fff1df;border:2px solid #f2c48f;display:grid;place-items:center;font-size:30px;overflow:hidden}
+.auth-avatar img,.auth-photo-preview img{width:100%;height:100%;object-fit:cover}
+.auth-card h1{text-align:center;color:#12345b;font-size:23px;margin:8px 0}
+.auth-intro{text-align:center;color:#697586;font-size:13px;line-height:1.8;margin:0 0 16px}
+.auth-form label{display:block;font-size:13px;font-weight:700;color:#31445a;margin:12px 0}
+.auth-form input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d7dfe8;border-radius:11px;background:#fff;color:#192534;font:inherit;font-size:14px}
+.auth-form input:focus{outline:2px solid #f28a1340;border-color:#f28a13}
+.auth-photo-preview{height:78px;border:1px dashed #cbd5e1;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#8995a4;font-size:12px;overflow:hidden;margin-top:-4px}
+.auth-submit,.auth-secondary{width:100%;margin-top:14px;padding:13px;border-radius:11px;font:inherit;font-weight:800;cursor:pointer}
+.auth-submit{background:#f28a13;color:#fff;border:1px solid #e27e0c}
+.auth-secondary{margin-top:8px;background:#fff7ed;color:#80572f;border:1px solid #ead5bd}
+.auth-message{min-height:20px;color:#c0392b;font-size:12px;line-height:1.7;margin:8px 0 0;text-align:center}
+.auth-note{text-align:center;color:#8995a4;font-size:10px;margin:8px 0 0;line-height:1.7}
+@media(max-height:700px){.auth-gate{align-items:flex-start}.auth-card{margin:5px auto}}
+
+
+/* Requested registration screen refinements: site banner and language selector */
+.auth-card{padding:14px 18px 20px}
+.auth-banner{display:block;width:100%;height:auto;max-height:170px;object-fit:contain;border-radius:13px;margin:0 auto 10px}
+.auth-language{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:8px 0 13px;color:#31445a;font-size:13px;font-weight:700}
+.auth-language select{padding:8px 12px;border:1px solid #ead5bd;border-radius:9px;background:#fff1df;color:#80572f;font:inherit;min-width:105px}
+.auth-card h1{margin-top:5px}
+.auth-form label{direction:rtl;text-align:right}
+.auth-form label input[name="phone"]{direction:rtl;text-align:right;unicode-bidi:plaintext}
+.auth-form label input[name="phone"]::placeholder{text-align:right;direction:rtl}
+
+
+/* Registration-only additions: banner message, WhatsApp contact and password visibility */
+.auth-banner-wrap{position:relative;width:100%;margin:0 auto 7px}
+.auth-banner-wrap .auth-banner{margin:0;max-height:170px;width:100%;height:auto;display:block}
+.auth-banner-copy{position:absolute;left:5%;top:50%;transform:translateY(-50%);width:42%;text-align:center;color:#152d49;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.auth-banner-copy strong{font-size:clamp(15px,3.5vw,25px);font-weight:900;white-space:nowrap}
+.auth-banner-copy strong span{color:#e78a12}
+.auth-banner-copy small{font-size:clamp(9px,1.8vw,14px);font-weight:700;white-space:nowrap}
+.auth-contact-row{display:flex;justify-content:flex-end;align-items:center;margin:2px 0 10px}
+.auth-whatsapp{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#20c76a;color:#fff;box-shadow:0 3px 9px #0002;text-decoration:none}
+.auth-whatsapp svg{width:25px;height:25px;display:block}.auth-whatsapp img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.password-field{position:relative;display:flex;align-items:center;width:100%;margin-top:6px}
+.auth-form .password-field input{margin-top:0;padding-left:45px}
+.password-eye{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;display:grid;place-items:center;cursor:pointer;font-size:18px}
+.password-eye svg{width:21px;height:21px;display:block}.password-eye:focus{outline:2px solid #f28a1366}
+
+
+/* Contact caption and password-recovery support link */
+.auth-contact-row{flex-direction:column;align-items:flex-end;gap:3px}
+.auth-contact-caption{font-size:11px;font-weight:700;color:#16834a;text-align:center;min-width:42px}
+.auth-forgot{display:block;text-align:right;color:#1684d8;font-size:12px;text-decoration:none;margin:2px 0 8px}
+.auth-forgot:hover{text-decoration:underline}
+
+
+/* Registration tools: WhatsApp Business opposite the language selector */
+.auth-tools-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:2px 0 10px}
+.auth-tools-row .auth-contact-row{flex-direction:column;align-items:center;gap:3px;margin:0}
+.auth-tools-row .auth-language{margin:0;justify-content:flex-end}
+
+
+/* Requested refinements: live phone-length warning and larger banner lettering */
+.auth-banner-copy strong{font-size:clamp(19px,4.4vw,31px)}
+.auth-banner-copy small{font-size:clamp(11px,2.25vw,17px)}
+.phone-length-warning{display:block;margin:5px 2px 0;color:#c0392b;font-size:11px;font-weight:700;line-height:1.6;text-align:right}
+.phone-length-warning[hidden]{display:none}
+
+/* Keep the contact label beside the WhatsApp icon, toward the language selector */
+.auth-tools-row .auth-contact-row{flex-direction:row!important;align-items:center;justify-content:flex-start;gap:7px;margin:0}
+.auth-tools-row .auth-contact-caption{min-width:0;text-align:center;white-space:nowrap}
+.auth-tools-row{align-items:center}
+
+
+/* Added oil-change mileage summary card; isolated styles to preserve existing layout */
+.oil-mileage-card{background:#fff;border:1px solid #e3eaf1;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 3px 14px #193b5b0a;direction:rtl}
+.oil-mileage-heading{display:flex;align-items:center;gap:8px;color:var(--navy);font-size:15px;font-weight:800;margin-bottom:12px}
+.oil-mileage-heading span{font-size:22px}
+.oil-mileage-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oil-mileage-fields label{display:block;color:var(--muted);font-size:12px;font-weight:650}
+.oil-mileage-fields input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #d7dfe8;border-radius:10px;background:#fbfcfe;color:var(--navy);font:inherit;font-size:14px;direction:ltr;text-align:center}
+.oil-mileage-fields input:focus{outline:2px solid #f28a1340;border-color:#f28a13}
+.oil-mileage-remaining{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:11px;background:#fff5e8;color:#76512c;font-size:13px}
+.oil-mileage-remaining strong{font-size:17px;font-weight:900;color:#d77b0b;direction:ltr;font-variant-numeric:tabular-nums}
+.oil-mileage-remaining strong.due{color:#c0392b}
+[dir=ltr] .oil-mileage-card{direction:ltr}
+@media(max-width:360px){.oil-mileage-fields{grid-template-columns:1fr}}
+
+/* Service mileage checklist */
+.service-checklist{margin:12px 0 18px;padding:14px;border:1px solid #e3eaf1;border-radius:14px;background:#fbfcfe}.service-checklist h3{margin:0 0 12px;color:var(--navy);font-size:17px}.service-mileage-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.service-current-mileage-field{min-width:0}.service-current-mileage-field input{padding:6px 8px;font-size:13px;min-height:34px}.service-mileage-fields>.service-oil-status{align-self:end;justify-self:start;max-width:100%;min-height:34px;display:flex;align-items:center;justify-content:center;padding:5px 9px;font-size:10px;white-space:normal}.service-checklist label{display:block;color:var(--muted);font-size:12px;font-weight:650}.service-checklist input{width:100%;min-width:0;padding:9px;border:1px solid #d7dfe8;border-radius:9px;background:#fff;font:inherit;text-align:center;direction:ltr}.service-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.8fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e8edf2}.service-row:last-child{border-bottom:0}.service-row>span{font-size:13px;font-weight:650;color:var(--navy);line-height:1.5}.service-row label{font-size:11px}.service-row input{margin-top:4px}.service-save-note{font-size:11px;color:var(--muted);margin:10px 0 0}.service-checklist input:focus{outline:2px solid #f28a1340;border-color:var(--orange)}@media(max-width:380px){.service-mileage-fields{grid-template-columns:1fr}.service-row{grid-template-columns:minmax(0,1fr) minmax(105px,.8fr);gap:7px}}
+
+/* Compact expandable service reminders with individual detail pages */
+.service-checklist-home{margin-top:14px;padding-top:12px;border-top:1px solid #e8edf2}
+.service-checklist-head>strong{display:block;color:var(--navy);font-size:14px;margin-bottom:10px}
+.service-checklist-home .service-mileage-fields{margin-bottom:12px}.service-checklist-home .service-mileage-fields>.service-current-mileage-field{width:50%;justify-self:start;grid-column:1}
+.service-home-row{width:100%;display:flex;align-items:center;gap:10px;padding:11px 9px;border:1px solid #e5ebf1;border-radius:11px;background:#fff;text-align:start;color:var(--navy);font:inherit;cursor:pointer}
+.service-home-number{width:27px;height:27px;display:grid;place-items:center;flex:0 0 27px;border-radius:8px;background:#fff0df;color:#a75a08;font-weight:800;font-size:13px}
+.service-home-name{flex:1;font-size:13px;font-weight:750;line-height:1.5}
+.service-home-arrow{font-size:24px;color:var(--orange);line-height:1}
+.service-progress-track{height:9px;background:#edf1f5;border-radius:20px;overflow:hidden;margin:7px 2px 12px}
+.service-progress-fill{display:block;height:100%;border-radius:20px;transition:width .25s ease;background:#16a34a}
+.service-progress-fill.orange{background:#f59e0b}.service-progress-fill.red{background:#dc2626}
+.service-expand-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;border:1px solid #ead8c4;border-radius:10px;background:#fff7ed;color:#8a5725;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.service-expand-button span{font-size:19px;line-height:1}
+.service-detail-page{padding:4px 0 12px}
+.service-detail-page h3{color:var(--navy);margin:16px 0;font-size:17px}
+.service-back{padding:8px 12px;margin-bottom:8px}
+.service-detail-remaining{display:block;margin-top:14px;color:var(--muted);font-size:13px;font-weight:700}
+.service-detail-remaining input{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #d7dfe8;border-radius:10px;background:#fff;font:inherit;text-align:center;direction:ltr}
+.service-progress-caption{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:13px}
+.service-progress-caption strong{color:var(--navy);font-variant-numeric:tabular-nums}
+.service-progress-track.large{height:14px;margin:9px 0 14px}
+[dir=ltr] .service-home-row{ text-align:left }
+
+/* Service checklist layout matching the supplied compact reference */
+.service-card{padding:18px 0 24px;border-bottom:1px solid #e5e5e5}
+.service-card:last-child{border-bottom:0}
+.service-home-row{width:100%;display:flex;align-items:center;gap:7px;padding:5px 0;border:0;border-radius:0;background:transparent;text-align:right;color:var(--navy);font:inherit;cursor:pointer;direction:rtl}
+.service-home-number{flex:0 0 auto;color:var(--navy);font-size:14px;font-weight:800}
+.service-home-name{flex:1;text-align:right;font-size:14px;font-weight:750;line-height:1.5}
+.service-home-remaining{flex:0 0 auto;direction:ltr;text-align:left;font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap}
+.service-card .service-progress-track{height:16px;margin:12px 0 10px;background:#ededed;border-radius:20px;direction:ltr}
+.service-card .service-progress-fill{height:16px;border-radius:20px}
+.service-card .service-progress-fill.green{background:#159b50}
+.service-card .service-progress-fill.orange{background:#eab308}
+.service-card .service-progress-fill.red{background:#dc2626}
+.service-interval-label{text-align:right;color:var(--muted);font-size:11px;padding-top:2px}
+.service-interval-label strong{color:var(--navy);font-weight:750}
+.service-legend{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 2px 3px;font-size:11px;color:var(--muted)}
+.service-legend .green-dot{color:#159b50}.service-legend .yellow-dot{color:#eab308}.service-legend .red-dot{color:#dc2626}
+.service-expand-button{margin-top:10px}
+
+
+/* Progress bars start at the right edge and extend toward the left */
+.service-progress-track,
+.service-card .service-progress-track {
+  direction: rtl !important;
+  display: block;
+  text-align: right;
+}
+.service-progress-fill,
+.service-card .service-progress-fill {
+  display: block;
+  margin-right: 0 !important;
+  margin-left: auto !important;
+  float: none;
+  transform: none;
+}
+
+
+/* Date/time based notification manager */
+.notification-manager{padding:4px 0 16px}.notification-manager h3{font-size:16px;color:var(--navy);margin:8px 0 14px}.notification-form{display:grid;gap:11px;padding:13px;border:1px solid #e1e7ee;border-radius:13px;background:#f8fafc}.notification-form label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}.notification-form input,.notification-form textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d4dce6;border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:14px}.notification-form input[type="datetime-local"]{direction:ltr;text-align:left}.notification-form textarea{resize:vertical}.notification-permission{width:100%;margin-top:11px}.notification-help{font-size:11px;color:var(--muted);line-height:1.7}.scheduled-notice-list{display:grid;gap:8px;margin-top:14px}.scheduled-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px;border:1px solid #e5eaf0;border-radius:11px;background:#fff}.scheduled-notice-main{display:grid;gap:4px;min-width:0}.scheduled-notice-main strong{color:var(--navy);font-size:13px;overflow-wrap:anywhere}.scheduled-notice-main small,.scheduled-notice-main p{color:var(--muted);font-size:11px;margin:0}.notice-fired{font-size:11px;color:#b45309;font-weight:700}.notice-delete{border:0;border-radius:8px;padding:6px 9px;background:#fee2e2;color:#b91c1c;font:inherit;font-size:11px;cursor:pointer;flex:0 0 auto}.scheduled-notice-toast{position:fixed;z-index:9999;left:14px;right:14px;bottom:24px;display:grid;gap:6px;padding:15px 42px 15px 15px;border-radius:13px;background:#17324d;color:#fff;box-shadow:0 8px 30px #0004}.scheduled-notice-toast strong{font-size:14px}.scheduled-notice-toast span{font-size:12px;line-height:1.6}.scheduled-notice-toast button{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer}
+
+
+/* Header notification bell icon */
+.notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#fff;color:#000;cursor:pointer;flex:0 0 auto;box-shadow:0 1px 4px rgba(0,0,0,.10)}
+.notification-bell svg{width:23px;height:23px;fill:currentColor;display:block}
+.notification-badge{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#e11d48;display:none;border:1px solid #fff}
+
+
+/* Compact Persian (Solar Hijri) date and time picker */
+#jalaliPickerHost{position:relative;z-index:10050}
+.jalali-picker-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.48)}
+.jalali-picker{width:min(100%,360px);padding:17px;border-radius:20px;background:#fff;color:#172033;box-shadow:0 18px 55px #0003;direction:rtl}
+.jalali-picker-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.jalali-picker-header strong{font-size:16px}
+.jalali-picker-header button{width:36px;height:36px;border:0;border-radius:50%;background:#f1f4f7;color:#172033;font-size:25px;cursor:pointer}
+.jalali-weekdays,.jalali-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.jalali-weekdays{margin-bottom:7px;color:#7b8492;font-size:12px;font-weight:700}
+.jalali-weekdays span{padding:7px 0}
+.jalali-day,.jalali-empty{min-width:0;aspect-ratio:1;border:0;border-radius:11px;background:transparent;color:#263244;font:inherit;font-size:14px;cursor:pointer}
+.jalali-day:hover{background:#fff1df}
+.jalali-day.selected{background:#f28c18;color:#fff;font-weight:800}
+.jalali-time-label{display:grid;gap:7px;margin-top:15px;color:#606b7b;font-size:12px;font-weight:700}
+.jalali-time-label input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d9e0e8;border-radius:11px;background:#fff;color:#172033;font:inherit;font-size:16px;direction:ltr}
+.jalali-picker footer{display:flex;gap:9px;margin-top:15px}
+.jalali-picker footer button{flex:1;min-height:43px;border:0;border-radius:11px;font:inherit;font-weight:700;cursor:pointer}
+.jalali-cancel{background:#f0f2f5;color:#394454}
+.jalali-confirm{background:#f28c18;color:#fff}
+input[data-jalali-picker]{cursor:pointer;background-color:#fff}
+
+/* Oil-change countdown and one-week status beside the service checklist title */
+.service-heading-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-bottom:10px}
+.service-heading-row>strong{flex:1;min-width:0}
+.service-oil-status{display:inline-block;max-width:58%;padding:5px 9px;border-radius:9px;background:#e8f7ec;color:#16833a;font-size:11px;font-weight:800;text-align:center;line-height:1.5;direction:rtl}
+.service-oil-status.urgent{background:#ffebeb;color:#d32626}
+.service-oil-status.safe{background:#e8f7ec;color:#16833a}
+.oil-countdown-panel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:12px;border-radius:12px;background:#f0f7ff;border:1px solid #d7e8fa}
+.oil-countdown-panel span{font-weight:650;color:#23415f}
+.oil-countdown-panel strong{direction:ltr;font-variant-numeric:tabular-nums;color:#12345b;white-space:nowrap}
+@media(max-width:440px){.service-heading-row{align-items:flex-start}.service-oil-status{max-width:55%;font-size:10px}.oil-countdown-panel{align-items:flex-start;flex-direction:column}}
+
+/* Alternating yellow/green warning when less than seven days remain */
+.service-oil-status.blink-warning{animation:oil-warning-blink 1s steps(1,end) infinite}
+@keyframes oil-warning-blink{0%,49%{background:#fff2a8;color:#755500}50%,100%{background:#ffd6d6;color:#b42323}}
+@media(prefers-reduced-motion:reduce){.service-oil-status.blink-warning{animation:none;background:#fff2a8;color:#755500}}
+/* Final auth controls: keep the visibility eye on the physical left side. */
+.auth-form .password-field{direction:ltr}
+.auth-form .password-field input{direction:ltr;text-align:left}
+.auth-form .password-field .password-eye{left:7px;right:auto}
+
+
+/* BOST WORKSHOP - compact menu with colorful item icons
+   Scope: account dropdown only; all other interface styles remain unchanged. */
+.below-banner .menu-pop {
+  min-width: 190px;
+  padding: 7px;
+  gap: 2px;
+  border-radius: 16px;
+}
+.below-banner .menu-pop button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-align: right;
+}
+.below-banner .menu-pop button::before {
+  content: "";
+  display: inline-flex;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0,0,0,.10);
+}
+.below-banner .menu-pop button[data-action="install"]::before {
+  content: "⬇";
+  color: #fff;
+  background: #f28a13;
+}
+.below-banner .menu-pop button[data-action="home"]::before {
+  content: "⌂";
+  color: #fff;
+  background: #2696d2;
+}
+.below-banner .menu-pop button[data-action="services"]::before {
+  content: "🔧";
+  background: #e7f5e9;
+}
+.below-banner .menu-pop button[data-action="profile"]::before {
+  content: "👤";
+  background: #e9efff;
+}
+.below-banner .menu-pop button[data-action="register"]::before {
+  content: "🚘";
+  background: #fff0d9;
+}
+.below-banner .menu-pop button[data-action="logout"]::before {
+  content: "↪";
+  color: #fff;
+  background: #e65b55;
+}
+@media (max-width: 440px) {
+  .below-banner .menu-pop {
+    min-width: min(190px, 78vw);
+  }
+  .below-banner .menu-pop button {
+    min-height: 37px;
+    padding: 6px 9px;
+    gap: 9px;
+    font-size: 13px;
+  }
+  .below-banner .menu-pop button::before {
+    flex-basis: 27px;
+    width: 27px;
+    height: 27px;
+    font-size: 15px;
+  }
+}
+
+/* Signed-in customer greeting below the workshop address */
+.user-greeting{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:calc(100% - 32px);
+  max-width:760px;
+  margin:0 auto 12px;
+  padding:10px 14px;
+  border:1px solid #e8edf3;
+  border-radius:12px;
+  background:#fff;
+  color:var(--navy);
+  box-shadow:0 2px 8px #12345b0a;
+  font-size:clamp(12px,2.5vw,15px);
+  line-height:1.5;
+  font-weight:650;
+}
+.user-greeting-name{min-width:0;overflow-wrap:anywhere}
+.user-greeting-phone{direction:ltr;text-align:left;white-space:nowrap;font-weight:600;color:#52657a}
+@media(max-width:360px){
+  .user-greeting{padding:8px 10px;gap:7px;font-size:11px}
+}
+
+/* Breaking news ticker directly below the signed-in greeting */
+.breaking-news{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:calc(100% - 32px);
+  max-width:760px;
+  min-height:42px;
+  margin:0 auto 14px;
+  padding:7px 10px;
+  box-sizing:border-box;
+  overflow:hidden;
+  border:1px solid #f0dfc9;
+  border-radius:11px;
+  background:#fff8ef;
+  color:var(--navy);
+}
+.breaking-news-label{
+  flex:0 0 auto;
+  padding:5px 8px;
+  border-radius:7px;
+  background:#f28c18;
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.3;
+  white-space:nowrap;
+}
+.breaking-news-viewport{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  direction:ltr;
+}
+.breaking-news-text{
+  display:inline-flex;
+  direction:rtl;
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
+  width:max-content;
+  max-width:none;
+  white-space:nowrap;
+  font-size:clamp(12px,2.7vw,15px);
+  font-weight:700;
+  line-height:1.5;
+  animation:breaking-news-ltr linear infinite;
+  will-change:transform;
+}
+.breaking-news-text:not(.is-scrolling){animation:none}
+.bn-group{display:flex;flex:0 0 auto}
+.bn-item{display:inline-flex;direction:rtl;align-items:center;gap:8px;flex:0 0 auto}
+.bn-title{unicode-bidi:plaintext}
+.bn-item::after{content:"\25C6";margin:0 18px;color:#f28c18;font-size:10px}
+.bn-date{padding:2px 7px;border-radius:6px;background:#f28c18;color:#fff;font-size:11px;font-weight:800;direction:ltr}
+/* Headlines follow one another, moving left to right, and loop without a gap. */
+@keyframes breaking-news-ltr{
+  from{transform:translateX(-50%)}
+  to{transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .breaking-news-text{animation:none!important;transform:none;white-space:normal}
+  .bn-group+.bn-group{display:none}
+}
+
+
+/* Owner administration panel */
+.admin-panel{max-width:980px!important;margin:18px auto!important;padding:18px!important;border:1px solid #e5ebf2}
+.admin-panel .panel-head{align-items:center}
+.admin-subtitle{margin:3px 0 0;color:var(--muted);font-size:12px}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.admin-stats article{background:#f5f8fc;border:1px solid #e4eaf1;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px}
+.admin-stats article span{font-size:12px;color:var(--muted)}
+.admin-stats article strong{font-size:23px;color:var(--navy)}
+.admin-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;margin:8px 0 14px;border-bottom:1px solid #e8edf3}
+.admin-tabs button{white-space:nowrap;border:1px solid #dce4ed;background:#f7f9fc;color:var(--navy);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+.admin-tabs button.active{background:var(--navy);border-color:var(--navy);color:white}
+.admin-view h3{font-size:16px;color:var(--navy);margin:10px 0}
+.admin-view p{line-height:1.8}
+.admin-warning{background:#fff8e8;border:1px solid #f2dfb3;border-radius:10px;padding:11px;color:#76551b;font-size:13px}
+#adminSearch,#adminPermissionRole,.admin-role-form input{box-sizing:border-box;width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:10px;background:#fff;font:inherit;margin:5px 0 12px}
+.admin-user-row,.admin-role-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e9edf2;padding:12px 2px}
+.admin-user-info,.admin-role-row>div{min-width:0}
+.admin-user-info strong,.admin-role-row strong{display:block;color:var(--navy);font-size:14px}
+.admin-user-info small,.admin-role-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.admin-user-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.admin-user-controls select{max-width:190px;padding:9px;border:1px solid #d8e0e9;border-radius:9px;background:white;font:inherit}
+.admin-user-controls button,.admin-panel button.primary{padding:9px 13px;border-radius:9px;font:inherit;cursor:pointer}
+.admin-role-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-role-form input{margin:0}
+.admin-role-form input:nth-child(3){grid-column:1/-1}
+.admin-role-form button{grid-column:1/-1}
+.admin-role-status{font-size:12px;color:#16834a;background:#eaf7ef;border-radius:20px;padding:5px 9px}
+.admin-field-label{display:block;font-size:13px;font-weight:700;margin:10px 0 2px}
+.admin-permission-group{border:1px solid #e1e7ef;border-radius:10px;padding:10px;margin:10px 0}
+.admin-permission-group legend{font-weight:800;color:var(--navy);padding:0 6px}
+.admin-permission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 2px;font-size:13px;border-bottom:1px solid #f0f2f5}
+.admin-permission-item:last-child{border-bottom:0}
+.admin-permission-item input{margin-top:3px}
+.admin-message{min-height:20px;font-size:13px;margin:12px 0 0}
+.admin-message.is-error{color:#b42318}
+.admin-message.is-ok{color:#16834a}
+@media(max-width:600px){
+ .admin-panel{padding:12px!important}
+ .admin-stats{gap:6px}
+ .admin-stats article{padding:9px}
+ .admin-stats article strong{font-size:19px}
+ .admin-tabs button{font-size:12px;padding:8px 10px}
+ .admin-role-form{grid-template-columns:1fr}
+ .admin-role-form input:nth-child(3),.admin-role-form button{grid-column:auto}
+ .admin-user-controls{width:100%}
+ .admin-user-controls select{flex:1;max-width:none}
+}
+
+/* Notification bell panel */
+.bell-backdrop{position:fixed;inset:0;z-index:9998;background:#0006;display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 14px}
+.bell-panel{width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#fff;border-radius:14px;padding:14px;box-shadow:0 10px 36px #0004}
+.bell-panel header{display:flex;justify-content:space-between;align-items:center}.bell-panel h3{margin:0;font-size:16px;color:var(--navy)}
+.bell-panel h4{margin:14px 0 6px;font-size:12px;color:var(--muted)}
+.bell-close{border:0;background:transparent;font-size:24px;cursor:pointer;color:var(--navy)}
+.bell-item{display:grid;gap:3px;padding:10px;margin-bottom:6px;border:1px solid #e5eaf0;border-radius:10px;text-decoration:none;color:var(--navy);background:#fff}
+.bell-item-link{color:inherit;text-decoration:none}.bell-item-link:focus-visible{text-decoration:underline}.bell-item strong{font-size:13px;overflow-wrap:anywhere}.bell-item small{font-size:11px;color:var(--muted)}
+.bell-new{border-color:#f28a13;background:#fff7ed}
+.bell-panel footer{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px}
+.bell-panel footer a{color:#f28a13;font-weight:700;text-decoration:none}.bell-manage{border:0;background:transparent;color:var(--navy);font:inherit;font-size:13px;cursor:pointer}
+
+/* Bell the same size as the social icons */
+.notification-bell{width:32px!important;height:32px!important;flex:0 0 32px!important}
+.notification-bell svg{width:18px!important;height:18px!important}
+.notification-badge{top:1px!important;right:1px!important;width:7px!important;height:7px!important}
+/* Menu icons for news and admin */
+.below-banner .menu-pop button[data-action="posts"]::before{content:"📰";background:#ffe9ec}
+.below-banner .menu-pop button[data-action="admin"]::before{content:"⚙️";background:#e8edf5}
+/* Several cars */
+.vehicle-summary>div:nth-child(2){flex:1;min-width:0}
+.vehicle-select{display:block;margin-top:6px;max-width:100%;padding:6px 8px;border:1px solid #d4dce6;border-radius:9px;font:inherit;font-size:13px;color:var(--navy);background:#fff}
+#vehicleSelect[hidden],#vehicleDelete[hidden]{display:none!important}
+
+.bell-body{font-size:12px;line-height:1.7;color:#334;white-space:pre-line;overflow-wrap:anywhere}
+.bell-panel footer{justify-content:flex-end}
+.admin-notify-link{white-space:nowrap;border:1px solid #f28a13;background:#fff7ed;color:#12345b;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;text-decoration:none}
+
+.notification-badge{top:-4px!important;right:-4px!important;width:auto!important;height:auto!important;min-width:17px;box-sizing:border-box;padding:1px 4px;border-radius:9px!important;background:#e11d48!important;color:#fff;font-size:10px;font-weight:700;line-height:14px;align-items:center;justify-content:center;border:1.5px solid #fff!important}
+
+/* Date / weekday / clock: each in its own color */
+#todayDate{color:#e11d48;font-weight:800}
+#todayWeekday{color:#0d9488;font-weight:800}
+#todayTime{color:#2563eb;font-weight:800}
+
+/* Date row: three clearly different colors (date / weekday / clock) */
+.date-time #todayDate,.date-time #todayWeekday,.date-time .clock{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800!important}
+.date-time #todayDate{color:#fff!important;background:#e11d48!important}
+.date-time #todayWeekday{color:#fff!important;background:#0d9488!important}
+.date-time .clock,.date-time #todayTime{color:#fff!important;background:#2563eb!important}
+
+/* Light-blue dates in breaking news and posts */
+.bn-date{background:#dbeafe!important;color:#12345b!important}
+.post-meta{display:inline-block;padding:3px 9px;border-radius:7px;background:#dbeafe;color:#12345b!important;font-weight:700}
+
+/* Date / weekday / clock: no colored background, colored text only */
+.date-time #todayDate,.date-time #todayWeekday,.date-time .clock,.date-time #todayTime{background:none!important;padding:0!important;border-radius:0!important}
+.date-time #todayDate{color:#e11d48!important}
+.date-time #todayWeekday{color:#0d9488!important}
+.date-time .clock,.date-time #todayTime{color:#2563eb!important}
+
+/* Date / weekday / clock row under the history line: no box background, same color as the line above */
+.banner-info{background:none!important;border:0!important;box-shadow:none!important}
+.date-time #todayDate,.date-time #todayWeekday,.date-time .clock,.date-time #todayTime{color:var(--navy)!important;background:none!important}
+
+/* History field styled like the breaking-news bar: cream background, orange text */
+.banner-info{background:#fff8ef!important;border:1px solid #f0dfc9!important;border-radius:11px!important;box-shadow:none!important}
+.banner-info p,.banner-info .date-time,.date-time #todayDate,.date-time #todayWeekday,.date-time .clock,.date-time #todayTime{color:#f28c18!important;background:none!important}
+
+/* History field text: black; clock orange; weekday and date bold navy */
+.banner-info p{color:#000!important}
+.date-time .clock,.date-time #todayTime{color:#f28c18!important}
+.date-time #todayDate,.date-time #todayWeekday{color:#12345b!important;font-weight:800!important}
+
+
+/* Security UI: keep owner-only menu item hidden even when generic button styles apply. */
+.menu-pop button[data-action="admin"][hidden]{display:none!important;visibility:hidden!important;}
+
+
+/* Full-page standalone feature view: replace the home screen, do not overlay it. */
+body.feature-page { min-height:100vh; }
+body.feature-page > .topbar,
+body.feature-page > footer { display:none !important; }
+body.feature-page > main { max-width:760px; width:100%; min-height:100vh; margin:0 auto; padding:12px 16px 28px; }
+body.feature-page > main > :not(#panel) { display:none !important; }
+body.feature-page > main > #panel { display:block !important; visibility:visible !important; opacity:1 !important; margin:0; min-height:calc(100vh - 40px); border-radius:0; box-shadow:none; }
+body.feature-page #panel .panel-head { position:sticky; top:0; z-index:5; background:var(--card,#fff); padding:10px 0; }
+body.feature-page #panel .panel-head .close { min-width:40px; min-height:40px; }
+
+
+/* Mablin history form and newest-first entries */
+.oil-log{padding:5px 0 16px;direction:rtl}.oil-log-date-row,.oil-log-entry-row{display:grid;gap:9px;align-items:end;margin-bottom:12px}.oil-log-date-row{grid-template-columns:1fr 1fr}.oil-log-entry-row{grid-template-columns:repeat(3,minmax(0,1fr))}.oil-log label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px;font-weight:700}.oil-log input{width:100%;min-width:0;box-sizing:border-box;padding:10px 8px;border:1px solid #d7dfe8;border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:14px;text-align:center;direction:ltr}.oil-log input:focus{outline:2px solid #f28a1340;border-color:var(--orange)}.oil-log input[readonly]{background:#eef6ff;border-color:#93c5fd;font-weight:800}.oil-log-save{display:block;width:100%;min-height:46px;white-space:nowrap;padding:10px 14px;margin:2px 0 12px;background:#16a34a!important;border-color:#16a34a!important}.oil-log h3{margin:20px 0 10px;color:var(--navy);font-size:15px}.oil-log-list{display:grid;gap:9px}.oil-log-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid #e3eaf1;border-radius:11px;background:#fff}.oil-log-info{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px}.oil-log-info strong{color:var(--navy);font-size:13px}.oil-log-info b{color:var(--navy);direction:ltr;unicode-bidi:isolate}.oil-log-delete{flex:0 0 auto;padding:7px 10px;border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.oil-log-empty{font-size:13px}
+[dir=ltr] .oil-log{direction:ltr}
+@media(max-width:420px){.oil-log-entry-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.oil-log-entry-row label{font-size:10px}.oil-log-entry-row input{padding:9px 4px;font-size:12px}}
+
+/* Improved spacing and compact current-mileage field in the home service checklist */
+.service-checklist-home .service-mileage-fields{
+  grid-template-columns:minmax(0, 42%) minmax(0, 1fr);
+  column-gap:16px;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields>.service-current-mileage-field{
+  width:100%;
+  min-width:0;
+  grid-column:1;
+}
+.service-checklist-home .service-mileage-fields>.service-oil-status{
+  grid-column:2;
+  min-width:0;
+}
+@media(max-width:380px){
+  .service-checklist-home .service-mileage-fields{
+    grid-template-columns:minmax(0, 42%) minmax(0, 1fr);
+    column-gap:12px;
+  }
+}
+
+
+/* Keep the current mileage field wide enough for nine digits and place the oil-date status on the left. */
+.service-checklist-home .service-mileage-fields{
+  direction:rtl;
+  grid-template-columns:minmax(150px, 42%) minmax(0, 1fr);
+  column-gap:20px;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields>.service-current-mileage-field{
+  grid-column:1;
+  width:100%;
+  min-width:0;
+}
+.service-checklist-home .service-current-mileage-field input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:6px 5px;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.2px;
+  direction:ltr;
+  text-align:center;
+}
+.service-checklist-home .service-mileage-fields>.service-oil-status{
+  grid-column:2;
+  justify-self:end;
+  min-width:0;
+  max-width:100%;
+}
+@media(max-width:380px){
+  .service-checklist-home .service-mileage-fields{
+    grid-template-columns:minmax(140px, 45%) minmax(0, 1fr);
+    column-gap:12px;
+  }
+}
+
+/* Dynamic services catalog */
+.public-services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.public-service-card{overflow:hidden;border:1px solid #e6ebf1;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(18,52,91,.06)}
+.public-service-card img{display:block;width:100%;height:170px;object-fit:cover;background:#f3f5f8}
+.public-service-card>div{padding:14px}
+.public-service-card h3{margin:0 0 8px;color:var(--navy);font-size:16px}
+.public-service-card p{margin:0;line-height:1.8;color:#586579;white-space:pre-wrap}
+.admin-service-row{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.admin-service-row>img{width:76px;height:64px;object-fit:cover;border-radius:9px}
+.admin-service-info{display:grid;gap:5px;min-width:0;flex:1}
+.admin-service-info small{color:#687589;overflow-wrap:anywhere}
+.admin-service-actions{display:flex;gap:6px;flex-wrap:wrap}
+.admin-service-actions button,#serviceFormReset{border:1px solid #d8e0e9;border-radius:9px;padding:8px 11px;background:#f7f9fc;color:var(--navy);font:inherit;cursor:pointer}
+#serviceAdminForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+#serviceAdminForm textarea{min-height:82px;resize:vertical}
+#serviceAdminForm input,#serviceAdminForm textarea{max-width:100%;min-width:0}
+#serviceAdminForm label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#serviceAdminForm button{align-self:center}
+@media(max-width:560px){#serviceAdminForm{grid-template-columns:1fr}.admin-service-row{align-items:flex-start;flex-wrap:wrap}.admin-service-actions{width:100%}}
+
+
+/* PWA install and push permission prompts */
+.pwa-prompt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 16px;border:1px solid #f0c58d;border-radius:14px;background:#fff8ed;color:#263238}
+.pwa-prompt[hidden]{display:none!important}.pwa-prompt p{margin:5px 0 0;font-size:.9rem;color:#59636b}.pwa-prompt button{flex-shrink:0;white-space:nowrap}
+@media(max-width:600px){.pwa-prompt:not([hidden]){align-items:stretch;flex-direction:column}.pwa-prompt button{width:100%}}
+
+
+/* Two compact mileage fields on the home service checklist */
+.service-checklist-home .service-mileage-fields{
+  direction:rtl;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields>label{
+  display:grid;
+  gap:6px;
+  min-width:0;
+  width:100%;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+}
+.service-checklist-home .service-mileage-fields input{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:6px 4px;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+  direction:ltr;
+  text-align:center;
+}
+.service-checklist-home .service-remaining-mileage-field input{
+  color:#dc2626;
+  border:1px solid #fca5a5;
+  background:#fff5f5;
+  font-weight:900;
+}
+.service-checklist-home .service-remaining-mileage-field input.mileage-blink-red{
+  animation:mileageBlinkRed 1s steps(2,start) infinite;
+}
+@keyframes mileageBlinkRed{
+  0%,49%{color:#dc2626;background:#fff1f2;border-color:#ef4444;}
+  50%,100%{color:#fff;background:#dc2626;border-color:#dc2626;}
+}
+@media(prefers-reduced-motion:reduce){.service-checklist-home .service-remaining-mileage-field input.mileage-blink-red{animation:none;color:#dc2626;background:#fff1f2;}}
+
+
+/* Mileage fields: equal-width current and remaining values */
+.service-checklist-home .service-mileage-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  direction:rtl;
+  align-items:end;
+}
+.service-checklist-home .service-mileage-fields > label{
+  display:block;
+  width:100%;
+  min-width:0;
+  grid-column:auto;
+}
+.service-checklist-home .service-mileage-fields > label input{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:8px 6px;
+  font-size:16px;
+}
+.service-checklist-home .service-mileage-fields > .service-future-mileage-field{
+  grid-column:1 / -1;
+  width:100%;
+}
+.service-checklist-home .service-mileage-fields > .service-future-mileage-field input{
+  color:var(--navy);
+  background:#f4f8fc;
+  border:1px solid #d7e1eb;
+  font-weight:900;
+}
+.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input{
+  color:#168b50;
+  border:1px solid #a7dfbf;
+  background:#effaf3;
+  font-weight:900;
+}
+.service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
+  color:#dc2626;
+  border-color:#fca5a5;
+  background:#fff5f5;
+  animation:mileageBlinkRed 1s steps(2,start) infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .service-checklist-home .service-mileage-fields > .service-remaining-mileage-field input.mileage-blink-red{
+    animation:none;
+    color:#dc2626;
+    background:#fff1f2;
+  }
+}
+@media(max-width:420px){
+  .service-checklist-home .service-mileage-fields{gap:6px;}
+  .service-checklist-home .service-mileage-fields > label{font-size:10px;}
+  .service-checklist-home .service-mileage-fields > label input{font-size:14px;}
+}
+/* Keep the current and remaining mileage fields balanced beneath the read-only future mileage. */
+.service-checklist-home .service-mileage-fields > .service-current-mileage-field{
+  width:100%;
+  justify-self:stretch;
+  grid-column:auto;
+}
+
+
+/* Future mileage is a visible, read-only full-width field above current and remaining mileage. */
+#serviceChecklistHome .service-mileage-fields{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  direction:rtl;
+  align-items:end;
+  gap:10px;
+}
+#serviceChecklistHome .service-mileage-fields > .service-future-mileage-field{
+  display:grid !important;
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-width:0;
+}
+#serviceChecklistHome .service-mileage-fields > .service-current-mileage-field,
+#serviceChecklistHome .service-mileage-fields > .service-remaining-mileage-field{
+  display:grid !important;
+  grid-column:auto !important;
+  width:100% !important;
+  min-width:0;
+}
+#serviceChecklistHome .service-future-mileage-field input{
+  width:100%;box-sizing:border-box;background:#f4f8fc;color:var(--navy);
+  border:1px solid #b8cde0;font-weight:900;text-align:center;direction:ltr;
+}
+@media(max-width:420px){#serviceChecklistHome .service-mileage-fields{gap:6px}}
+
+/* Vehicle expense tracker */
+.expenses-feature{position:relative;padding-left:112px}.feature-expense-total{position:absolute;left:12px;top:14px;color:#d92323;font-size:clamp(12px,3vw,16px);font-weight:900;direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.expense-form{display:grid;gap:10px;margin:14px 0 22px}.expense-form label{display:block;font-weight:700;color:var(--navy);margin:0}.expense-form input,.expense-form textarea{display:block;width:100%;margin:6px 0 0;padding:12px;border:1px solid #d7dfe8;border-radius:11px;background:#fff;font:inherit;color:var(--ink)}.expense-form input[readonly]{background:#fff2f2;border-color:#f2b7b7;color:#c82020;font-weight:900;text-align:center;font-size:19px}.expense-date-time{display:grid;grid-template-columns:1fr 1fr;gap:10px}.expense-description-label textarea{min-height:112px;resize:vertical}.expense-submit{width:100%;margin-top:4px}.expense-cancel{width:100%}.expense-history-title{margin:22px 0 12px;color:var(--navy)}.expense-record-list{display:grid;gap:10px}.expense-record{border:1px solid #e1e7ed;border-radius:13px;padding:13px;background:#fff}.expense-record-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.expense-record p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:var(--ink)}.expense-record-amount{display:block;color:#d92323;font-size:18px;margin:6px 0}.expense-record-actions{display:flex;gap:8px;margin-top:10px}.expense-record-actions button{flex:1;cursor:pointer;font:inherit;border-radius:9px;padding:8px 12px}.expense-delete{background:#fff0f0;border:1px solid #f4caca;color:#c62828;font-weight:700}@media(max-width:380px){.expenses-feature{padding-left:92px}.feature-expense-total{font-size:11px;left:8px}}
+
+/* Expense home tile: keep title and subtitle on single lines */
+.expenses-feature b,
+.expenses-feature small {
+  display: block;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+.expenses-feature b {
+  font-size: clamp(13px, 3.5vw, 17px);
+  line-height: 1.35;
+}
+.expenses-feature small {
+  font-size: clamp(11px, 3vw, 14px);
+  line-height: 1.4;
+}
+
+/* Expense history date-range filter */
+.expense-filter-box{display:grid;gap:10px;margin:0 0 14px;padding:12px;border:1px solid #e1e7ed;border-radius:13px;background:#fff}
+.expense-filter-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.expense-filter-dates label{display:block;color:var(--navy);font-weight:700;font-size:14px}
+.expense-filter-dates input{display:block;width:100%;min-width:0;margin-top:6px;padding:10px 8px;border:1px solid #d7dfe8;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+.expense-filter-total{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#fff2f2;color:var(--navy);font-weight:700}
+.expense-filter-total strong{color:#c82020;font-size:18px;white-space:nowrap}
+.expense-filter-message{color:#c62828;font-size:12px}
+.expense-filter-error{padding:12px;color:#c62828;background:#fff2f2;border-radius:10px}
+@media(max-width:380px){.expense-filter-dates{gap:7px}.expense-filter-dates input{font-size:12px;padding:9px 5px}.expense-filter-total{align-items:flex-start;flex-direction:column}.expense-filter-total strong{font-size:17px}}
+
+/* GPS location dashboard tile */
+.gps-feature{cursor:pointer;text-decoration:none}
+.gps-feature.gps-found{border-color:#b9dfc8;background:#fbfffc}
+.gps-feature.gps-found span{filter:drop-shadow(0 1px 2px #0002)}
+
+/* GPS result, clipboard and WhatsApp actions */
+.gps-location-result{grid-column:1/-1;margin:10px 0;padding:14px;border:1px solid #d8e2ec;border-radius:14px;background:var(--card,#fff);display:grid;gap:10px;direction:inherit}
+.gps-location-result[hidden]{display:none}
+.gps-location-coords{font-weight:700;overflow-wrap:anywhere;direction:ltr;text-align:center}
+.gps-map-link{display:block;text-align:center;color:#1674c8;text-decoration:underline}
+.gps-location-actions{display:flex;flex-wrap:wrap;gap:9px}
+.gps-location-actions button,.gps-location-actions a{flex:1 1 180px;min-height:44px;border:0;border-radius:10px;padding:10px;text-align:center;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
+.gps-copy-btn{background:#edf2f7;color:#243447}
+.gps-whatsapp-btn{background:#168b52;color:#fff}
+
+
+/* GPS dedicated location and WhatsApp screen */
+.gps-feature-icons{display:flex;align-items:center;gap:7px;font-size:25px!important}
+.gps-feature-icons img{width:27px;height:27px;object-fit:contain;border-radius:6px}
+.gps-screen{position:fixed;inset:0;z-index:10000;background:var(--bg,#f5f7fa);padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;display:flex;align-items:flex-start;justify-content:center}
+.gps-screen[hidden]{display:none!important}
+body.gps-screen-open{overflow:hidden}
+.gps-screen-card{width:min(620px,100%);margin:0 auto;background:#fff;border:1px solid #e0e7ef;border-radius:18px;padding:18px;box-shadow:0 8px 28px #193b5b12;display:flex;flex-direction:column;gap:14px}
+.gps-screen-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gps-screen-title{font-size:clamp(19px,5vw,25px);color:var(--navy);margin:0}
+.gps-screen-intro{color:var(--muted);margin:7px 0 0;line-height:1.7}
+.gps-screen-close{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:#eef2f6;color:#25364a;font-size:28px;cursor:pointer}
+.gps-detect-btn,.gps-screen-copy,.gps-screen-wa,.gps-screen-back{width:100%;min-height:52px;border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:750;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.gps-detect-btn{background:var(--orange);color:#fff}
+.gps-detect-btn:disabled{opacity:.65;cursor:wait}
+.gps-screen-status{color:#b45309;text-align:center;min-height:1px;line-height:1.6}
+.gps-screen-enable{width:100%;min-height:48px;border:0;border-radius:11px;padding:11px 14px;background:#fff0d8;color:#8a4b00;font:inherit;font-weight:750;cursor:pointer}
+.gps-screen-enable[hidden]{display:none!important}
+.gps-screen-result{display:grid;gap:12px;border:1px solid #dce5ed;border-radius:14px;padding:14px;background:#fbfdff}
+.gps-screen-result[hidden]{display:none!important}
+.gps-screen-coords{direction:ltr;text-align:center;overflow-wrap:anywhere;color:#192534;font-size:17px}
+.gps-screen-map{color:#1674b8;text-align:center;text-decoration:underline;padding:5px}
+.gps-screen-copy{background:#edf2f7;color:#25364a}
+.gps-screen-wa{background:#168b52;color:#fff}
+.gps-screen-back{background:#fff;border:1px solid #d6dee8;color:var(--navy)}
+@media(max-width:440px){.gps-screen{padding-inline:10px}.gps-screen-card{padding:15px;border-radius:15px}}
+
+
+/* Compact GPS / WhatsApp home tile: WhatsApp icon on the left */
+.gps-feature{position:relative;min-width:0;min-height:108px;padding:11px 12px;gap:3px;justify-content:flex-start}
+.gps-feature .gps-feature-icons{width:100%;min-height:27px;display:flex;align-items:center;justify-content:flex-start;direction:rtl;font-size:21px!important}
+.gps-feature .gps-pin-icon{font-size:21px;line-height:1}
+.gps-feature .gps-whatsapp-icon{position:absolute;left:12px;top:12px;width:25px;height:25px;object-fit:contain;border-radius:6px}
+.gps-feature b{font-size:clamp(12px,3.1vw,14px);line-height:1.35;overflow-wrap:anywhere}
+.gps-feature small{font-size:clamp(10px,2.55vw,11px);line-height:1.35}
+@media(max-width:380px){.gps-feature{padding:9px 10px;min-height:102px}.gps-feature .gps-whatsapp-icon{left:10px;top:10px;width:23px;height:23px}.gps-feature b{font-size:12px}.gps-feature small{font-size:10px}}
+
+/* Minimal GPS result screen: location + WhatsApp only */
+.gps-minimal-card .gps-screen-head{align-items:center}
+.gps-minimal-card .gps-screen-title{margin:0}
+.gps-minimal-card .gps-screen-result{gap:14px}
+.gps-minimal-card .gps-screen-map,.gps-minimal-card .gps-screen-wa{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:11px;padding:10px 14px;text-decoration:none;font-weight:750}
+.gps-minimal-card .gps-screen-map{background:#edf4fb;color:#1769a6}
+.gps-minimal-card .gps-screen-wa{background:#168b52;color:#fff}
+
+/* Complaint registration page */
+.complaints-page{max-width:680px;margin:8px auto 24px}
+.complaints-title{display:flex;align-items:center;gap:11px;padding:12px 14px;margin:4px 0 16px;background:#fff8ef;border:1px solid #f7dfc2;border-radius:14px}
+.complaints-title-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#fff0dc;font-size:25px}
+.complaints-title h3{margin:0;color:var(--navy);font-size:21px;font-weight:800}
+ .complaint-form{position:relative;overflow:hidden;padding:20px;background:linear-gradient(155deg,#fff 0%,#f5f8fd 100%);border:1px solid #e1e8f0;border-radius:20px;box-shadow:0 10px 28px rgba(18,52,91,.07)}
+.complaint-form:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#f28a13,#ffc36e)}
+.complaint-form-intro{display:flex;align-items:center;gap:12px;padding:2px 2px 18px;margin-bottom:16px;border-bottom:1px solid #e8edf3;color:var(--navy)}
+.complaint-form-intro>span{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff0d9;font-size:23px}
+.complaint-form-intro strong{display:block;font-size:17px}
+.complaint-form-intro small{display:block;margin-top:4px;color:#7b8795;font-weight:400;line-height:1.6}
+.complaint-form .complaint-field{display:block;margin:0 0 18px;color:var(--navy);font-weight:700}
+.complaint-field-label{display:block;margin-bottom:8px;font-size:15px}
+.complaint-form .complaint-field input,.complaint-form .complaint-field textarea{display:block;width:100%;box-sizing:border-box;margin:0!important;padding:14px 16px;background:#fff;border:1px solid #dce4ed;border-radius:13px;line-height:1.8;font-size:15px;color:#1d2e43;box-shadow:inset 0 1px 2px rgba(20,45,70,.025);transition:border-color .2s,box-shadow .2s}
+.complaint-form .complaint-field input{min-height:54px}
+.complaint-form .complaint-field textarea{min-height:170px;resize:vertical;white-space:pre-wrap}
+.complaint-form .complaint-field input:focus,.complaint-form .complaint-field textarea:focus{outline:none;border-color:#f28a13;box-shadow:0 0 0 3px rgba(242,138,19,.13)}
+.complaint-field-hint{display:block;margin-top:7px;color:#8a96a4;font-size:12px;font-weight:400}
+.complaint-submit{width:100%;min-height:54px;margin-top:3px;border-radius:13px;font-size:16px;font-weight:700;box-shadow:0 5px 12px rgba(242,138,19,.18)}
+.complaint-cancel{width:100%;margin-top:9px;border-radius:12px}
+.complaint-list-title{margin:22px 0 12px;color:var(--navy);font-size:17px}
+.complaint-item{padding:14px;margin:10px 0;background:#fff;border:1px solid #e5ebf2;border-radius:13px;box-shadow:0 2px 8px #193b5b08}
+.complaint-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.complaint-item-head strong{color:var(--navy);overflow-wrap:anywhere}
+.complaint-status{padding:4px 9px;border-radius:20px;background:#fff3df;color:#95600c;font-size:12px;white-space:nowrap}
+.complaint-status.is-sent{background:#e8f6ed;color:#237443}
+.complaint-item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#596678;line-height:1.8;margin:10px 0}
+.complaint-actions{display:flex;flex-wrap:wrap;gap:8px}
+.complaint-actions button{padding:8px 12px;font-size:13px}
+.complaint-delete{color:#a33232;border-color:#efcaca}
+.complaint-empty{padding:16px;text-align:center;color:var(--muted);background:#f7f9fc;border-radius:12px}
+[dir="ltr"] .complaints-title{flex-direction:row}
+@media(max-width:440px){.complaints-title h3{font-size:19px}.complaint-actions button{flex:1 1 auto}}
+/* Keep language selection available on standalone feature pages. */
+body.feature-page > main > .below-banner{display:flex!important;justify-content:flex-end;margin:0 0 10px}
+body.feature-page > main > .below-banner .social-links,
+body.feature-page > main > .below-banner .account-menu{display:none!important}
+body.feature-page > main > .below-banner .lang{display:flex!important}
+
+/* Admin complaints management */
+.admin-complaint-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;margin:14px 0}
+.admin-complaint-filters label{display:grid;gap:6px;font-weight:700;color:var(--navy)}
+.admin-complaint-filters input,.admin-complaint-filters select{width:100%;min-width:0}
+.admin-complaint-item{padding:15px;margin:12px 0;border:1px solid #e3e9f0;border-radius:13px;background:#fff}
+.admin-complaint-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-complaint-head strong{color:var(--navy);overflow-wrap:anywhere}
+.admin-complaint-item p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;color:#596678}
+.admin-complaint-item small{display:block;color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
+.admin-complaint-item button{margin-top:6px}
+
+.admin-complaint-user{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0;padding:12px;background:#f5f8fc;border:1px solid #e7edf4;border-radius:13px}
+.admin-complaint-user>div{display:flex;align-items:center;gap:9px;min-width:0}
+.admin-complaint-user-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#fff0dc;font-size:17px}
+.admin-complaint-user small{display:block!important;margin:0 0 3px!important;font-size:11px}
+.admin-complaint-user strong{display:block;color:#183b60;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:440px){.admin-complaint-user{grid-template-columns:1fr}}
+
+/* Elegant in-app complaint confirmation instead of the browser alert */
+.complaint-notice-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(13,25,40,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:complaintNoticeFade .18s ease-out}
+.complaint-notice-card{width:min(100%,390px);padding:27px 24px 22px;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(160deg,#fff 0%,#f7f9fc 100%);box-shadow:0 22px 70px rgba(8,28,50,.25);text-align:center;animation:complaintNoticeRise .22s cubic-bezier(.2,.8,.2,1)}
+.complaint-notice-mark{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 15px;border-radius:22px;font-size:35px;font-weight:800}
+.complaint-notice-mark.is-success{color:#16834a;background:linear-gradient(145deg,#e8f8ef,#d4f2e1);box-shadow:inset 0 0 0 1px #c8ead6}
+.complaint-notice-mark.is-error{color:#b44735;background:linear-gradient(145deg,#fff0eb,#ffe1d8);box-shadow:inset 0 0 0 1px #f6d4c9}
+.complaint-notice-card h3{margin:0 0 10px;color:#173b60;font-size:21px;font-weight:800}
+.complaint-notice-message{margin:0 auto 23px;max-width:310px;color:#657184;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+.complaint-notice-ok{width:100%;min-height:49px;border:0;border-radius:14px;background:linear-gradient(100deg,#f28a13,#f6a33c);color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 7px 17px rgba(242,138,19,.22);cursor:pointer;transition:transform .15s,filter .15s}
+.complaint-notice-ok:active{transform:scale(.985);filter:brightness(.97)}
+.complaint-notice-backdrop.is-closing{opacity:0;transition:opacity .16s ease}
+@keyframes complaintNoticeFade{from{opacity:0}to{opacity:1}}
+@keyframes complaintNoticeRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.complaint-notice-backdrop,.complaint-notice-card{animation:none}}
+
+
+/* Customer count card under the social links */
+.customer-count-card{
+  width:min(100%,560px);min-height:52px;margin:0 auto 14px;padding:8px 12px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  direction:rtl;background:#fff8ed;border:1px solid #f5dfc3;border-radius:15px;
+  box-shadow:0 3px 10px #172b430b;color:#173451;font-family:Tahoma,Arial,sans-serif;
+}
+.customer-count-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f28a13;display:grid;place-items:center}
+.customer-count-icon svg{width:22px;height:22px;fill:#fff}
+.customer-count-label{font-size:13px;font-weight:700}
+.customer-count-value{min-width:42px;padding:4px 9px;border-radius:9px;background:#f28a13;color:#fff;text-align:center;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:440px){.customer-count-card{min-height:46px;margin:0 auto 11px;padding:6px 10px}.customer-count-label{font-size:12px}.customer-count-value{font-size:16px}}
+
+/* App-wide Solar Hijri calendar inputs and picker */
+.sh-date-wrap{display:block;width:100%;min-width:0}
+.sh-date-display{box-sizing:border-box;width:100%;min-height:42px;padding:10px 12px;border:1px solid #d7dfe8;border-radius:10px;background:#fff;color:var(--ink,#172033);font:inherit;cursor:pointer;direction:rtl;text-align:right}
+.sh-date-display:disabled{opacity:.55;cursor:not-allowed}
+#shCalendarHost{position:relative;z-index:12000}
+.sh-backdrop{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px;background:#0f172a80}
+.sh-dialog{width:min(100%,390px);padding:20px;border-radius:24px;background:#fff;color:#172033;box-shadow:0 18px 55px #0004;direction:rtl}
+.sh-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sh-dialog header strong{font-size:18px}
+.sh-dialog header button{width:42px;height:42px;border:0;border-radius:50%;background:#f1f4f7;color:#172033;font-size:28px;cursor:pointer}
+.sh-week,.sh-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.sh-week{margin-bottom:9px;color:#7b8492;font-size:13px;font-weight:700}.sh-week span{padding:8px 0}
+.sh-day,.sh-empty{min-width:0;aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:#263244;font:inherit;font-size:15px;cursor:pointer}
+.sh-day.is-selected{background:#f28c18;color:#fff;font-weight:800}.sh-day:active{background:#ffedd5}
+.sh-dialog footer{display:flex;gap:10px;margin-top:20px}.sh-dialog footer button{flex:1;min-height:46px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}.sh-cancel{background:#f0f2f5;color:#394454}.sh-confirm{background:#f28c18;color:#fff}
+
+.sh-date-storage{display:none!important}
+
+
+/* Independent workshop admin module launcher */
+.admin-modules-home{margin:18px 0 10px}
+.admin-modules-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.admin-module-card{min-width:0;min-height:112px;padding:12px 7px;border:1px solid #dfe7ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f3f7fc);color:#173b60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(20,48,78,.045);transition:transform .15s,border-color .15s,box-shadow .15s}
+.admin-module-card:active{transform:scale(.97)}
+.admin-module-card:hover{border-color:#f28a13;box-shadow:0 5px 14px rgba(20,48,78,.09)}
+.admin-module-icon{width:43px;height:43px;border-radius:13px;background:#e8f1fb;display:grid;place-items:center;font-size:24px}
+.admin-module-card strong{font-size:12px;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+.admin-modules-back{margin:4px 0 14px;padding:10px 14px;border:1px solid #dce4ed;border-radius:10px;background:#f7f9fc;color:#173b60;font:inherit;cursor:pointer}
+.admin-tabs[hidden]{display:none!important}
+@media(max-width:420px){.admin-modules-grid{gap:8px}.admin-module-card{min-height:102px;padding:9px 4px;border-radius:13px}.admin-module-icon{width:38px;height:38px;font-size:21px}.admin-module-card strong{font-size:11px}}
+
+
+/* User directory tile and registered-user/customer lists */
+.admin-users-launcher{min-height:174px;gap:7px;cursor:default}
+.admin-users-launcher:hover{border-color:#dfe7ef;box-shadow:0 3px 10px rgba(20,48,78,.045)}
+.admin-users-launcher .admin-module-icon{font-size:25px}
+.admin-user-shortcut{width:100%;border:0;border-radius:999px;padding:8px 5px;color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:1.35;cursor:pointer}
+.admin-user-shortcut.all{background:#1689e8}
+.admin-user-shortcut.customers{background:#279b43}
+.admin-user-shortcut:active{transform:scale(.97)}
+.admin-directory-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.admin-directory-tools input{flex:1;min-width:170px}
+.admin-directory-row{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #e0e7ef;border-radius:12px;background:#fff}
+.admin-directory-number{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:#edf4fc;color:#17446d;font-weight:700;font-size:12px}
+.admin-directory-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.admin-directory-info strong{color:#173b60;overflow-wrap:anywhere}
+.admin-directory-phone{font-size:13px;color:#2876ae;text-decoration:none;text-align:right;width:max-content;max-width:100%}
+.admin-directory-role{color:#758294;white-space:nowrap}
+@media(max-width:420px){.admin-users-launcher{min-height:174px;padding:9px 5px}.admin-user-shortcut{font-size:11px;padding:7px 3px}.admin-directory-row{padding:9px;gap:7px}}
+
+/* WhatsApp Business question card */
+.ask-question-feature{ text-decoration:none; cursor:pointer; }
+.ask-question-feature>img{width:29px;height:29px;object-fit:contain;align-self:flex-start;margin-bottom:3px}
+.ask-question-feature>b,.ask-question-feature>small{display:block}
+
+/* Three requested home shortcuts */
+.appointment-feature{background:#fffaf2;border-color:#ead9bd}
+.appointment-feature>span,.tips-feature>span,.invite-feature>span{font-size:30px}
+.appointment-feature:active,.tips-feature:active,.invite-feature:active{transform:translateY(1px)}
+
+/* Home quick shortcuts: sized to the reference screenshot (card 75px, gap 11px, icon 48px) */
+.home-shortcuts{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:14px 0}
+.home-shortcuts>.feature{direction:rtl;width:100%;min-height:75px;box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) 16px;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:12px;padding:12px 14px 12px 18px;border:1px solid #e6ebf0;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(25,59,91,.04);text-decoration:none}
+.home-shortcuts>.feature>span:first-child{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:13px;background:#fff1dc;font-size:26px;line-height:1}
+.home-shortcuts>.feature>b,.home-shortcuts>.feature>small{grid-column:2;text-align:right}
+.home-shortcuts>.feature>b{font-size:16px;line-height:1.4;font-weight:700;color:var(--navy)}
+.home-shortcuts>.feature>small{margin-top:2px;font-size:13px;line-height:1.5;color:var(--muted)}
+.home-shortcuts>.feature>.shortcut-arrow{grid-column:3;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;color:#e98a12;font-size:18px;font-weight:800;line-height:1}
+.home-shortcuts>.appointment-feature{background:#fffaf2;border-color:#ead9bd}
+.home-shortcuts>.appointment-feature>span:first-child{background:#f28a13}
+
+
+/* Vehicle care tips: matching the existing clean white-card design */
+.vehicle-tips{direction:rtl}
+.vehicle-tips .tips-intro,.vehicle-tips .tips-footer{background:#f3f6fc;border-radius:14px;padding:15px 16px;color:#66717f;line-height:1.9;margin:10px 0 16px;font-size:14px}
+.vehicle-tips-list{display:flex;flex-direction:column;gap:14px}
+.vehicle-tip-card{display:flex;align-items:flex-start;gap:14px;padding:18px 16px;border:1px solid #e7e8e9;border-radius:22px;background:#fff;box-shadow:0 2px 8px rgba(25,59,91,.025)}
+.vehicle-tip-icon{width:68px;height:68px;min-width:68px;border-radius:20px;background:#fff3e2;display:flex;align-items:center;justify-content:center;font-size:31px}
+.vehicle-tip-copy{flex:1;min-width:0}
+.vehicle-tip-copy h3{margin:3px 0 8px;color:#183b5b;font-size:17px;font-weight:800}
+.vehicle-tip-copy p{margin:0;color:#737b85;font-size:14px;line-height:2}
+.vehicle-tips .tips-footer{margin-top:16px;margin-bottom:2px}
+html[lang="en"] .vehicle-tips{direction:ltr}
+@media(max-width:420px){.vehicle-tip-card{padding:15px 12px;gap:11px}.vehicle-tip-icon{width:58px;height:58px;min-width:58px;font-size:27px}.vehicle-tip-copy h3{font-size:16px}.vehicle-tip-copy p{font-size:13px}}
+
+
+/* Motor tips bulb: green, yellow, red — one color every three seconds */
+.home-shortcuts>.tips-feature>span:first-child{
+  animation: motorTipsBulbColors 9s steps(1,end) infinite;
+}
+@keyframes motorTipsBulbColors{
+  0%,33.333%{filter:hue-rotate(105deg) saturate(1.35);}
+  33.334%,66.666%{filter:none;}
+  66.667%,100%{filter:hue-rotate(285deg) saturate(1.4);}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-shortcuts>.tips-feature>span:first-child{animation:none;filter:none;}
+}
+
+/* Animated illustrations for the first four vehicle-care tips.
+   These animations intentionally remain active regardless of reduced-motion preference. */
+.vehicle-tip-icon-1 .tip-oil-drum{
+  display:inline-block;
+  transform-origin:50% 70%;
+  animation:tipOilDrumShake 2s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes tipOilDrumShake{
+  0%, 8%, 100%{transform:translateX(0) rotate(0)}
+  11%{transform:translateX(-4px) rotate(-7deg)}
+  14%{transform:translateX(4px) rotate(7deg)}
+  17%{transform:translateX(-3px) rotate(-5deg)}
+  20%{transform:translateX(2px) rotate(3deg)}
+  24%{transform:translateX(0) rotate(0)}
+}
+.vehicle-tip-icon-2 .tip-tire{
+  display:inline-block;
+  animation:tipTireRotate 8s linear infinite;
+  transform-origin:center;
+  will-change:transform;
+}
+@keyframes tipTireRotate{to{transform:rotate(360deg)}}
+
+/* Rear brake pads move toward and away from the expanding/compressing spring. */
+.tip-brakes{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  width:100%;
+  height:100%;
+}
+.tip-brake-pad{
+  display:block;
+  flex:0 0 13px;
+  width:13px;
+  height:30px;
+  border:2px solid #53616d;
+  border-radius:4px;
+  background:linear-gradient(90deg,#65717c 0%,#c2cbd1 45%,#75818b 100%);
+  box-shadow:inset 0 0 0 2px #e6eaed, 0 1px 2px #9ca6ad;
+}
+.tip-brake-pad-left{animation:tipBrakeLeft 1.6s ease-in-out infinite alternate}
+.tip-brake-pad-right{animation:tipBrakeRight 1.6s ease-in-out infinite alternate}
+@keyframes tipBrakeLeft{from{transform:translateX(0)}to{transform:translateX(5px)}}
+@keyframes tipBrakeRight{from{transform:translateX(0)}to{transform:translateX(-5px)}}
+.tip-brake-spring{
+  width:17px;
+  height:27px;
+  display:flex;
+  flex:0 0 17px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  animation:tipSpringPulse 1.6s ease-in-out infinite alternate;
+}
+.tip-brake-spring i{
+  display:block;
+  width:13px;
+  height:3px;
+  border-top:2px solid #405b70;
+  transform:skewY(28deg);
+}
+.tip-brake-spring i:nth-child(even){transform:skewY(-28deg)}
+@keyframes tipSpringPulse{
+  from{transform:scaleY(.62)}
+  to{transform:scaleY(1.12)}
+}
+
+/* Thermometer: fluid column rises to red, then falls to green every second. */
+.tip-thermometer{
+  position:relative;
+  display:block;
+  width:22px;
+  height:49px;
+}
+.tip-thermo-track{
+  position:absolute;
+  top:1px;
+  left:7px;
+  width:9px;
+  height:37px;
+  overflow:hidden;
+  border:2px solid #71818c;
+  border-radius:8px 8px 5px 5px;
+  background:#f6f8f9;
+  box-sizing:border-box;
+}
+.tip-thermo-fill{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border-radius:0 0 5px 5px;
+  background:#16a36a;
+  transform:scaleY(.18);
+  transform-origin:bottom;
+  animation:tipTemperatureRiseFall 2s ease-in-out infinite;
+}
+.tip-thermo-bulb{
+  position:absolute;
+  left:2px;
+  bottom:0;
+  width:18px;
+  height:18px;
+  box-sizing:border-box;
+  border:2px solid #71818c;
+  border-radius:50%;
+  background:#16a36a;
+  animation:tipThermoBulbColor 2s ease-in-out infinite;
+}
+@keyframes tipTemperatureRiseFall{
+  0%,100%{transform:scaleY(.18);background:#16a36a}
+  50%{transform:scaleY(1);background:#e53935}
+}
+@keyframes tipThermoBulbColor{
+  0%,100%{background:#16a36a;box-shadow:0 0 0 1px #16a36a33}
+  50%{background:#e53935;box-shadow:0 0 7px #e5393580}
+}
+
+
+/* Animated illustrations for vehicle-care tips 5–12 */
+.vehicle-tip-icon-5 .tip-battery{
+  display:inline-block;transform-origin:50% 100%;
+  animation:tipBatteryPulse 1.8s ease-in-out infinite;
+}
+@keyframes tipBatteryPulse{
+  0%,100%{transform:scale(1);filter:brightness(1)}
+  45%{transform:scale(1.13);filter:brightness(1.25) drop-shadow(0 0 5px #55bd78)}
+  55%{transform:scale(1.06);filter:brightness(1.12)}
+}
+.vehicle-tip-icon-6 .tip-airflow{
+  position:relative;display:inline-block;
+  animation:tipAirFilterFloat 2.4s ease-in-out infinite;
+}
+.tip-airflow i{
+  position:absolute;left:50%;width:5px;height:5px;border-radius:50%;
+  background:#58a9d8;opacity:0;animation:tipAirParticles 1.8s ease-out infinite;
+}
+.tip-airflow i:nth-child(1){top:0;margin-left:-13px}
+.tip-airflow i:nth-child(2){top:-7px;margin-left:0;animation-delay:.45s}
+.tip-airflow i:nth-child(3){top:0;margin-left:13px;animation-delay:.9s}
+@keyframes tipAirFilterFloat{0%,100%{transform:translateY(2px) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+@keyframes tipAirParticles{0%{transform:translateY(8px) scale(.5);opacity:0}35%{opacity:1}100%{transform:translateY(-13px) scale(1.2);opacity:0}}
+.vehicle-tip-icon-7 .tip-coolant{
+  display:inline-block;transform-origin:50% 90%;
+  animation:tipCoolantDrop 1.7s ease-in-out infinite;
+}
+@keyframes tipCoolantDrop{0%,100%{transform:translateY(-3px) scale(.94,1.04)}50%{transform:translateY(4px) scale(1.06,.94)}}
+.vehicle-tip-icon-8 .tip-gear{
+  display:inline-block;animation:tipGearTurn 5s linear infinite;
+}
+@keyframes tipGearTurn{to{transform:rotate(360deg)}}
+.vehicle-tip-icon-9 .tip-belts{
+  display:inline-block;transform-origin:50% 50%;
+  animation:tipBeltCheck 2.2s ease-in-out infinite;
+}
+@keyframes tipBeltCheck{0%,100%{transform:rotate(-9deg) translateY(0)}50%{transform:rotate(12deg) translateY(-3px)}}
+.vehicle-tip-icon-10 .tip-spark-plug{
+  display:inline-block;transform-origin:50% 60%;
+  animation:tipSparkPulse 1.3s ease-in-out infinite;
+}
+@keyframes tipSparkPulse{0%,100%{transform:scale(.9) rotate(-8deg);filter:brightness(1)}45%{transform:scale(1.18) rotate(8deg);filter:brightness(1.45) drop-shadow(0 0 7px #ffcf39)}}
+.vehicle-tip-icon-11 .tip-fuel-filter{
+  display:inline-block;transform-origin:50% 85%;
+  animation:tipFuelFilter 2s ease-in-out infinite;
+}
+@keyframes tipFuelFilter{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-3px)}}
+.vehicle-tip-icon-12 .tip-suspension{
+  display:inline-block;animation:tipSuspensionBounce 1.6s ease-in-out infinite;
+}
+@keyframes tipSuspensionBounce{0%,100%{transform:translateY(0) scaleY(1)}25%{transform:translateY(3px) scaleY(.94)}55%{transform:translateY(-4px) scaleY(1.05)}}
+
+/* Fixed bottom navigation */
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px));}
+.app-bottom-nav{position:fixed;z-index:1000;inset:auto 0 0;width:100%;min-height:70px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around;gap:8px;background:rgba(255,255,255,.97);border-top:1px solid rgba(80,48,20,.14);box-shadow:0 -4px 18px rgba(35,22,10,.09);backdrop-filter:blur(12px);}
+.bottom-nav-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#684019;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;padding:8px 4px;border-radius:15px;transition:background-color .18s ease,color .18s ease,transform .18s ease;}
+.bottom-nav-item svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.bottom-nav-item.is-active{background:#fff0dc;color:#d97706;}
+.bottom-nav-item:active{background:#ffe7c2;color:#d97706;transform:scale(.97);} 
+@media(min-width:700px){.app-bottom-nav{max-width:560px;left:50%;right:auto;transform:translateX(-50%);border:1px solid rgba(80,48,20,.14);border-bottom:0;border-radius:16px 16px 0 0;}}
+
+
+/* Loyalty points and rewards */
+.loyalty-area{display:flex;flex-direction:column;gap:16px;width:100%;box-sizing:border-box}
+.loyalty-intro{border-right:5px solid #e99520!important;text-align:right}
+.loyalty-rewards{display:flex;flex-direction:column;gap:12px}
+.loyalty-heading{margin:2px 0 0;text-align:right;font-size:18px;color:var(--text-color,#243044)}
+.loyalty-current{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-radius:13px;background:#fff7eb;border:1px solid #f4dfbf;color:#68451c}
+.loyalty-current strong{font-size:17px}
+.loyalty-reward-card{padding:13px 14px;border:1px solid #e8e8e8;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.loyalty-reward-top,.loyalty-reward-name,.loyalty-reward-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.loyalty-reward-name{justify-content:flex-start;align-items:center;min-width:0;flex:1;gap:14px}
+.loyalty-reward-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.loyalty-reward-name strong{font-size:14px;color:#263142}
+.loyalty-reward-target{font-size:12px;color:#777}
+.loyalty-reward-icon{width:102px;height:102px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#fff4e5;font-size:38px;flex:none}
+.loyalty-reward-name img.loyalty-reward-icon{display:block;object-fit:cover;background:#f4f6f8}
+.loyalty-lock{font-size:18px;filter:grayscale(1);opacity:.65}
+.loyalty-reward-meta{margin-top:11px;color:#777;font-size:12px}
+.loyalty-progress{height:8px;margin-top:7px;border-radius:20px;background:#ededed;overflow:hidden}
+.loyalty-progress span{display:block;height:100%;border-radius:20px;background:#16a34a}
+
+/* Loyalty reward display order */
+.loyalty-reward-top{position:relative}
+.loyalty-reward-order{flex:0 0 30px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#fff0dc;color:#a85b08;font-weight:800;margin-inline-end:8px}
+
+/* Customer segmentation in owner admin */
+.admin-customer-segments{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 8px}
+.admin-segment-filter,.admin-user-segment{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dce4ed;border-radius:12px;background:#f7f9fc;font-size:13px}
+.admin-segment-filter input,.admin-user-segment input{width:17px;height:17px;accent-color:#176b9b}
+.admin-segment-hint{font-size:12px;color:#718096;margin:5px 0 12px}
+.admin-user-meta{display:block;margin-top:5px;direction:rtl;overflow-wrap:anywhere}
+.admin-user-segment-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.admin-user-segment{padding:6px 8px;font-size:12px}
+
+/* Owner panel: registered users and customer categories */
+.admin-user-list-switch{display:flex;gap:10px;margin:14px 0}
+.admin-user-list-switch button{flex:1;border:1px solid #d8e0e9;border-radius:12px;padding:12px;background:#f5f7fb;color:#24364b;font:inherit;font-weight:700}
+.admin-user-list-switch button.active{background:#173b60;color:#fff;border-color:#173b60}
+.admin-category-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr);gap:10px;margin:12px 0}
+.admin-category-tools form{display:flex;gap:8px;min-width:0}
+.admin-category-tools input,.admin-category-tools select{min-width:0;width:100%;border:1px solid #d7dde5;border-radius:10px;padding:11px;background:#fff;font:inherit}
+.admin-category-tools button{white-space:nowrap}
+.admin-customer-segments{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.admin-segment-filter,.admin-customer-toggle,.admin-user-segment{display:inline-flex;align-items:center;gap:7px;border:1px solid #e0e5ec;border-radius:10px;padding:8px 10px;background:#f8fafc;font-size:.9rem}
+.admin-user-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border:1px solid #e2e7ed;border-radius:13px;padding:14px;margin:10px 0;background:#fff}
+.admin-user-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.admin-user-info strong{overflow-wrap:anywhere}
+.admin-user-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:52%}
+.admin-user-controls select{max-width:180px;padding:8px;border:1px solid #d7dde5;border-radius:9px}
+.admin-user-meta{direction:ltr;overflow-wrap:anywhere;text-align:right}
+@media(max-width:600px){.admin-category-tools{grid-template-columns:1fr}.admin-user-row{flex-direction:column}.admin-user-controls{max-width:100%;justify-content:flex-start}}
+
+
+/* Workshop-recorded customer repair history */
+.workshop-customer-history{margin-top:22px}
+.workshop-customer-history>h3{color:#173b5d;margin:0 0 12px;font-size:1.05rem}
+.workshop-customer-history-card{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:14px;margin:10px 0}
+.workshop-customer-history-card>strong{display:block;color:#173b5d;line-height:1.6}
+.workshop-customer-history-card>small{display:block;color:#f28c13;font-weight:700;margin:8px 0 12px}
+.workshop-customer-history-line{display:flex;direction:rtl;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed #e5e9ed}
+.workshop-customer-history-line>span{flex:1;min-width:0;white-space:pre-wrap;color:#34495e}
+.workshop-customer-history-line>strong{flex:0 0 auto;color:#f28c13;white-space:nowrap}
+.workshop-customer-history-total{display:flex;direction:rtl;justify-content:flex-start;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:2px solid #e8edf1}
+.workshop-customer-history-total strong:last-child{color:#f28c13}
+
+
+/* Emphasized grand total for workshop customer history */
+.workshop-customer-history-grand-total{
+  margin:14px 0 18px;
+  padding:15px 16px;
+  border:1px solid #c9ddcf;
+  border-radius:14px;
+  background:#f1f7f2;
+  color:#14532d;
+  font-size:1.25rem;
+  font-weight:800;
+  line-height:1.8;
+  text-align:right;
+}
+@media(max-width:600px){
+  .workshop-customer-history-grand-total{font-size:1.3rem;padding:14px 15px;}
+}
+
+/* Multi-select customer category dropdown */
+.admin-category-dropdown{position:relative;width:100%;min-width:0}
+.admin-category-dropdown-toggle{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #d6d1cb;border-radius:14px;background:#fffaf6;color:#292522;font:inherit;text-align:right;cursor:pointer}
+.admin-category-dropdown-toggle:after{content:'⌄';font-size:22px;color:#8b542d}
+.admin-category-dropdown-panel{position:absolute;z-index:80;top:calc(100% + 7px);right:0;left:0;max-height:340px;overflow-y:auto;padding:7px;background:#fffaf6;border:1px solid #ded5ce;border-radius:14px;box-shadow:0 12px 30px rgba(30,20,10,.18)}
+.admin-category-dropdown-panel[hidden]{display:none}
+.admin-category-dropdown-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 7px;border-bottom:1px solid #eee5de}
+.admin-category-dropdown-item:last-child{border-bottom:0}
+.admin-category-choice{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.admin-category-choice input{width:19px;height:19px;accent-color:#9b5b2e;flex:0 0 auto}
+.admin-category-actions{display:flex;gap:6px;flex:0 0 auto}
+.admin-category-actions button{border:0;border-radius:8px;padding:6px 9px;font:inherit;font-size:12px;cursor:pointer}
+.admin-category-edit{background:#f0e7df;color:#754522}
+.admin-category-delete{background:#fae5e2;color:#a12c22}
+
+
+/* Add category from inside the category dropdown */
+.admin-category-add-row{display:flex;align-items:center;gap:10px;padding:8px 7px;border-bottom:1px solid #eee5de}
+.admin-category-add-toggle{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:10px;background:#f0e7df;color:#754522;font-size:25px;line-height:1;cursor:pointer}
+.admin-category-add-form{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.admin-category-add-form[hidden]{display:none}
+.admin-category-add-form input{width:100%;min-width:0;border:1px solid #d7dde5;border-radius:9px;padding:9px;background:#fff;font:inherit}
+.admin-category-add-form button{white-space:nowrap;border:0;border-radius:9px;padding:9px 12px;background:#173b5d;color:#fff;font:inherit;cursor:pointer}
