@@ -241,8 +241,11 @@ function renderSegmentFilters(){
  addForm.addEventListener('click',event=>event.stopPropagation());
  addForm.addEventListener('submit',async event=>{
   event.preventDefault();event.stopPropagation();
-  await createCustomerCategory(event);
-  if(!addInput.value.trim()){addForm.hidden=true;}
+  const created=await createCustomerCategory(event);
+  if(created){
+   addForm.hidden=true;
+   addInput.value='';
+  }
  });
  const addFilter=(value,label,category=null)=>{
   const item=document.createElement('div');item.className='admin-category-dropdown-item';
@@ -440,15 +443,25 @@ async function renderUsers(){
  }
 }
 async function createCustomerCategory(e){
- e.preventDefault();
+ e?.preventDefault();
  const input=$('adminNewCategoryName');const title=(input?.value||'').trim();
- if(!title){msg('نام دسته‌بندی را وارد کنید.',true);return;}
+ if(!title){msg('نام دسته‌بندی را وارد کنید.',true);return false;}
  const code='category_'+Date.now().toString(36);
  try{
   const {error}=await db.rpc('owner_create_customer_category',{category_code:code,category_title:title});
   if(error)throw error;
-  input.value='';await loadCustomerCategories();renderSegmentFilters();renderUsers();msg('دسته‌بندی جدید اضافه شد.');
- }catch(err){msg('افزودن دسته‌بندی ناموفق بود: '+err.message,true);}
+  await loadCustomerCategories();
+  renderSegmentFilters();
+  renderUsers();
+  // Keep the dropdown open after adding so the new category is immediately visible.
+  const currentHost=$('adminCustomerSegments');
+  const currentPanel=currentHost?.querySelector('.admin-category-dropdown-panel');
+  const currentToggle=currentHost?.querySelector('.admin-category-dropdown-toggle');
+  if(currentPanel)currentPanel.hidden=false;
+  if(currentToggle)currentToggle.setAttribute('aria-expanded','true');
+  msg('دسته‌بندی جدید اضافه شد.');
+  return true;
+ }catch(err){msg('افزودن دسته‌بندی ناموفق بود: '+err.message,true);return false;}
 }
 function renderRoles(){
  const box=$('adminRoles');if(!box)return;box.replaceChildren();
