@@ -12,6 +12,7 @@ en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Pe
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
 let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all';
+let serviceTotalSortDescending=true;
 let initialized=false;
 let activeSegments=new Set();
 let customerCategories=[];
@@ -377,6 +378,15 @@ function setupAdminSearchSuggestions(){
  input.addEventListener('focus',update);
 }
 
+function updateServiceTotalSortButton(){
+ const button=$('adminServiceTotalSort');if(!button)return;
+ const labels={fa:serviceTotalSortDescending?'بالاترین مبلغ':'کمترین مبلغ',ps:serviceTotalSortDescending?'تر ټولو لوړ مبلغ':'تر ټولو ټیټ مبلغ',en:serviceTotalSortDescending?'Highest amount':'Lowest amount'};
+ button.textContent=(labels[lang]||labels.fa);
+ button.setAttribute('aria-pressed',serviceTotalSortDescending?'true':'false');
+ button.style.background=serviceTotalSortDescending?'#fff7e8':'#eef6ff';
+ button.style.borderColor=serviceTotalSortDescending?'#d9a441':'#9bbce0';
+ button.style.color=serviceTotalSortDescending?'#8a4b08':'#174b7a';
+}
 async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
@@ -386,6 +396,10 @@ async function renderUsers(){
   const base=userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
   const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
   return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
+ });
+ list.sort((a,b)=>{
+  const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);
+  return serviceTotalSortDescending?-diff:diff;
  });
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
@@ -777,6 +791,12 @@ function bind(){
  setupAdminSearchSuggestions();
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminCategoryFilter')?.addEventListener('change',renderUsers);
+ $('adminServiceTotalSort')?.addEventListener('click',()=>{
+  serviceTotalSortDescending=!serviceTotalSortDescending;
+  updateServiceTotalSortButton();
+  renderUsers();
+ });
+ updateServiceTotalSortButton();
  document.querySelectorAll('[data-user-list-mode]').forEach(b=>b.addEventListener('click',()=>{
   userListFilter=b.dataset.userListMode;
   document.querySelectorAll('[data-user-list-mode]').forEach(x=>x.classList.toggle('active',x===b));
@@ -792,7 +812,7 @@ function bind(){
   $('complaintAdminRefresh')?.addEventListener('click',loadAdminComplaints);
   ['complaintDateFrom','complaintDateTo','complaintStatusFilter'].forEach(id=>$(id)?.addEventListener('change',renderAdminComplaints));
   $('adminComplaintsList')?.addEventListener('click',e=>{const b=e.target.closest('[data-complaint-reviewed]');if(b)markComplaintReviewed(b.dataset.complaintReviewed);});
- document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();if(wheelConfig)loadWheelAdmin();if(wheelWinnersCache.length)renderWheelWinners();}});
+ document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();updateServiceTotalSortButton();if(wheelConfig)loadWheelAdmin();if(wheelWinnersCache.length)renderWheelWinners();}});
 }
 async function startAdmin(userId){
  if(!userId)return;
