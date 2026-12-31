@@ -114,7 +114,7 @@ async function loadCustomerServiceRecords(userId,host){
  data.forEach(record=>{
   const card=document.createElement('article');card.style.cssText='background:#fff;border:1px solid #e0e5e9;border-radius:13px;padding:14px;margin:10px 0;';
   const title=document.createElement('div');title.style.cssText='display:flex;justify-content:flex-start;align-items:center;gap:8px;color:#173b5d;margin-bottom:8px;';
-  const serviceName=document.createElement('strong');serviceName.textContent=`ثبت شماره ${record.record_no} · ${record.service_title_snapshot||'خدمت'}`;serviceName.style.cssText='min-width:0;';
+  const serviceName=document.createElement('strong');serviceName.textContent=`ثبت شماره ${record.customer_record_no??record.record_no} · ${record.service_title_snapshot||'خدمت'}`;serviceName.style.cssText='min-width:0;';
   title.append(serviceName);
   const date=document.createElement('small');date.textContent=customerDateTime(record.created_at);date.style.cssText='display:block;color:#f28c13;margin-bottom:10px;font-weight:700;';
   const invoiceItems=document.createElement('div');invoiceItems.style.cssText='display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;';
@@ -149,11 +149,11 @@ async function loadCustomerServiceRecords(userId,host){
    targetRows.replaceChildren();
    editableItems.forEach((item,index)=>{const row=customerServiceRow(index===0?record:null,()=>form.__appendCustomerServiceRow?.());row.querySelector('textarea').value=item.description||'';row.querySelector('input').value=item.amount??'';targetRows.append(row);});
    const categorySelect=form.querySelector('.bost-customer-service-category');if(categorySelect)categorySelect.value=record.service_catalog_id||'';
-   const save=form.querySelector('.bost-customer-service-save');save.textContent=`ویرایش ثبت شماره ${record.record_no}`;save.dataset.editing='1';
+   const save=form.querySelector('.bost-customer-service-save');save.textContent=`ویرایش ثبت شماره ${record.customer_record_no??record.record_no}`;save.dataset.editing='1';
    form.scrollIntoView({behavior:'smooth',block:'start'});
   });
   del.addEventListener('click',async()=>{
-   if(!confirm(`ثبت شماره ${record.record_no} حذف شود؟`))return;
+   if(!confirm(`ثبت شماره ${record.customer_record_no??record.record_no} حذف شود؟`))return;
    del.disabled=true;const {error}=await db.from('customer_service_records').delete().eq('id',record.id).eq('customer_id',userId);
    if(error){del.disabled=false;msg('حذف خدمت ناموفق بود: '+error.message,true);return;}
    msg('خدمت حذف شد.');await loadCustomerServiceRecords(userId,host);

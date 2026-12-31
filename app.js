@@ -259,7 +259,7 @@ function renderWorkshopCustomerHistoryRows(){
  filtered.forEach(record=>{
   const card=document.createElement('article');card.className='workshop-customer-history-card';
   const heading=document.createElement('strong');
-  heading.textContent=(lang==='en'?'Record #':lang==='ps'?'د ثبت شمېره ':'ثبت شماره ')+(record.record_no??'—')+' · '+(record.service_title_snapshot||'');
+  heading.textContent=(lang==='en'?'Record #':lang==='ps'?'د ثبت شمېره ':'ثبت شماره ')+(record.customer_record_no??record.record_no??'—')+' · '+(record.service_title_snapshot||'');
   const date=document.createElement('small');const dt=new Date(record.created_at);
   date.textContent=Number.isNaN(dt.getTime())?'':dt.toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR');
   const details=document.createElement('div');let items=[];const raw=String(record.description||'');const marker='[[BOST_SERVICES_V1]]';
@@ -287,7 +287,7 @@ async function loadWorkshopCustomerServiceHistory(){
   if(userError)throw userError;
   if(!user){host.textContent=text.login;return;}
   const {data,error}=await client.from('customer_service_records')
-   .select('record_no,service_title_snapshot,description,amount,created_at')
+   .select('*')
    .eq('customer_id',user.id).order('created_at',{ascending:false});
   if(error)throw error;
   workshopCustomerHistoryRows=Array.isArray(data)?data:[];
