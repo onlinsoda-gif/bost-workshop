@@ -94,16 +94,41 @@ async function loadCustomerServiceRecords(userId,host){
  if(!data?.length){const empty=document.createElement('p');empty.textContent='هنوز خدمتی برای این مشتری ثبت نشده است.';empty.style.cssText='color:#74808c;text-align:center;padding:14px;';host.append(empty);return;}
  data.forEach(record=>{
   const card=document.createElement('article');card.style.cssText='background:#fff;border:1px solid #e0e5e9;border-radius:13px;padding:14px;margin:10px 0;';
-  const title=document.createElement('div');title.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;color:#173b5d;margin-bottom:8px;';const serviceName=document.createElement('strong');serviceName.textContent=`ثبت شماره ${record.record_no} · ${record.service_title_snapshot||'خدمت'}`;serviceName.style.cssText='flex:1 1 auto;min-width:0;';const amount=document.createElement('strong');amount.textContent='مبلغ: '+new Intl.NumberFormat('fa-AF').format(Number(record.amount)||0);amount.style.cssText='flex:0 0 auto;color:#24384b;white-space:nowrap;';title.append(serviceName,amount);
-  const date=document.createElement('small');date.textContent=customerDateTime(record.created_at);date.style.cssText='display:block;color:#f28c13;margin-bottom:8px;font-weight:700;';
-  const desc=document.createElement('div');desc.textContent=record.description||'بدون توضیحات';desc.style.cssText='margin:8px 0;white-space:pre-wrap;';
-  const buttons=document.createElement('div');buttons.style.cssText='display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;';
+  const title=document.createElement('div');title.style.cssText='display:flex;justify-content:flex-start;align-items:center;gap:8px;color:#173b5d;margin-bottom:8px;';
+  const serviceName=document.createElement('strong');serviceName.textContent=`ثبت شماره ${record.record_no} · ${record.service_title_snapshot||'خدمت'}`;serviceName.style.cssText='min-width:0;';
+  title.append(serviceName);
+  const date=document.createElement('small');date.textContent=customerDateTime(record.created_at);date.style.cssText='display:block;color:#f28c13;margin-bottom:10px;font-weight:700;';
+  const invoiceItems=document.createElement('div');invoiceItems.style.cssText='display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;';
+  let serviceItems=[];const storedDescription=String(record.description||'');
+  if(storedDescription.startsWith('[[BOST_SERVICES_V1]]')){try{const parsed=JSON.parse(storedDescription.slice('[[BOST_SERVICES_V1]]'.length));if(Array.isArray(parsed))serviceItems=parsed.filter(item=>item&&typeof item.description==='string');}catch(_){serviceItems=[];}}
+  if(!serviceItems.length){serviceItems=[{description:storedDescription||'بدون توضیحات',amount:Number(record.amount)||0}];}
+  serviceItems.forEach(item=>{
+   const line=document.createElement('div');line.style.cssText='display:flex;direction:rtl;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px dashed #e5e9ed;';
+   const itemDescription=document.createElement('span');itemDescription.textContent=item.description;itemDescription.style.cssText='flex:1;min-width:0;white-space:pre-wrap;color:#34495e;';
+   const itemAmount=document.createElement('strong');itemAmount.textContent=new Intl.NumberFormat('fa-AF').format(Number(item.amount)||0);itemAmount.style.cssText='flex:0 0 auto;color:#f28c13;white-space:nowrap;font-weight:700;';
+   line.append(itemDescription,itemAmount);invoiceItems.append(line);
+  });
+  const invoiceTotal=document.createElement('div');invoiceTotal.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:10px 0;border-top:2px solid #e8edf1;';
+  const totalLabel=document.createElement('strong');totalLabel.textContent='مجموع کل';
+  const totalAmount=document.createElement('strong');totalAmount.textContent=new Intl.NumberFormat('fa-AF').format(Number(record.amount)||0);totalAmount.style.cssText='color:#f28c13;font-size:16px;white-space:nowrap;';
+  invoiceTotal.append(totalLabel,totalAmount);
+  const buttons=document.createElement('div');buttons.style.cssText='display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;';
   const edit=document.createElement('button');edit.type='button';edit.textContent='ویرایش';edit.style.cssText='padding:8px 14px;border:1px solid #cbd5df;border-radius:9px;background:#f7f9fb;font:inherit;';
   const del=document.createElement('button');del.type='button';del.textContent='حذف';del.style.cssText='padding:8px 14px;border:1px solid #e5b0b0;border-radius:9px;background:#fff7f7;color:#a33;font:inherit;';
-  const totalAmount=document.createElement('strong');totalAmount.textContent='مبلغ مجموع: '+new Intl.NumberFormat('fa-AF').format(Number(record.amount)||0);totalAmount.style.cssText='margin-inline-start:auto;color:#f28c13;font-weight:800;white-space:nowrap;';
   edit.addEventListener('click',()=>{
    const form=host.parentElement.querySelector('.bost-customer-service-form');
-   const targetRows=form.querySelector('.bost-customer-service-rows');const row=customerServiceRow(record,()=>form.__appendCustomerServiceRow?.());targetRows.replaceChildren(row);const categorySelect=form.querySelector('.bost-customer-service-category');if(categorySelect)categorySelect.value=record.service_catalog_id||'';
+   const targetRows=form.querySelector('.bost-customer-service-rows');
+   let editableItems=[];const stored=String(record.description||'');
+   if(stored.startsWith('[[BOST_SERVICES_V1]]')){try{const parsed=JSON.parse(stored.slice('[[BOST_SERVICES_V1]]'.length));if(Array.isArray(parsed))editableItems=parsed;}catch(_){}}
+   if(!editableItems.length)editableItems=[{description:stored,amount:record.amount}];
+   targetRows.replaceChildren();
+   editableItems.forEach((item,index)=>{
+    const row=customerServiceRow(index===0?record:null,()=>form.__appendCustomerServiceRow?.());
+    row.querySelector('textarea').value=item.description||'';
+    row.querySelector('input').value=item.amount??'';
+    targetRows.append(row);
+   });
+   const categorySelect=form.querySelector('.bost-customer-service-category');if(categorySelect)categorySelect.value=record.service_catalog_id||'';
    const save=form.querySelector('.bost-customer-service-save');save.textContent=`ویرایش ثبت شماره ${record.record_no}`;save.dataset.editing='1';
    form.scrollIntoView({behavior:'smooth',block:'start'});
   });
@@ -113,7 +138,7 @@ async function loadCustomerServiceRecords(userId,host){
    if(error){del.disabled=false;msg('حذف خدمت ناموفق بود: '+error.message,true);return;}
    msg('خدمت حذف شد.');await loadCustomerServiceRecords(userId,host);
   });
-  buttons.append(totalAmount,edit,del);card.append(title,date,desc,buttons);host.append(card);
+  buttons.append(edit,del);card.append(title,date,invoiceItems,invoiceTotal,buttons);host.append(card);
  });
 }
 async function openCustomerDetail(u){
@@ -142,12 +167,12 @@ async function openCustomerDetail(u){
   save.disabled=true;
   try{
    const categoryId=categorySelect.value;const catalog=customerServiceCatalog.find(x=>x.id===categoryId);if(!catalog)throw new Error('لطفاً نوع خدمات را انتخاب کنید.');
-   const descriptions=[];let totalAmount=0;
+   const serviceItems=[];let totalAmount=0;
    for(const row of draftRows){const description=row.querySelector('textarea').value.trim(),rawAmount=row.querySelector('input').value.trim();
     if(!description||!rawAmount||!Number.isFinite(Number(rawAmount))||Number(rawAmount)<0)throw new Error('توضیحات خدمت و مبلغ را در تمام ردیف‌ها کامل کنید.');
-    descriptions.push(description);totalAmount+=Number(rawAmount);
+    serviceItems.push({description,amount:Number(rawAmount)});totalAmount+=Number(rawAmount);
    }
-   const payload={customer_id:u.id,service_catalog_id:categoryId,service_title_snapshot:serviceTitle(catalog),description:descriptions.join('\n'),amount:totalAmount};
+   const payload={customer_id:u.id,service_catalog_id:categoryId,service_title_snapshot:serviceTitle(catalog),description:'[[BOST_SERVICES_V1]]'+JSON.stringify(serviceItems),amount:totalAmount};
    const recordId=draftRows[0].dataset.recordId;
    const result=recordId?await db.from('customer_service_records').update(payload).eq('id',recordId):await db.from('customer_service_records').insert(payload);
    if(result.error)throw result.error;
