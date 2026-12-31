@@ -642,7 +642,8 @@ function renderWheelWinners(){
   item.style.cssText='display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #e5e7eb;border-radius:12px';
   const content=document.createElement('div');
   content.style.cssText='display:grid;grid-template-columns:1fr;gap:5px;min-width:0';
-  const title=document.createElement('strong');title.textContent=`${index+1}. ${row.full_name||'کاربر بدون نام ثبت‌شده'} — ${winnerPrizeLabel(row.prize)}`;
+  const serial=wheelWinnersCache.length-wheelWinnersCache.findIndex(saved=>String(saved.id)===String(row.id));
+  const title=document.createElement('strong');title.textContent=`${serial}. ${row.full_name||'کاربر بدون نام ثبت‌شده'} — ${winnerPrizeLabel(row.prize)}`;
   const detail=document.createElement('small');detail.textContent=`${row.phone||'بدون شماره تلفن'} · ${new Date(row.created_at).toLocaleString(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-IR')} · ${row.period_key||''}`;
   const del=document.createElement('button');
   del.type='button';del.className='outline';del.textContent='حذف';
