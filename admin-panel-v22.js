@@ -12,7 +12,8 @@ en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Pe
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
 let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all';
-let serviceTotalSortDescending=true;
+let serviceTotalSortActive=true;
+let serviceTotalsError='';
 let initialized=false;
 let activeSegments=new Set();
 let customerCategories=[];
@@ -54,9 +55,10 @@ async function refreshAll(){
   // Direct table reads are blocked by customer-only RLS policies for the owner UI.
   const serviceTotalsResult=await db.rpc('owner_customer_service_totals');
   const serviceTotals=new Map();
+  serviceTotalsError='';
   if(serviceTotalsResult.error){
    console.error('Could not load customer service totals:',serviceTotalsResult.error.message);
-   msg('مجموع خدمات بارگذاری نشد. فایل SQL جدید را در Supabase اجرا کنید: '+serviceTotalsResult.error.message,true);
+   serviceTotalsError='مجموع خدمات بارگذاری نشد. فایل supabase/customer-service-totals.sql را در Supabase اجرا کنید: '+serviceTotalsResult.error.message;
   }else{
    (serviceTotalsResult.data||[]).forEach(record=>{
     const customerId=record.customer_id;
@@ -71,7 +73,7 @@ async function refreshAll(){
   $('adminStatRoles').textContent=roles.length;
   $('adminStatPermissions').textContent=permissions.length;
   renderSegmentFilters();renderUsers();renderRoles();renderPermissionRoleSelect();renderPermissions();
-  msg(t('success'));
+  if(serviceTotalsError)msg(serviceTotalsError,true);else msg(t('success'));
  }catch(e){msg(t('failed')+(e.message||e),true);}
 }
 function categoryLabel(c){return c.title||c.name||c.code;}
@@ -382,12 +384,13 @@ function setupAdminSearchSuggestions(){
 
 function updateServiceTotalSortButton(){
  const button=$('adminServiceTotalSort');if(!button)return;
- const labels={fa:serviceTotalSortDescending?'بالاترین مبلغ':'کمترین مبلغ',ps:serviceTotalSortDescending?'تر ټولو لوړ مبلغ':'تر ټولو ټیټ مبلغ',en:serviceTotalSortDescending?'Highest amount':'Lowest amount'};
- button.textContent=(labels[lang]||labels.fa);
- button.setAttribute('aria-pressed',serviceTotalSortDescending?'true':'false');
- button.style.background=serviceTotalSortDescending?'#fff7e8':'#eef6ff';
- button.style.borderColor=serviceTotalSortDescending?'#d9a441':'#9bbce0';
- button.style.color=serviceTotalSortDescending?'#8a4b08':'#174b7a';
+ const labels={fa:'بالاترین مبلغ',ps:'تر ټولو لوړ مبلغ',en:'Highest amount'};
+ const on=serviceTotalSortActive;
+ button.textContent=(labels[lang]||labels.fa)+(on?' ✓':'');
+ button.setAttribute('aria-pressed',on?'true':'false');
+ button.style.background=on?'#d97706':'#fff';
+ button.style.borderColor=on?'#d97706':'#cbd5df';
+ button.style.color=on?'#fff':'#526273';
 }
 async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
@@ -399,10 +402,8 @@ async function renderUsers(){
   const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
   return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
  });
- list.sort((a,b)=>{
-  const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);
-  return serviceTotalSortDescending?-diff:diff;
- });
+ // Off: keep the original order. On: highest total first (sort is stable for ties).
+ if(serviceTotalSortActive)list.sort((a,b)=>(Number(b.service_total)||0)-(Number(a.service_total)||0));
  if(!list.length){box.textContent=t('none');return;}
  box.replaceChildren();
  for(const u of list){
@@ -794,7 +795,7 @@ function bind(){
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminCategoryFilter')?.addEventListener('change',renderUsers);
  $('adminServiceTotalSort')?.addEventListener('click',()=>{
-  serviceTotalSortDescending=!serviceTotalSortDescending;
+  serviceTotalSortActive=!serviceTotalSortActive;
   updateServiceTotalSortButton();
   renderUsers();
  });
