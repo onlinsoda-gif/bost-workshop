@@ -67,6 +67,15 @@ async function refreshAll(){
    });
   }
   profiles.forEach(u=>{u.service_total=serviceTotals.get(String(u.id))||0;});
+  // Number of service records per customer. null = could not be loaded.
+  const countsResult=await db.rpc('owner_customer_service_counts');
+  if(countsResult.error){
+   serviceTotalsError='تعداد ثبت‌ها بارگذاری نشد. فایل supabase/customer-service-counts.sql را در Supabase اجرا کنید: '+countsResult.error.message;
+   profiles.forEach(u=>{u.service_count=null;});
+  }else{
+   const counts=new Map((countsResult.data||[]).map(r=>[String(r.customer_id),Number(r.record_count)||0]));
+   profiles.forEach(u=>{u.service_count=counts.get(String(u.id))||0;});
+  }
   await loadCustomerCategories();
   $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
@@ -412,7 +421,7 @@ async function renderUsers(){
   row.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();openCustomerDetail(u);}});
   const info=document.createElement('div');info.className='admin-user-info';
   const nameLine=document.createElement('div');nameLine.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;';
-  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—');name.style.cssText='display:block;min-width:0;flex:1;';
+  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—')+(u.service_count==null?'':' ('+new Intl.NumberFormat('fa-AF').format(u.service_count)+' ثبت)');name.style.cssText='display:block;min-width:0;flex:1;';
   const serviceTotal=document.createElement('span');serviceTotal.textContent='مجموع: '+new Intl.NumberFormat('fa-AF',{maximumFractionDigits:2}).format(Number(u.service_total)||0);
   serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
   nameLine.append(name,serviceTotal);
