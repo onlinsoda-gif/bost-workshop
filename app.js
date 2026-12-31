@@ -248,6 +248,12 @@ function renderWorkshopCustomerHistoryRows(){
   const date=new Date(record.created_at||'');
   return !Number.isNaN(date.getTime())&&(!from||date>=from)&&(!to||date<=to);
  });
+ const grandTotal=document.getElementById('workshopCustomerHistoryGrandTotal');
+ if(grandTotal){
+  const totalAmount=filtered.reduce((sum,record)=>sum+(Number(record.amount)||0),0);
+  const moneyFormat=new Intl.NumberFormat(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-AF');
+  grandTotal.textContent=(lang==='en'?'Total for all services: ':lang==='ps'?'د ټولو خدمتونو مجموعه: ':'مجموع تمام خدمات: ')+moneyFormat.format(totalAmount)+' '+(lang==='en'?'AFN':lang==='ps'?'افغانۍ':'افغانی');
+ }
  if(!filtered.length){host.innerHTML=`<p class="history-empty">${start||end?(lang==='en'?'No workshop records in this date range.':'در این بازه زمانی سابقه‌ای از طرف ورکشاپ ثبت نشده است.'):(lang==='ps'?'تر اوسه ورکشاپ ستاسو لپاره کوم خدمت نه دی ثبت کړی.':lang==='en'?'No workshop services have been recorded for you yet.':'هنوز خدمتی از طرف ورکشاپ برای شما ثبت نشده است.')}</p>`;return;}
  const money=value=>new Intl.NumberFormat(lang==='en'?'en-US':lang==='ps'?'ps-AF':'fa-AF').format(Number(value)||0);
  filtered.forEach(record=>{
@@ -296,7 +302,7 @@ function showPanel(type){activeServiceDetail=null;panel.classList.add('open');le
   ? `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${escapeHTML(vehicle.make||'—')}${vehicle.color?` · ${escapeHTML(vehicle.color)}`:''}${vehicle.year?` · ${escapeHTML(String(vehicle.year))}`:''}${vehicle.km?` · ${escapeHTML(String(vehicle.km))} km`:''}</p></section>`
   : `<section class="quick-note history-vehicle-details"><b>${t('registeredVehicle')}</b><p>${t('vehicleNotRegistered')}</p></section>`;
  html=vehicleDetails
-  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'ستاسو د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Repair history recorded by the workshop for you':'سوابق تعمیرات ثبت‌شده برای شما توسط ورکشاپ'}</h3><p class="workshop-customer-history-note">${lang==='ps'?'دا سابقې د ورکشاپ له خوا ستاسو حساب ته ثبتېږي.':lang==='en'?'Services recorded by the workshop for your account appear here.':'خدماتی که مدیر ورکشاپ برای حساب شما ثبت می‌کند، در این قسمت نمایش داده می‌شود.'}</p>${renderHistoryFilters()}<div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`;
+  + `<section class="workshop-customer-history"><h3>${lang==='ps'?'ستاسو د ورکشاپ له خوا ثبت شوې سابقې':lang==='en'?'Repair history recorded by the workshop for you':'سوابق تعمیرات ثبت‌شده برای شما توسط ورکشاپ'}</h3><p class="workshop-customer-history-note">${lang==='ps'?'دا سابقې د ورکشاپ له خوا ستاسو حساب ته ثبتېږي.':lang==='en'?'Services recorded by the workshop for your account appear here.':'خدماتی که مدیر ورکشاپ برای حساب شما ثبت می‌کند، در این قسمت نمایش داده می‌شود.'}</p>${renderHistoryFilters()}<div id="workshopCustomerHistoryGrandTotal" class="workshop-customer-history-grand-total" aria-live="polite">${lang==='ps'?'د ټولو خدمتونو مجموعه: ۰ افغانۍ':lang==='en'?'Total for all services: 0 AFN':'مجموع تمام خدمات: ۰ افغانی'}</div><div id="workshopCustomerHistoryList" aria-live="polite"><p>${lang==='ps'?'سابقې بارېږي...':lang==='en'?'Loading service history...':'در حال بارگذاری سوابق خدمات...'}</p></div></section>`;
 }
 else if(type==='expenses'){title=t('expenses');html=renderExpenseForm()+`<h3 class="expense-history-title">سوابق مصارف</h3>`+renderExpenseFilters()+`<div id="expenseFilteredRecords">${renderExpenseRecords()}</div>`;}
 else if(type==='oil'){title=t('oil');html=renderOilLog();}
