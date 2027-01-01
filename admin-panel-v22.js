@@ -405,6 +405,17 @@ function updateServiceTotalSortButton(){
  button.style.color=on?'#fff':'#526273';
 }
 let usersRenderRun=0;
+const dayFormat=(v,locale)=>new Intl.DateTimeFormat(locale,{timeZone:'Asia/Kabul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v));
+function tickClock(){const el=$('adminNow');if(el)el.textContent=dayFormat(Date.now(),'fa-IR-u-ca-persian')+' '+new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Kabul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
+tickClock();setInterval(tickClock,1000);
+function inDateRange(u){
+ const from=$('adminFromDate')?.value,to=$('adminToDate')?.value;
+ if(!from&&!to)return true;
+ if(!u.created_at)return false;
+ const d=dayFormat(u.created_at,'en-CA');
+ return (!from||d>=from)&&(!to||d<=to);
+}
+function clearDateFilter(){for(const id of ['adminFromDate','adminToDate']){const input=$(id);if(!input)continue;input.value='';const shown=input.parentNode.querySelector('.sh-date-display');if(shown)shown.value='';}}
 async function loadStaffIds(){
   const {data,error}=await db.from('workshop_user_roles').select('user_id');
   if(error){console.warn('Could not load staff list:',error.message);return;}
@@ -439,7 +450,7 @@ async function loadStaffIds(){
   const segs=Array.isArray(u.customer_segments)?u.customer_segments:[];
   const base=userListFilter==='staff'?(staffIds.has(u.id)&&u.role!=='admin'):userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
   const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
-  return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
+  return base&&categoryMatch&&inDateRange(u)&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
  });
  // On: highest to lowest. Off: lowest to highest.
  list.sort((a,b)=>{const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);return serviceTotalSortActive?-diff:diff;});
@@ -814,7 +825,14 @@ function bind(){
   document.querySelectorAll('[data-user-list-mode]').forEach(x=>x.classList.toggle('active',x===b));
   renderUsers();
  }));
- $('adminRoleForm')?.addEventListener('submit',createRole);
+   for(const id of ['adminFromDate','adminToDate'])$(id)?.addEventListener('change',()=>{
+   const input=$(id),shown=input.parentNode.querySelector('.sh-date-display');
+   if(shown)shown.value=input.value?dayFormat(input.value+'T12:00:00Z','fa-IR-u-ca-persian'):'';
+   renderUsers();
+  });
+  $('adminClearDates')?.addEventListener('click',()=>{clearDateFilter();renderUsers();});
+  document.querySelector('[data-user-list-mode="all"]')?.addEventListener('click',()=>{clearDateFilter();renderUsers();});
+$('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
  $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);updateWheelFormLanguage();

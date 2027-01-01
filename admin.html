@@ -35,7 +35,7 @@
 <p id="adminAccessStatus" role="status" aria-live="polite">در حال آماده‌سازی پنل مدیریت...</p>
 <main>
 <section id="adminPanel" class="panel admin-panel" hidden aria-labelledby="adminPanelTitle">
-  <div class="panel-head"><div><h2 id="adminPanelTitle">مدیریت ورکشاپ</h2><p class="admin-subtitle">پنل مدیر اصلی</p></div><button class="close" id="adminRefresh" type="button" aria-label="تازه‌سازی">↻</button></div>
+  <div class="panel-head"><div><div style="display:flex;align-items:center;gap:8px;white-space:nowrap"><h2 id="adminPanelTitle" style="margin:0">مدیریت ورکشاپ</h2><time id="adminNow" style="font-size:12px;font-weight:700"></time></div><p class="admin-subtitle">پنل مدیر اصلی</p></div><button class="close" id="adminRefresh" type="button" aria-label="تازه‌سازی">↻</button></div>
   <section id="adminModulesHome" class="admin-modules-home" aria-label="فهرست مدیریت ورکشاپ">
     <div class="admin-modules-grid">
       <button type="button" class="admin-module-card" data-admin-open="adduser"><span class="admin-module-icon">👤</span><strong>کاربران فعلی</strong></button><button type="button" class="admin-module-card" data-admin-open="editusers"><span class="admin-module-icon">✏️</span><strong>ویرایش کاربران</strong></button>
@@ -76,11 +76,12 @@
   </div>
   <div id="adminUsersView" class="admin-view" hidden>
     <h3 id="adminUsersHeading">کاربران و کارمندان</h3>
-  <div class="admin-stats" id="adminStats">
-    <article><span>کاربران عادی</span><strong id="adminStatUsers">—</strong></article>
-    <article><span>مشتریان واقعی</span><strong id="adminStatCustomers">—</strong></article>
-    <article><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
-    <article class="admin-permissions-sort-card"><span>مجوزها</span><strong id="adminStatPermissions">—</strong><button id="adminServiceTotalSort" type="button" aria-pressed="true" style="margin-top:8px;width:100%;padding:8px 10px;border:1px solid #d9a441;border-radius:9px;background:#fff7e8;color:#8a4b08;font:inherit;font-size:12px;font-weight:700;cursor:pointer;">بالاترین مبلغ</button></article>
+  <div class="admin-stats" id="adminStats" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:4px">
+    <article style="padding:6px;min-width:0;text-align:center"><span>کاربران عادی</span><strong id="adminStatUsers">—</strong></article>
+    <article style="padding:6px;min-width:0;text-align:center"><span>مشتریان واقعی</span><strong id="adminStatCustomers">—</strong></article>
+    <article style="padding:6px;min-width:0;text-align:center"><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
+    <article style="padding:6px;min-width:0;text-align:center" class="admin-permissions-sort-card"><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
+    <button id="adminServiceTotalSort" type="button" aria-pressed="true" style="min-width:0;padding:4px;border:1px solid #d9a441;border-radius:12px;background:#fff7e8;color:#8a4b08;font:inherit;font-size:11px;font-weight:700;cursor:pointer;">بالاترین مبلغ</button>
   </div>
     <div class="admin-user-list-switch">
       <button type="button" class="active" data-user-list-mode="all">تمام کاربران</button>
@@ -88,6 +89,11 @@
       <button type="button" data-user-list-mode="staff">کارمندان</button>
     </div>
     <input id="adminSearch" type="search" placeholder="جست‌وجوی نام، آیدی، تلفن یا ایمیل">
+    <div id="adminDateFilter" style="display:flex;align-items:end;gap:8px;margin:10px 0">
+      <label style="flex:1;min-width:0">از<input id="adminFromDate" type="date"></label>
+      <label style="flex:1;min-width:0">تا<input id="adminToDate" type="date"></label>
+      <button type="button" id="adminClearDates" aria-label="پاک کردن" style="width:auto;min-height:42px;margin:0;padding:0 14px;border:1px solid #d7dfe8;border-radius:10px;background:#f5f7fb;color:#24364b;font:inherit">×</button>
+    </div>
     <div id="adminCustomerSegments" class="admin-customer-segments" aria-label="فیلتر دسته‌بندی‌ها"></div>
     <p class="admin-segment-hint">برای تغییر بین مشتری و کارمند، دکمه کنار مجموع را بزنید.</p>
     <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
@@ -189,7 +195,7 @@
 </main>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="supabase-config.js"></script><script defer src="offline-sync.js?v=2"></script>
-<script defer src="jalali-calendar.js?v=2"></script><script defer src="admin-panel-v22.js?v=55"></script><script defer src="motor-tips-admin.js?v=5"></script><script defer src="services-admin.js?v=20"></script>
+<script defer src="jalali-calendar.js?v=2"></script><script defer src="admin-panel-v22.js?v=56"></script><script defer src="motor-tips-admin.js?v=5"></script><script defer src="services-admin.js?v=20"></script>
 <script defer src="/offline.js?v=1"></script>
 <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
 <a class="bottom-nav-item" href="/" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>
