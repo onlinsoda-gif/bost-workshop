@@ -444,7 +444,7 @@ async function loadStaffIds(){
  // On: highest to lowest. Off: lowest to highest.
  list.sort((a,b)=>{const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);return serviceTotalSortActive?-diff:diff;});
  if(!list.length){box.textContent=t('none');return;}
- box.replaceChildren();
+ const next=document.createDocumentFragment();
  for(const u of list){
   const row=document.createElement('div');row.className='admin-user-row';row.style.cursor='pointer';row.setAttribute('role','button');row.setAttribute('tabindex','0');
   row.addEventListener('click',e=>{if(e.target.closest('button,input,select,label,a'))return;openCustomerDetail(u);});
@@ -457,9 +457,10 @@ async function loadStaffIds(){
   nameLine.append(name,serviceTotal);
    if(u.role!=='admin'){
     const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'';
-    const type=document.createElement('button');type.type='button';type.textContent=now==='staff'?'کارمند':now==='customer'?'مشتری':'—';
-    type.setAttribute('aria-label','تغییر نوع کاربر');
-    type.style.cssText='flex:0 0 auto;width:64px;margin:0;min-height:0;border:1px solid #173b60;border-radius:9px;font:inherit;font-size:13px;font-weight:700;padding:6px 0;background:'+(now==='staff'?'#173b60':'#fff')+';color:'+(now==='staff'?'#fff':'#173b60')+';';
+    const type=document.createElement('button');type.type='button';
+    const paint=v=>{const c=v==='staff'?'#111':v==='customer'?'#16834a':'#8a94a3';type.textContent=v==='staff'?'کارمند':v==='customer'?'مشتری':'—';
+     type.style.cssText='flex:0 0 auto;width:auto;min-width:54px;min-height:0;margin:0;padding:3px 8px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:'+c+';';};
+    paint(now);type.setAttribute('aria-label','تغییر نوع کاربر');
     type.addEventListener('click',async()=>{
      const next=now==='customer'?'staff':'customer';
      type.disabled=true;
@@ -471,7 +472,7 @@ async function loadStaffIds(){
        const custom=(data||[]).some(x=>roles.find(r=>r.id===x.role_id)?.code!=='staff');
        if(custom&&!confirm('نقش کاری این شخص حذف شود و به مشتریان برود؟')){type.disabled=false;return;}
       }
-      await setUserType(u,next);msg('ذخیره شد.');
+      await setUserType(u,next);paint(next);msg('ذخیره شد.');
      }catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
      renderUsers();
     });
@@ -538,8 +539,9 @@ async function loadStaffIds(){
   }
   // A newer render started while this one was waiting: stop, or cards appear twice.
   if(run!==usersRenderRun)return;
-  row.append(info,controls);box.append(row);
+  row.append(info,controls);next.append(row);
  }
+ if(run===usersRenderRun)box.replaceChildren(next);
 }
 async function createCustomerCategory(e){
  e?.preventDefault();
