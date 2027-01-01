@@ -402,8 +402,10 @@ function updateServiceTotalSortButton(){
  button.style.borderColor=on?'#d97706':'#cbd5df';
  button.style.color=on?'#fff':'#526273';
 }
+let usersRenderRun=0;
 async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
+ const run=++usersRenderRun;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
  const chosenCategory=$('adminCategoryFilter')?.value||'';
  const list=profiles.filter(u=>{
@@ -484,6 +486,8 @@ async function renderUsers(){
    });
    controls.append(select,save);
   }
+  // A newer render started while this one was waiting: stop, or cards appear twice.
+  if(run!==usersRenderRun)return;
   row.append(info,controls);box.append(row);
  }
 }

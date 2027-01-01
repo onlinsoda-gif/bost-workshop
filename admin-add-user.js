@@ -28,6 +28,10 @@ form.addEventListener('submit',async e=>{
  if(password!==form.elements.confirm.value)return say('تکرار رمز عبور یکسان نیست.');
  button.disabled=true;say('در حال ثبت...');
  try{
+  const existing=await adminClient.rpc('owner_list_registered_users');
+  if(existing.error)throw existing.error;
+  const same=(existing.data||[]).find(u=>digits(u.phone)===phone);
+  if(same)throw new Error(`این شماره تلفن قبلاً برای «${same.full_name||same.email}» ثبت شده است.`);
   const {data,error}=await signupClient.auth.signUp({email,password,options:{data:{full_name,phone,preferred_language:'fa'}}});
   if(error)throw error;
   // With email confirmation on, Supabase returns an empty identity list for an existing email.
