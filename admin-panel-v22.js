@@ -431,8 +431,9 @@ async function loadStaffIds(){
    check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:false}));
    u.is_customer=false;
   }else{
-   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:true}));
-   u.is_customer=true;
+   const isCustomer=type==='customer';
+   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:isCustomer}));
+   u.is_customer=isCustomer;
    check(await db.from('workshop_user_roles').delete().eq('user_id',u.id));
    staffIds.delete(u.id);
   }
@@ -468,13 +469,14 @@ async function loadStaffIds(){
   serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
   nameLine.append(name,serviceTotal);
    if(u.role!=='admin'){
-    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'';
+    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'user';
     const type=document.createElement('button');type.type='button';
-    const paint=v=>{const c=v==='staff'?'#111':v==='customer'?'#16834a':'#8a94a3';type.textContent=v==='staff'?'کارمند':v==='customer'?'مشتری':'—';
+    const paint=v=>{const c=v==='staff'?'#111':v==='customer'?'#16834a':'#64748b';type.textContent=v==='staff'?'کارمند':v==='customer'?'مشتری':'کاربر';
      type.style.cssText='flex:0 0 auto;width:auto;min-width:54px;min-height:0;margin:0;padding:3px 8px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:'+c+';';};
     paint(now);type.setAttribute('aria-label','تغییر نوع کاربر');
     type.addEventListener('click',async()=>{
-     const next=now==='customer'?'staff':'customer';
+     // ترتیب: کاربر ← مشتری ← کارمند ← کاربر
+     const next=now==='user'?'customer':now==='customer'?'staff':'user';
      type.disabled=true;
      try{
       if(now==='staff'){
@@ -482,7 +484,7 @@ async function loadStaffIds(){
        const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
        if(error)throw error;
        const custom=(data||[]).some(x=>roles.find(r=>r.id===x.role_id)?.code!=='staff');
-       if(custom&&!confirm('نقش کاری این شخص حذف شود و به مشتریان برود؟')){type.disabled=false;return;}
+       if(custom&&!confirm('نقش کاری این شخص حذف شود و به کاربر عادی تبدیل شود؟')){type.disabled=false;return;}
       }
       await setUserType(u,next);paint(next);msg('ذخیره شد.');
      }catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
@@ -493,6 +495,14 @@ async function loadStaffIds(){
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
   const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='ثبت‌نام: '+(u.created_at?dayFormat(u.created_at,'fa-IR-u-ca-persian'):'—');
+  const joined=new Date(u.created_at||NaN);
+  if(!Number.isNaN(joined.getTime())){
+   const days=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(joined).setHours(0,0,0,0))/86400000));
+   const elapsed=document.createElement('span');
+   elapsed.textContent=days?new Intl.NumberFormat('fa-AF').format(days)+' روز پیش':'امروز';
+   elapsed.style.cssText='color:#16834a;font-weight:800;margin-inline-end:8px;';
+   meta.prepend(elapsed);
+  }
   info.append(nameLine,detail,email,meta);
   row.append(info);next.append(row);
  }
