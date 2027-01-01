@@ -243,9 +243,7 @@ function renderSegmentFilters(){
  const toggleText=document.createElement('span');
  const updateToggle=()=>{
   const selectedCount=activeSegments.size;
-  toggleText.textContent=selectedCount
-   ? `${selectedCount.toLocaleString('fa-AF')} دسته‌بندی انتخاب شده`
-   : 'همه دسته‌بندی‌ها';
+  toggleText.textContent=selectedCount?`دسته‌ها (${selectedCount.toLocaleString('fa-AF')})`:'دسته‌ها';
  };
  updateToggle();toggle.append(toggleText);
  const panel=document.createElement('div');panel.className='admin-category-dropdown-panel';panel.hidden=true;
