@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صفحه کاربر | BOST WORKSHOP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#173b5d;font-family:system-ui,Tahoma,sans-serif}
+header{background:#0f2a4a;color:#fff;padding:18px}header a{color:#fff;text-decoration:none}h1{font-size:21px;margin:12px 0 4px}
+main{max-width:460px;margin:auto;padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{font:inherit;color:inherit;background:#fff;border:1px solid #e0e5e9;border-radius:16px;padding:18px 8px;font-weight:700}
+.grid span{display:block;font-size:28px;margin-bottom:6px}
+.card{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:14px;margin-top:10px;overflow-wrap:anywhere;white-space:pre-line}
+[hidden]{display:none!important}
+#back{font:inherit;border:0;background:#f28c13;color:#fff;border-radius:10px;padding:10px 18px}
+</style>
+</head>
+<body>
+<header><a href="admin-edit-users.html">← بازگشت به کاربران</a><h1 id="name">…</h1><div id="sub">نمایش صفحه کاربر (فقط دیدن)</div></header>
+<main><p id="msg" role="status">در حال بارگذاری...</p><div id="tiles" class="grid"></div><section id="page" hidden><button id="back" type="button">← خانه</button><h2 id="title"></h2><div id="body"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="admin-user-view.js?v=1"></script>
+</body>
+</html>

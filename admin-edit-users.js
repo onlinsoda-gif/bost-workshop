@@ -30,6 +30,7 @@ function card(u){
  const box=make('div',null,'card'),actions=make('div',null,'actions');
  box.append(make('strong',`${u.customer_code??'—'} · ${u.full_name||'بدون نام'}`),make('small','تلفن: '+(u.phone||'ثبت نشده')),make('small','ایمیل: '+(u.email||'ثبت نشده')),make('small','آیدی: '+u.id),actions);
  actions.append(btn('ویرایش','plain',()=>box.replaceWith(editor(u))));
+ actions.append(btn('صفحه کاربر','',()=>{location.href='admin-user-view.html?id='+encodeURIComponent(u.id);}));
  // The manager account cannot be deleted.
  if(u.role!=='admin')actions.append(btn('حذف','danger',e=>remove(u,e.target)));
  return box;
