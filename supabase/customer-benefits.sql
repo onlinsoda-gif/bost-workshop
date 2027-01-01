@@ -4,6 +4,16 @@ alter table public.wheel_spin_history add column if not exists record_no bigint 
 alter table public.wheel_spin_history add column if not exists claimed_at timestamptz;
 create unique index if not exists wheel_spin_history_record_no_idx on public.wheel_spin_history(record_no);
 
+-- Allow each signed-in customer to read only their own wheel-spin history.
+-- RLS is enabled for this table in wheel-visit-chances.sql.
+grant select on public.wheel_spin_history to authenticated;
+drop policy if exists wheel_spin_history_read_own on public.wheel_spin_history;
+create policy wheel_spin_history_read_own
+  on public.wheel_spin_history
+  for select
+  to authenticated
+  using (customer_id = auth.uid());
+
 create table if not exists public.customer_benefits (
   id uuid primary key default gen_random_uuid(),
   record_no bigint generated always as identity unique,
