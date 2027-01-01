@@ -530,6 +530,17 @@ async function loadStaffIds(){
    elapsed.style.cssText='display:inline-block;width:auto;white-space:nowrap;unicode-bidi:isolate;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:3px 8px;font-weight:800;';
    meta.prepend(elapsed);
   }
+  // آخرین مراجعه بر اساس ثبت ریکارد خدمات (کادر آبی) و مدت سپری‌شده از آن (سرخ کمرنگ)
+  meta.style.cssText='display:flex;direction:rtl;flex-wrap:wrap;align-items:center;gap:8px;';
+  const chip=(text,colors)=>{const el=document.createElement('span');el.textContent=text;el.dir='rtl';el.style.cssText='display:inline-block;white-space:nowrap;unicode-bidi:isolate;border-radius:8px;padding:3px 8px;font-weight:800;'+colors;return el;};
+  const visitValue=customerLastVisits.get(String(u.id));
+  const visit=new Date(visitValue||NaN);
+  const hasVisit=!Number.isNaN(visit.getTime());
+  meta.append(chip('آخرین مراجعه: '+(hasVisit?dayFormat(visitValue,'fa-IR-u-ca-persian'):(Number(u.service_count)>0?'نامشخص':'ثبت نشده')),'color:#1d4ed8;background:#eff6ff;border:1px solid #93c5fd;'));
+  if(hasVisit){
+   const visitDays=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(visit).setHours(0,0,0,0))/86400000));
+   meta.append(chip(new Intl.NumberFormat('fa-AF').format(visitDays)+' روز','color:#f87171;background:#fff7f7;border:1px solid #fecaca;'));
+  }
   info.append(nameLine,detail,email,meta);
   row.append(info);next.append(row);
  }
