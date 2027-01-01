@@ -482,64 +482,7 @@ async function loadStaffIds(){
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
   const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
   info.append(nameLine,detail,email,meta);
-  const controls=document.createElement('div');controls.className='admin-user-controls';controls.addEventListener('click',e=>e.stopPropagation());
-  const customerLabel=document.createElement('label');customerLabel.className='admin-customer-toggle';
-  const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
-  const customerText=document.createElement('span');customerText.textContent='افزودن به مشتریان';
-  customerCheck.addEventListener('change',async()=>{
-   customerCheck.disabled=true;
-   try{
-    const {error}=await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:customerCheck.checked});
-    if(error)throw error;
-    u.is_customer=customerCheck.checked;
-    $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
-    if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
-    msg(customerCheck.checked?'کاربر به مجموعه مشتریان اضافه شد.':'کاربر از مجموعه مشتریان خارج شد.');
-    renderUsers();
-   }catch(e){customerCheck.checked=!customerCheck.checked;customerCheck.disabled=false;msg('تغییر وضعیت مشتری ناموفق بود: '+e.message,true);}
-  });
-  customerLabel.append(customerCheck,customerText);controls.append(customerLabel);
-  if(u.is_customer){
-   const selected=new Set(Array.isArray(u.customer_segments)?u.customer_segments:[]);
-   customerCategories.forEach(c=>{
-    const label=document.createElement('label');label.className='admin-user-segment';
-    const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(c.code);
-    const caption=document.createElement('span');caption.textContent=categoryLabel(c);
-    check.addEventListener('change',async()=>{
-     check.disabled=true;
-     const next=[...selected];if(check.checked){if(!next.includes(c.code))next.push(c.code);}else{const i=next.indexOf(c.code);if(i>=0)next.splice(i,1);}
-     try{
-      const {error}=await db.rpc('owner_set_customer_segments',{target_user_id:u.id,segment_codes:next});
-      if(error)throw error;
-      u.customer_segments=next;selected.clear();next.forEach(x=>selected.add(x));msg('دسته‌بندی مشتری ذخیره شد.');renderUsers();
-     }catch(e){check.checked=!check.checked;check.disabled=false;msg('ذخیره دسته‌بندی ناموفق بود: '+e.message,true);}
-    });
-    label.append(check,caption);controls.append(label);
-   });
-  }
-  if(userListFilter!=='customers'){
-   const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
-   if(error)console.warn(error.message);
-   const assigned=(data||[]).map(x=>x.role_id);
-   const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
-   const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
-   roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
-   select.value=assigned[0]||'';
-   const save=document.createElement('button');save.type='button';save.className='outline';save.textContent=t('assign');
-   save.addEventListener('click',async()=>{
-    save.disabled=true;
-    try{
-     const del=await db.from('workshop_user_roles').delete().eq('user_id',u.id);if(del.error)throw del.error;
-     if(select.value){const ins=await db.from('workshop_user_roles').insert({user_id:u.id,role_id:select.value,assigned_by:currentUserId});if(ins.error)throw ins.error;}
-      await loadStaffIds();if(userListFilter==='staff')renderUsers();
-     msg(t('success'));save.disabled=false;
-    }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
-   });
-   controls.append(select,save);
-  }
-  // A newer render started while this one was waiting: stop, or cards appear twice.
-  if(run!==usersRenderRun)return;
-  row.append(info,controls);next.append(row);
+  row.append(info);next.append(row);
  }
  if(run===usersRenderRun)box.replaceChildren(next);
 }
