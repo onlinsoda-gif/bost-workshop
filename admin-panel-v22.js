@@ -131,7 +131,7 @@ function fillServiceTypeSelect(select){
  select.value=customerServiceCatalog.some(item=>item.id===current)?current:'';
 }
 function openServiceTypes(onChange){
- const page=document.createElement('section');page.style.cssText='position:fixed;inset:0;z-index:100000;background:#f4f6f9;overflow-y:auto;padding:18px 16px 32px;direction:rtl;';
+ const page=document.createElement('section');page.className='bost-tr-page';page.style.cssText='position:fixed;inset:0;z-index:100000;background:#f4f6f9;overflow-y:auto;padding:18px 16px 32px;direction:rtl;';
  const el=(tag,text,css)=>{const node=document.createElement(tag);if(text)node.textContent=text;node.style.cssText=css||'';if(tag==='button')node.type='button';return node;};
  const button=(text,css)=>el('button',text,'padding:10px 14px;border:1px solid #cbd5df;border-radius:10px;background:#fff;color:#173b5d;font:inherit;'+(css||''));
  const back=button('← بازگشت');back.onclick=()=>page.remove();
@@ -151,7 +151,7 @@ function openServiceTypes(onChange){
    const edit=button('ویرایش'),del=button('حذف','color:#a33;border-color:#e5b0b0;');
    edit.onclick=()=>{editingId=item.id;input.value=item.title;submit.textContent='ذخیره تغییر';cancel.hidden=false;input.focus();};
    del.onclick=async()=>{
-    if(!confirm(`خدمت «${item.title}» حذف شود؟`))return;
+    const question=`خدمت «${item.title}» حذف شود؟`;if(!confirm(window.bostTranslate?.(question)||question))return;
     del.disabled=true;
     const {data,error}=await db.from('service_types').delete().eq('id',item.id).select('id');
     if(error||!data?.length){del.disabled=false;status.textContent='حذف ناموفق بود: '+(error?.message||'اجازه این کار را ندارید.');return;}
@@ -230,7 +230,7 @@ async function loadCustomerServiceRecords(userId,host){
    form.scrollIntoView({behavior:'smooth',block:'start'});
   });
   del.addEventListener('click',async()=>{
-   if(!confirm(`ثبت شماره ${record.customer_record_no??record.record_no} حذف شود؟`))return;
+   const question=`ثبت شماره ${record.customer_record_no??record.record_no} حذف شود؟`;if(!confirm(window.bostTranslate?.(question)||question))return;
    del.disabled=true;const {error}=await db.from('customer_service_records').delete().eq('id',record.id).eq('customer_id',userId);
    if(error){del.disabled=false;msg('حذف خدمت ناموفق بود: '+error.message,true);return;}
    msg('خدمت حذف شد.');await loadCustomerServiceRecords(userId,host);
