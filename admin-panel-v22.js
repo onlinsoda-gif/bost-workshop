@@ -499,8 +499,10 @@ async function loadStaffIds(){
   if(!Number.isNaN(joined.getTime())){
    const days=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(joined).setHours(0,0,0,0))/86400000));
    const elapsed=document.createElement('span');
-   elapsed.textContent=days?new Intl.NumberFormat('fa-AF').format(days)+' روز پیش':'امروز';
-   elapsed.style.cssText='color:#16834a;font-weight:800;margin-inline-end:8px;';
+   elapsed.textContent=new Intl.NumberFormat('fa-AF').format(days)+' روز';
+   elapsed.dir='rtl';
+   meta.style.cssText='display:flex;direction:rtl;flex-wrap:wrap;align-items:center;gap:8px;';
+   elapsed.style.cssText='display:inline-block;width:auto;white-space:nowrap;unicode-bidi:isolate;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:3px 8px;margin-left:10px;font-weight:800;';
    meta.prepend(elapsed);
   }
   info.append(nameLine,detail,email,meta);
