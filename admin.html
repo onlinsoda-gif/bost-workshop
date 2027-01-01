@@ -23,8 +23,8 @@
 .wheel-admin-preview{text-align:center}.wheel-admin-preview h4{margin:0 0 12px}.wheel-admin-preview canvas{display:block;width:min(100%,390px);height:auto;margin:0 auto}.wheel-admin-preview p,.wheel-admin-card .hint{color:#77818b;font-size:.9rem}
 .wheel-admin-card h3{margin:4px 0 18px}.wheel-admin-card input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;margin:5px 0 12px}
 .wheel-admin-toggle{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:700}.wheel-admin-toggle input{width:22px;height:22px;accent-color:#1aa45e}
-.wheel-prize-row{display:grid;grid-template-columns:72px 58px minmax(110px,1fr) minmax(110px,1fr) 48px;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #e6ebef;direction:ltr}.wheel-prize-row input{margin:0!important;min-width:0;direction:rtl}.wheel-prize-row .wheel-chance{width:48px!important;max-width:48px;text-align:center;padding:9px 2px!important}.wheel-prize-row .wheel-percent{font-size:12px;font-weight:800;color:#65717c;text-align:center;white-space:nowrap}.wheel-prize-row .wheel-color{width:48px!important;height:42px;padding:3px}.wheel-delete-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}.wheel-prize-row .wheel-delete{width:42px;height:42px;padding:0;border:0;border-radius:12px;background:#fff0f0;color:#e32636;font-size:34px;line-height:1;font-weight:500}.wheel-prize-row .wheel-delete:disabled{opacity:.35}.wheel-admin-add{display:grid;grid-template-columns:minmax(110px,1fr) minmax(110px,1fr) 70px 64px auto;gap:9px;align-items:center;margin-top:18px}.wheel-admin-add input{margin:0!important;min-width:0}.wheel-admin-add button{white-space:nowrap}.wheel-admin-save{width:100%;padding:17px!important;background:#16a45d!important;border-color:#16a45d!important;font-weight:800}
-@media(max-width:560px){.wheel-prize-row{grid-template-columns:54px 42px minmax(0,1fr) minmax(0,1fr) 38px;gap:5px}.wheel-prize-row input{font-size:12px;padding:10px 5px}.wheel-prize-row .wheel-chance{width:38px!important;max-width:38px;font-size:12px}.wheel-prize-row .wheel-color{width:38px!important;height:38px}.wheel-prize-row .wheel-delete{width:34px;height:34px;font-size:28px}.wheel-prize-row .wheel-percent{font-size:11px}.wheel-admin-add{grid-template-columns:1fr 1fr 58px}.wheel-admin-add button{grid-column:1/-1}}
+.wheel-prize-row{display:grid;grid-template-columns:42px 58px minmax(110px,1fr) minmax(110px,1fr);gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #e6ebef;direction:ltr}.wheel-prize-row input{margin:0!important;min-width:0;direction:rtl}.wheel-prize-row .wheel-color{width:48px!important;height:42px;padding:3px}.wheel-delete-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}.wheel-prize-row .wheel-delete{width:42px;height:42px;padding:0;border:0;border-radius:12px;background:#fff0f0;color:#e32636;font-size:34px;line-height:1;font-weight:500}.wheel-prize-row .wheel-delete:disabled{opacity:.35}.wheel-admin-add{display:grid;grid-template-columns:minmax(110px,1fr) minmax(110px,1fr) 64px auto;gap:9px;align-items:center;margin-top:18px}.wheel-admin-add input{margin:0!important;min-width:0}.wheel-admin-add button{white-space:nowrap}.wheel-admin-save{width:100%;padding:17px!important;background:#16a45d!important;border-color:#16a45d!important;font-weight:800}
+@media(max-width:560px){.wheel-prize-row{grid-template-columns:34px 38px minmax(0,1fr) minmax(0,1fr);gap:5px}.wheel-prize-row input{font-size:12px;padding:10px 5px}.wheel-prize-row .wheel-color{width:38px!important;height:38px}.wheel-prize-row .wheel-delete{width:34px;height:34px;font-size:28px}.wheel-admin-add{grid-template-columns:1fr 1fr 58px}.wheel-admin-add button{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -160,6 +160,7 @@
   </section>
   <section id="adminWheelView" class="admin-view" hidden>
     <h3>🎡 تنظیمات گردونه شانس</h3>
+    <p class="hint"><a href="/wheel/admin.html" target="_blank" rel="noopener">باز کردن مدیریت مراجعه‌ها، تأیید شانس و تعیین جایزه اختصاصی ←</a></p>
     <section class="wheel-admin-preview">
       <h4>پیش‌نمایش گردونه</h4>
       <canvas id="adminWheelPreview" width="560" height="560" aria-label="پیش‌نمایش گردونه شانس"></canvas>
@@ -171,10 +172,7 @@
       <input id="wheelTitle" type="text" maxlength="80" value="گردونه شانس">
       <label class="admin-field-label" for="wheelDescription">توضیح کوتاه</label>
       <input id="wheelDescription" type="text" maxlength="180" value="گردونه را بچرخانید و جایزه بگیرید">
-      <label class="admin-field-label" for="wheelSpinLimit">تعداد چرخش مجاز برای هر مشتری در روز</label>
-      <input id="wheelSpinLimit" type="number" min="0" max="100" value="1">
-      <label class="admin-field-label" for="wheelMinPurchase">حداقل مبلغ خرید برای چرخاندن (افغانی؛ صفر = بدون شرط)</label>
-      <input id="wheelMinPurchase" type="number" min="0" step="1" value="0">
+      <p class="hint">هر مشتری فقط یک شانس فعال دارد. مبلغ فاکتور و تعداد چرخش روزانه در دریافت شانس هیچ نقشی ندارد.</p>
       <label class="wheel-admin-toggle"><input id="wheelEnabled" type="checkbox" checked> گردونه شانس فعال باشد</label>
     </section>
     <section class="wheel-admin-card">
@@ -183,11 +181,10 @@
       <form id="adminWheelPrizeForm" class="wheel-admin-add">
         <input name="fa" maxlength="40" placeholder="نام به دری" aria-label="نام به دری">
         <input name="ps" maxlength="40" placeholder="نوم په پښتو" aria-label="نوم په پښتو">
-        <input name="chance" type="number" min="1" max="100000" value="10" aria-label="میزان شانس">
         <input name="color" type="color" value="#f2a51a" aria-label="رنگ جایزه">
         <button class="primary" type="submit">＋ افزودن عنوان جدید</button>
       </form>
-      <p class="hint">برای هر عنوان، نام دری و پشتو را جداگانه وارد کنید. درصد شانس زیر علامت × نمایش داده می‌شود و خودکار محاسبه می‌گردد.</p>
+      <p class="hint">این فهرست، کاتالوگ جوایز است. مدیر اصلی برای هر شانس فعال یک جایزه مشخص می‌کند؛ گردونه روی همان جایزه می‌ایستد و انتخاب تصادفی انجام نمی‌شود.</p>
       <button id="adminWheelSave" class="primary wheel-admin-save" type="button">ذخیره تنظیمات</button>
     </section>
     <p id="wheelAdminStatus" class="hint" role="status" aria-live="polite"></p>
@@ -223,7 +220,7 @@
 </main>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="supabase-config.js"></script><script defer src="offline-sync.js?v=2"></script>
-<script defer src="jalali-calendar.js?v=2"></script><script defer src="admin-panel-v22.js?v=70"></script><script defer src="admin-i18n.js?v=2"></script><script defer src="motor-tips-admin.js?v=5"></script><script defer src="services-admin.js?v=20"></script>
+<script defer src="jalali-calendar.js?v=2"></script><script defer src="admin-panel-v22.js?v=71"></script><script defer src="admin-i18n.js?v=2"></script><script defer src="motor-tips-admin.js?v=5"></script><script defer src="services-admin.js?v=20"></script>
 <script defer src="/offline.js?v=1"></script>
 <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
 <a class="bottom-nav-item" href="/" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>
