@@ -88,13 +88,22 @@
       <button type="button" data-user-list-mode="customers">مشتریان</button>
       <button type="button" data-user-list-mode="staff">کارمندان</button>
     </div>
-    <input id="adminSearch" type="search" placeholder="جست‌وجوی نام، آیدی، تلفن یا ایمیل">
+    
+    <style>
+#adminSearchRow{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+#adminSearchRow #adminSearch{flex:1;min-width:0;width:auto;margin:0}
+#adminSearchRow #adminCustomerSegments{flex:0 0 42%;min-width:0;margin:0;display:block}
+#adminSearchRow .admin-category-dropdown{height:100%}
+#adminSearchRow .admin-category-dropdown-toggle{height:100%;min-height:46px;padding:8px 10px;gap:4px;border-radius:10px;font-size:13px}
+#adminSearchRow .admin-category-dropdown-panel{left:0;right:auto;width:min(320px,80vw)}
+</style>
+<div id="adminSearchRow"><input id="adminSearch" type="search" placeholder="جست‌وجوی نام، آیدی، تلفن یا ایمیل"><div id="adminCustomerSegments" class="admin-customer-segments" aria-label="فیلتر دسته‌بندی‌ها"></div></div>
     <div id="adminDateFilter" style="display:flex;align-items:center;gap:8px;margin:10px 0">
       <div style="flex:1;min-width:0"><input id="adminFromDate" type="date" placeholder="از تاریخ" aria-label="از تاریخ"></div>
       <div style="flex:1;min-width:0"><input id="adminToDate" type="date" placeholder="تا تاریخ" aria-label="تا تاریخ"></div>
       <button type="button" id="adminClearDates" aria-label="پاک کردن" style="width:auto;min-height:42px;margin:0;padding:0 14px;border:1px solid #d7dfe8;border-radius:10px;background:#f5f7fb;color:#24364b;font:inherit">×</button>
     </div>
-    <div id="adminCustomerSegments" class="admin-customer-segments" aria-label="فیلتر دسته‌بندی‌ها"></div>
+    
     <p class="admin-segment-hint">برای تغییر بین مشتری و کارمند، دکمه کنار مجموع را بزنید.</p>
     <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
   </div>
