@@ -410,6 +410,26 @@ async function loadStaffIds(){
   if(error){console.warn('Could not load staff list:',error.message);return;}
   staffIds=new Set((data||[]).map(x=>x.user_id));
  }
+ async function setUserType(u,type){
+  const check=r=>{if(r.error)throw r.error;return r.data;};
+  if(type==='staff'){
+   if(!staffIds.has(u.id)){
+    let role=roles.find(r=>r.code==='staff');
+    if(!role){role=check(await db.from('workshop_roles').insert({code:'staff',title:'کارمند'}).select('id,code,title,description,is_system,is_active').single());roles.push(role);}
+    check(await db.from('workshop_user_roles').insert({user_id:u.id,role_id:role.id,assigned_by:currentUserId}));
+    staffIds.add(u.id);
+   }
+   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:false}));
+   u.is_customer=false;
+  }else{
+   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:true}));
+   u.is_customer=true;
+   check(await db.from('workshop_user_roles').delete().eq('user_id',u.id));
+   staffIds.delete(u.id);
+  }
+  $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
+  if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
+ }
  async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const run=++usersRenderRun;
@@ -435,6 +455,20 @@ async function loadStaffIds(){
   const serviceTotal=document.createElement('span');serviceTotal.textContent='مجموع: '+new Intl.NumberFormat('fa-AF',{maximumFractionDigits:2}).format(Number(u.service_total)||0);
   serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
   nameLine.append(name,serviceTotal);
+   if(u.role!=='admin'){
+    const type=document.createElement('select');type.setAttribute('aria-label','نوع کاربر');
+    type.style.cssText='flex:0 0 auto;width:auto;margin:0;font:inherit;font-size:13px;padding:5px;border:1px solid #d8e0e9;border-radius:9px;background:#fff;color:#24364b;';
+    for(const [v,label] of [['','انتخاب'],['customer','مشتری'],['staff','کارمند']]){const o=new Option(label,v);o.disabled=!v;type.append(o);}
+    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'';type.value=now;
+    type.addEventListener('change',async()=>{
+     if(type.value==='customer'&&staffIds.has(u.id)&&!confirm('نقش کاری این شخص حذف شود و به مشتریان برود؟')){type.value=now;return;}
+     type.disabled=true;
+     try{await setUserType(u,type.value);msg('ذخیره شد.');}
+     catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
+     renderUsers();
+    });
+    nameLine.append(type);
+   }
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
   const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
