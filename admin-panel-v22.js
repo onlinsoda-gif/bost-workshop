@@ -122,8 +122,58 @@ let customerServiceCatalog=[];
 let activeCustomerDetail=null;
 function serviceTitle(item){return item.title_fa||item.title||item.title_ps||item.title_en||'خدمت بدون عنوان';}
 async function loadCustomerServiceCatalog(){
- const {data,error}=await db.from('workshop_services').select('id,title,title_fa,title_ps,title_en,is_published').eq('is_published',true).order('sort_order').order('created_at',{ascending:false});
+ const {data,error}=await db.from('service_types').select('id,title').order('created_at');
  if(error)throw error;customerServiceCatalog=data||[];
+}
+function fillServiceTypeSelect(select){
+ const current=select.value;
+ select.replaceChildren(new Option('نوع خدمات را انتخاب کنید',''),...customerServiceCatalog.map(item=>new Option(serviceTitle(item),item.id)));
+ select.value=customerServiceCatalog.some(item=>item.id===current)?current:'';
+}
+function openServiceTypes(onChange){
+ const page=document.createElement('section');page.style.cssText='position:fixed;inset:0;z-index:100000;background:#f4f6f9;overflow-y:auto;padding:18px 16px 32px;direction:rtl;';
+ const el=(tag,text,css)=>{const node=document.createElement(tag);if(text)node.textContent=text;node.style.cssText=css||'';if(tag==='button')node.type='button';return node;};
+ const button=(text,css)=>el('button',text,'padding:10px 14px;border:1px solid #cbd5df;border-radius:10px;background:#fff;color:#173b5d;font:inherit;'+(css||''));
+ const back=button('← بازگشت');back.onclick=()=>page.remove();
+ const form=el('form','','display:flex;gap:8px;margin:14px 0;flex-wrap:wrap;');
+ const input=el('input','','flex:1;min-width:0;padding:12px;border:1px solid #d9e0e6;border-radius:10px;font:inherit;');input.maxLength=100;input.placeholder='نام خدمت';input.setAttribute('aria-label','نام خدمت');
+ const submit=button('ثبت خدمت','background:#f28c13;color:#fff;border:0;font-weight:700;');submit.type='submit';
+ const cancel=button('انصراف');cancel.hidden=true;
+ const status=el('p','','margin:0 0 10px;color:#a33;');status.setAttribute('role','status');
+ const list=el('div');let editingId=null;
+ const reset=()=>{editingId=null;input.value='';submit.textContent='ثبت خدمت';cancel.hidden=true;};
+ cancel.onclick=reset;
+ const render=()=>{
+  list.replaceChildren();
+  if(!customerServiceCatalog.length)list.append(el('p','هنوز خدمتی ثبت نشده است. نام خدمت را بنویسید و «ثبت خدمت» را بزنید.','color:#526273;'));
+  customerServiceCatalog.forEach(item=>{
+   const line=el('div','','display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e0e5e9;border-radius:12px;padding:10px 12px;margin-bottom:8px;');
+   const edit=button('ویرایش'),del=button('حذف','color:#a33;border-color:#e5b0b0;');
+   edit.onclick=()=>{editingId=item.id;input.value=item.title;submit.textContent='ذخیره تغییر';cancel.hidden=false;input.focus();};
+   del.onclick=async()=>{
+    if(!confirm(`خدمت «${item.title}» حذف شود؟`))return;
+    del.disabled=true;
+    const {data,error}=await db.from('service_types').delete().eq('id',item.id).select('id');
+    if(error||!data?.length){del.disabled=false;status.textContent='حذف ناموفق بود: '+(error?.message||'اجازه این کار را ندارید.');return;}
+    if(editingId===item.id)reset();await refresh();
+   };
+   line.append(el('span',item.title,'flex:1;min-width:0;overflow-wrap:anywhere;'),edit,del);list.append(line);
+  });
+ };
+ const refresh=async()=>{
+  try{await loadCustomerServiceCatalog();status.textContent='';render();onChange();}
+  catch(e){status.textContent='بارگذاری خدمات ناموفق بود: '+e.message;}
+ };
+ form.onsubmit=async event=>{
+  event.preventDefault();const title=input.value.trim();if(!title){status.textContent='نام خدمت را بنویسید.';return;}
+  submit.disabled=true;
+  const query=editingId?db.from('service_types').update({title}).eq('id',editingId):db.from('service_types').insert({title});
+  const {data,error}=await query.select('id');submit.disabled=false;
+  if(error||!data?.length){status.textContent=error?.code==='23505'?'این خدمت قبلاً ثبت شده است.':'ثبت ناموفق بود: '+(error?.message||'اجازه این کار را ندارید.');return;}
+  reset();await refresh();
+ };
+ form.append(input,submit,cancel);page.append(back,el('h2','مدیریت خدمات','color:#173b5d;font-size:21px;'),form,status,list);document.body.append(page);
+ render();refresh();
 }
 function customerServiceRow(record=null,onAdd=()=>{}){
  const row=document.createElement('div');row.className='bost-customer-service-draft';row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) calc(8ch + 20px) 38px;gap:8px;padding:14px 0;border-bottom:1px solid #e8edf1;align-items:center;';
@@ -175,7 +225,7 @@ async function loadCustomerServiceRecords(userId,host){
    }
    targetRows.replaceChildren();
    editableItems.forEach((item,index)=>{const row=customerServiceRow(index===0?record:null,()=>form.__appendCustomerServiceRow?.());row.querySelector('textarea').value=item.description||'';row.querySelector('input').value=item.amount??'';targetRows.append(row);});
-   const categorySelect=form.querySelector('.bost-customer-service-category');if(categorySelect)categorySelect.value=record.service_catalog_id||'';
+   const categorySelect=form.querySelector('.bost-customer-service-category');if(categorySelect){const id=record.service_catalog_id||'';if(id&&![...categorySelect.options].some(o=>o.value===id))categorySelect.append(new Option(record.service_title_snapshot||'خدمت قبلی',id));categorySelect.value=id;}
    const save=form.querySelector('.bost-customer-service-save');save.textContent=`ویرایش ثبت شماره ${record.customer_record_no??record.record_no}`;save.dataset.editing='1';
    form.scrollIntoView({behavior:'smooth',block:'start'});
   });
@@ -214,7 +264,7 @@ async function openCustomerDetail(u){
   const editing=save.dataset.editing==='1';
   save.disabled=true;
   try{
-   const categoryId=categorySelect.value;const catalog=customerServiceCatalog.find(x=>x.id===categoryId);if(!catalog)throw new Error('لطفاً نوع خدمات را انتخاب کنید.');
+   const categoryId=categorySelect.value;const catalog=customerServiceCatalog.find(x=>x.id===categoryId)||(categoryId?{title:categorySelect.selectedOptions[0].textContent}:null);if(!catalog)throw new Error('لطفاً نوع خدمات را انتخاب کنید.');
    const serviceItems=[];let totalAmount=0;
    for(const row of draftRows){const description=row.querySelector('textarea').value.trim(),rawAmount=row.querySelector('input').value.trim();
     if(!description||!rawAmount||!Number.isFinite(Number(rawAmount))||Number(rawAmount)<0)throw new Error('توضیحات خدمت و مبلغ را در تمام ردیف‌ها کامل کنید.');
@@ -227,7 +277,11 @@ async function openCustomerDetail(u){
    rows.replaceChildren();categorySelect.value='';form.__appendCustomerServiceRow();delete save.dataset.editing;save.textContent='ثبت خدمات';msg(editing?'خدمت با موفقیت ویرایش شد.':'تمام خدمات در یک رکورد ثبت شدند و مبلغ‌ها با هم جمع شدند.');await loadCustomerServiceRecords(u.id,history);
   }catch(e){msg('ثبت خدمات ناموفق بود: '+(e.message||e),true);}finally{save.disabled=false;}
  });
- form.append(formHead,categorySelect,rows,save);panel.append(head,card,form,historyTitle,history);
+ const typeRow=document.createElement('div');typeRow.style.cssText='display:flex;gap:8px;align-items:stretch;';
+ const addType=document.createElement('button');addType.type='button';addType.textContent='+';addType.setAttribute('aria-label','مدیریت خدمات');addType.style.cssText='flex:0 0 46px;border:1px solid #d9e0e6;border-radius:10px;background:#f7f9fb;font:inherit;font-size:24px;font-weight:700;';
+ addType.addEventListener('click',()=>openServiceTypes(()=>fillServiceTypeSelect(categorySelect)));
+ categorySelect.style.flex='1';categorySelect.style.minWidth='0';categorySelect.style.margin='0';typeRow.append(categorySelect,addType);
+ form.append(formHead,typeRow,rows,save);panel.append(head,card,form,historyTitle,history);
  try{await loadCustomerServiceCatalog();categorySelect.replaceChildren(categoryEmpty);customerServiceCatalog.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=serviceTitle(item);categorySelect.append(option);});rows.replaceChildren();form.__appendCustomerServiceRow();await loadCustomerServiceRecords(u.id,history);}
  catch(e){history.textContent='خطا در بارگذاری اطلاعات خدمات: '+e.message;msg('بارگذاری پرونده مشتری ناموفق بود: '+e.message,true);}
 }
