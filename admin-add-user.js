@@ -61,7 +61,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 }));
 // با دکمه «افزودن کاربر جدید» از صفحه کاربران، فقط فورم نمایش داده می‌شود.
 if(new URLSearchParams(location.search).get('add')==='1'){
- document.body.classList.add('add-only');form.hidden=false;document.title='افزودن کاربر جدید | BOST WORKSHOP';
+ document.body.classList.add('add-only');document.querySelector('main>a').href='admin.html?module=users';form.hidden=false;document.title='افزودن کاربر جدید | BOST WORKSHOP';
 }
 $('clearDates').addEventListener('click',()=>{clearDates();render();});
 form.addEventListener('submit',async e=>{

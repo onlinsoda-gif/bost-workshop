@@ -956,7 +956,8 @@ async function startAdmin(userId){
  if(panel){panel.hidden=false;panel.classList.add('open');}
  const menuItem=document.querySelector('[data-action="admin"]');
  if(menuItem)menuItem.hidden=false;
- setTab('modules');
+ // برگشت از صفحه «افزودن کاربر جدید» مستقیم صفحه کاربران را باز می‌کند
+ setTab(new URLSearchParams(location.search).get('module')==='users'?'users':'modules');
  await refreshAll();
 }
 window.addEventListener('bost-owner-ready',e=>startAdmin(e.detail?.userId));
