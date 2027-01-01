@@ -16,8 +16,43 @@ document.getElementById('showPassword').addEventListener('change',e=>{for(const 
   const {data,error}=await adminClient.rpc('is_workshop_owner');
   if(error||data!==true)throw error||new Error('not owner');
   button.disabled=false;say('');
- }catch(e){console.error(e);say('فقط مدیر اصلی می‌تواند کاربر اضافه کند. ابتدا وارد حساب مدیر شوید.');}
+  await loadUsers();
+ }catch(e){console.error(e);document.getElementById('count').textContent='برای دیدن کاربران، با حساب مدیر وارد شوید.';form.hidden=false;say('فقط مدیر اصلی می‌تواند کاربر اضافه کند. ابتدا وارد حساب مدیر شوید.');}
 })();
+const $=id=>document.getElementById(id);
+let users=[],tab='all';
+const norm=v=>String(v??'').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(c)%10)).replace(/ي/g,'ی').replace(/ك/g,'ک').trim();
+const kabulDay=v=>v?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kabul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)):'';
+function render(){
+ const q=norm($('search').value),from=$('fromDate').value,to=$('toDate').value;
+ const found=users.filter(u=>{
+  const d=kabulDay(u.created_at);
+  return (tab==='all'||u.is_customer)&&(!from||d>=from)&&(!to||(d&&d<=to))&&(!q||[u.full_name,u.customer_code,u.id,u.phone,u.email].some(v=>norm(v).includes(q)));
+ });
+ $('count').textContent=found.length?`تعداد: ${found.length}`:'کاربری پیدا نشد.';
+ $('list').replaceChildren(...found.map(u=>{
+  const card=document.createElement('div');card.className='card';
+  card.textContent=`${u.customer_code??'—'} · ${u.full_name||'بدون نام'}\nتلفن: ${u.phone||'ثبت نشده'}\nایمیل: ${u.email||'ثبت نشده'}\nتاریخ ثبت: ${window.BostJalaliCalendar?.format(u.created_at)||'—'}`;
+  return card;
+ }));
+}
+async function loadUsers(){
+ const {data,error}=await adminClient.rpc('owner_list_registered_users');
+ if(error){$('count').textContent='لیست کاربران بارگذاری نشد: '+error.message;return;}
+ users=data||[];render();
+}
+for(const id of ['search','fromDate','toDate'])$(id).addEventListener('input',render);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+ tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();
+}));
+$('openForm').addEventListener('click',()=>{
+ form.hidden=!form.hidden;$('openForm').setAttribute('aria-expanded',String(!form.hidden));
+ if(!form.hidden)form.scrollIntoView({behavior:'smooth'});
+});
+$('clearDates').addEventListener('click',()=>{
+ for(const id of ['fromDate','toDate']){$(id).value='';const shown=$(id).parentNode.querySelector('.sh-date-display');if(shown)shown.value='';}
+ render();
+});
 form.addEventListener('submit',async e=>{
  e.preventDefault();
  const full_name=form.elements.fullName.value.trim(),phone=digits(form.elements.phone.value),email=form.elements.email.value.trim().toLowerCase(),password=form.elements.password.value;
@@ -36,6 +71,7 @@ form.addEventListener('submit',async e=>{
   if(error)throw error;
   // With email confirmation on, Supabase returns an empty identity list for an existing email.
   if(data?.user?.identities&&!data.user.identities.length)throw new Error('این ایمیل قبلاً ثبت شده است.');
+  await loadUsers();
   form.reset();for(const n of ['password','confirm'])form.elements[n].type='password';
   say(data?.session?`کاربر «${full_name}» ثبت شد.`:`کاربر «${full_name}» ثبت شد. باید ایمیل خود را تأیید کند.`,true);
  }catch(err){say('ثبت ناموفق بود: '+(err.message||err));}
