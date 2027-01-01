@@ -50,6 +50,7 @@
       <button type="button" class="admin-module-card" data-admin-open="vehicles"><span class="admin-module-icon">🚗</span><strong>موترها</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="database"><span class="admin-module-icon">🗄️</span><strong>اطلاعات</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">👥</span><strong>کاربران</strong></button>
+      <button type="button" class="admin-module-card" data-admin-open="followups"><span class="admin-module-icon">📞</span><strong>پی‌گیری</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="security"><span class="admin-module-icon">🔒</span><strong>امنیت</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="users"><span class="admin-module-icon">✅</span><strong>تأیید کاربران</strong></button>
       <button type="button" class="admin-module-card" data-admin-open="wheel"><span class="admin-module-icon">🎡</span><strong>گردونه شانس</strong></button>
@@ -110,6 +111,20 @@
     <p class="admin-segment-hint">برای تغییر بین مشتری و کارمند، دکمه کنار مجموع را بزنید.</p>
     <div id="adminUsers" aria-live="polite">در حال بارگذاری...</div>
   </div>
+  <section id="adminFollowupsView" class="admin-view" hidden>
+    <h3>پی‌گیری مشتریان</h3>
+    <p class="admin-segment-hint">دسته‌بندی خودکار بر اساس سوابق خدمات و ثبت تماس‌ها.</p>
+    <div id="adminFollowupSummary" class="admin-stats"></div>
+    <div id="adminFollowupFilters" class="admin-user-list-switch" role="group" aria-label="دسته‌بندی پی‌گیری">
+      <button type="button" class="active" data-followup-filter="potential">مشتریان بالقوه</button>
+      <button type="button" data-followup-filter="inactive">مشتریان غیرفعال</button>
+      <button type="button" data-followup-filter="top">مشتریان برتر</button>
+      <button type="button" data-followup-filter="active">مشتریان فعال</button>
+    </div>
+    <input id="adminFollowupSearch" type="search" placeholder="جست‌وجوی نام یا شماره مشتری" aria-label="جست‌وجوی مشتری">
+    <p id="adminFollowupStatus" class="admin-segment-hint" role="status"></p>
+    <div id="adminFollowupList" aria-live="polite">برای بارگذاری فهرست، بخش پی‌گیری را باز کنید.</div>
+  </section>
   <div id="adminRolesView" class="admin-view" hidden>
     <h3>ساخت نقش جدید</h3>
     <form id="adminRoleForm" class="admin-role-form">
@@ -207,7 +222,7 @@
 </main>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="supabase-config.js"></script><script defer src="offline-sync.js?v=2"></script>
-<script defer src="jalali-calendar.js?v=2"></script><script defer src="admin-panel-v22.js?v=63"></script><script defer src="motor-tips-admin.js?v=5"></script><script defer src="services-admin.js?v=20"></script>
+<script defer src="jalali-calendar.js?v=2"></script><script defer src="admin-panel-v22.js?v=64"></script><script defer src="motor-tips-admin.js?v=5"></script><script defer src="services-admin.js?v=20"></script>
 <script defer src="/offline.js?v=1"></script>
 <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
 <a class="bottom-nav-item" href="/" aria-label="خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.3v-6.2h-5V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>خانه</span></a>
