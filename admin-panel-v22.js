@@ -13,6 +13,13 @@ let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
 let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all',staffIds=new Set();
 let serviceTotalSortActive=true;
+let joinSortActive=false;
+function updateJoinSortButton(){
+ const button=$('adminJoinSort');if(!button)return;
+ button.textContent={fa:'زمان راجستر',ps:'د راجستر وخت',en:'Registration time'}[lang]||'زمان راجستر';
+ button.setAttribute('aria-pressed',joinSortActive?'true':'false');
+ button.style.background=joinSortActive?'#16834a':'#8a94a3';
+}
 let serviceTotalsError='';
 let initialized=false;
 let activeSegments=new Set();
@@ -393,6 +400,7 @@ function setupAdminSearchSuggestions(){
 }
 
 function updateServiceTotalSortButton(){
+ updateJoinSortButton();
  const button=$('adminServiceTotalSort');if(!button)return;
  const on=serviceTotalSortActive;
  const labels={fa:on?'بالاترین مبلغ':'کمترین مبلغ',ps:on?'تر ټولو لوړ مبلغ':'تر ټولو ټیټ مبلغ',en:on?'Highest amount':'Lowest amount'};
@@ -456,6 +464,11 @@ async function loadStaffIds(){
  });
  // On: highest to lowest. Off: lowest to highest.
  list.sort((a,b)=>{const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);return serviceTotalSortActive?-diff:diff;});
+ // زمان راجستر روشن: بیشترین مدت سپری‌شده (قدیمی‌ترین ثبت‌نام) اول؛ بدون تاریخ در آخر
+ if(joinSortActive){
+  const now=Date.now(),elapsedTime=u=>{const time=Date.parse(u.created_at||'');return Number.isNaN(time)?-Infinity:now-time;};
+  list.sort((a,b)=>{const x=elapsedTime(a),y=elapsedTime(b);return x===y?0:y>x?1:-1;});
+ }
  if(!list.length){box.textContent=t('none');return;}
  const next=document.createDocumentFragment();
  for(const u of list){
@@ -831,7 +844,14 @@ function bind(){
  setupAdminSearchSuggestions();
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminCategoryFilter')?.addEventListener('change',renderUsers);
+ $('adminJoinSort')?.addEventListener('click',()=>{
+  joinSortActive=!joinSortActive;
+  updateJoinSortButton();
+  renderUsers();
+ });
  $('adminServiceTotalSort')?.addEventListener('click',()=>{
+  // اگر زمان راجستر روشن باشد، خاموش می‌شود تا مرتب‌سازی مبلغ دیده شود
+  joinSortActive=false;
   serviceTotalSortActive=!serviceTotalSortActive;
   updateServiceTotalSortButton();
   renderUsers();

@@ -1,5 +1,5 @@
 /* BOST WORKSHOP offline support + Web Push notifications */
-const CACHE = 'bost-workshop-offline-v101';
+const CACHE = 'bost-workshop-offline-v102';
 const CORE = [
   './', './manifest.json',
   './styles.css', './pwa-install.css', './pwa-install.js',
