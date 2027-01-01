@@ -1,0 +1,29 @@
+راهنمای فعال‌سازی بخش «جایزه‌ها و تخفیف‌ها»
+
+۱) فایل supabase/customer-benefits.sql را یک‌بار در Supabase > SQL Editor اجرا کنید.
+این مرحله ضروری است؛ بدون اجرای SQL سوابق تخفیف اختصاصی قابل خواندن نیست.
+
+۲) جایزه‌های گردونه به‌صورت خودکار از جدول wheel_spin_history خوانده می‌شوند.
+شماره ثبت دائمی برای جایزه‌های گردونه با ستون record_no نگهداری می‌شود.
+تاریخ و ساعت از زمان ثبت واقعی چرخش گرفته می‌شود.
+
+۳) ثبت تخفیف اختصاصی برای مشتری:
+در Supabase Table Editor جدول customer_benefits را باز کنید و یک ردیف بسازید:
+- customer_id: شناسه کاربر از جدول auth.users
+- title: عنوان تخفیف
+- description: شرح یا شرایط استفاده
+- benefit_type: discount
+- expires_at: تاریخ پایان اعتبار (اختیاری)
+record_no و created_at خودکار تولید می‌شوند.
+
+۴) پس از تحویل فیزیکی جایزه گردونه، در Supabase SQL Editor (با دسترسی مدیر دیتابیس) مقدار claimed_at را ثبت کنید:
+update public.wheel_spin_history set claimed_at=now() where id='شناسه-رکورد-جایزه';
+برای پیدا کردن شناسه:
+select id, record_no, customer_id, prize, spun_at from public.wheel_spin_history order by spun_at desc;
+
+۵) برای تخفیف اختصاصی، پس از استفاده مشتری در SQL Editor اجرا کنید: update public.customer_benefits set claimed_at=now() where id='شناسه-تخفیف'. این وضعیت در اپ به رنگ سرخ کم‌رنگ و متن خط‌خورده نمایش داده می‌شود.
+
+نکته‌ها:
+- سوابق در پایگاه داده Supabase ذخیره می‌شوند و با پاک‌کردن حافظه مرورگر از بین نمی‌روند.
+- هر مشتری فقط سوابق حساب خودش را می‌بیند؛ مدیر اصلی می‌تواند همه را مدیریت کند.
+- فایل‌های این بسته باید در مسیرهای متناظر پروژه جایگزین شوند.
