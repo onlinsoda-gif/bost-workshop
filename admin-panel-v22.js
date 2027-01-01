@@ -456,15 +456,23 @@ async function loadStaffIds(){
   serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
   nameLine.append(name,serviceTotal);
    if(u.role!=='admin'){
-    const type=document.createElement('select');type.setAttribute('aria-label','نوع کاربر');
-    type.style.cssText='flex:0 0 auto;width:auto;margin:0;font:inherit;font-size:13px;padding:5px;border:1px solid #d8e0e9;border-radius:9px;background:#fff;color:#24364b;';
-    for(const [v,label] of [['','انتخاب'],['customer','مشتری'],['staff','کارمند']]){const o=new Option(label,v);o.disabled=!v;type.append(o);}
-    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'';type.value=now;
-    type.addEventListener('change',async()=>{
-     if(type.value==='customer'&&staffIds.has(u.id)&&!confirm('نقش کاری این شخص حذف شود و به مشتریان برود؟')){type.value=now;return;}
+    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'';
+    const type=document.createElement('button');type.type='button';type.textContent=now==='staff'?'کارمند':now==='customer'?'مشتری':'—';
+    type.setAttribute('aria-label','تغییر نوع کاربر');
+    type.style.cssText='flex:0 0 auto;width:64px;margin:0;min-height:0;border:1px solid #173b60;border-radius:9px;font:inherit;font-size:13px;font-weight:700;padding:6px 0;background:'+(now==='staff'?'#173b60':'#fff')+';color:'+(now==='staff'?'#fff':'#173b60')+';';
+    type.addEventListener('click',async()=>{
+     const next=now==='customer'?'staff':'customer';
      type.disabled=true;
-     try{await setUserType(u,type.value);msg('ذخیره شد.');}
-     catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
+     try{
+      if(now==='staff'){
+       // Ask only when a specific job role (with its permissions) would be removed.
+       const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
+       if(error)throw error;
+       const custom=(data||[]).some(x=>roles.find(r=>r.id===x.role_id)?.code!=='staff');
+       if(custom&&!confirm('نقش کاری این شخص حذف شود و به مشتریان برود؟')){type.disabled=false;return;}
+      }
+      await setUserType(u,next);msg('ذخیره شد.');
+     }catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
      renderUsers();
     });
     nameLine.append(type);
