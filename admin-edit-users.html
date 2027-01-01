@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ویرایش کاربران | BOST WORKSHOP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#173b5d;font-family:system-ui,Tahoma,sans-serif;padding:18px}
+main{max-width:460px;margin:auto}a{color:#173b5d;text-decoration:none}
+form{background:#fff;border:1px solid #e0e5e9;border-radius:18px;padding:20px;margin-top:16px}
+h1{font-size:22px;margin:0 0 8px}label{display:block;margin-top:14px;font-weight:700}
+input[type=text],input[type=tel],input[type=email],input[type=password]{width:100%;padding:12px;margin-top:6px;border:1px solid #d9e0e6;border-radius:10px;font:inherit}
+.ltr{direction:ltr;text-align:right}.show{font-weight:400}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:#f28c13;color:#fff;font:inherit;font-weight:700}
+button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
+.card{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:14px;margin-top:10px;overflow-wrap:anywhere}
+.card strong{display:block}.card small{display:block;margin-top:5px;color:#526273;font-size:13px}
+.actions{display:flex;gap:8px}.actions button{margin-top:10px;padding:10px}
+button.plain{background:#eef1f4;color:#173b5d}button.danger{background:#c0392b}
+#userSearch{margin-top:22px;background:#fff}
+</style>
+</head>
+<body>
+<main>
+<a href="admin.html">← بازگشت به مدیریت</a>
+<h1>ویرایش کاربران</h1>
+<p id="message" role="status">در حال بررسی دسترسی...</p>
+<input id="userSearch" type="text" placeholder="جستجو: نام، آیدی، تلفن یا ایمیل" autocomplete="off" aria-label="جستجوی کاربران">
+<p id="listMessage" role="status"></p>
+<div id="userList"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="admin-edit-users.js?v=1"></script>
+</body>
+</html>

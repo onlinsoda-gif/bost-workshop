@@ -13,11 +13,6 @@ input[type=text],input[type=tel],input[type=email],input[type=password]{width:10
 .ltr{direction:ltr;text-align:right}.show{font-weight:400}
 button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:#f28c13;color:#fff;font:inherit;font-weight:700}
 button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
-.card{background:#fff;border:1px solid #e0e5e9;border-radius:14px;padding:14px;margin-top:10px;overflow-wrap:anywhere}
-.card strong{display:block}.card small{display:block;margin-top:5px;color:#526273;font-size:13px}
-.actions{display:flex;gap:8px}.actions button{margin-top:10px;padding:10px}
-button.plain{background:#eef1f4;color:#173b5d}button.danger{background:#c0392b}
-#userSearch{margin-top:22px;background:#fff}
 </style>
 </head>
 <body>
@@ -34,12 +29,9 @@ button.plain{background:#eef1f4;color:#173b5d}button.danger{background:#c0392b}
 <button type="submit" id="submitButton" disabled>ثبت کاربر</button>
 <p id="message" role="status">در حال بررسی دسترسی...</p>
 </form>
-<input id="userSearch" type="text" placeholder="جستجو: نام، آیدی، تلفن یا ایمیل" autocomplete="off" aria-label="جستجوی کاربران">
-<p id="listMessage" role="status"></p>
-<div id="userList"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="admin-add-user.js?v=3"></script>
+<script src="admin-add-user.js?v=4"></script>
 </body>
 </html>

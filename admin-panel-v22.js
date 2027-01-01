@@ -33,6 +33,7 @@ function openAdminModule(name){
  const available=['users','roles','permissions','services','wheel','complaints'];
  if(name==='posts'){window.location.href='posts.html';return;}
  if(name==='adduser'){window.location.href='admin-add-user.html';return;}
+ if(name==='editusers'){window.location.href='admin-edit-users.html';return;}
  if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
  msg('این بخش در نسخه بعدی فعال می‌شود.');
 }
