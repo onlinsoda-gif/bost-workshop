@@ -11,7 +11,7 @@ en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Pe
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
-let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all';
+let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all',staffIds=new Set();
 let serviceTotalSortActive=true;
 let serviceTotalsError='';
 let initialized=false;
@@ -52,7 +52,8 @@ async function refreshAll(){
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
-  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
+  await loadStaffIds();
+   profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
   // Read service totals through an owner-only SECURITY DEFINER RPC.
   // Direct table reads are blocked by customer-only RLS policies for the owner UI.
   const serviceTotalsResult=await db.rpc('owner_customer_service_totals');
@@ -404,14 +405,19 @@ function updateServiceTotalSortButton(){
  button.style.color=on?'#fff':'#526273';
 }
 let usersRenderRun=0;
-async function renderUsers(){
+async function loadStaffIds(){
+  const {data,error}=await db.from('workshop_user_roles').select('user_id');
+  if(error){console.warn('Could not load staff list:',error.message);return;}
+  staffIds=new Set((data||[]).map(x=>x.user_id));
+ }
+ async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const run=++usersRenderRun;
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
  const chosenCategory=$('adminCategoryFilter')?.value||'';
  const list=profiles.filter(u=>{
   const segs=Array.isArray(u.customer_segments)?u.customer_segments:[];
-  const base=userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
+  const base=userListFilter==='staff'?(staffIds.has(u.id)&&u.role!=='admin'):userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
   const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
   return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
  });
@@ -482,6 +488,7 @@ async function renderUsers(){
     try{
      const del=await db.from('workshop_user_roles').delete().eq('user_id',u.id);if(del.error)throw del.error;
      if(select.value){const ins=await db.from('workshop_user_roles').insert({user_id:u.id,role_id:select.value,assigned_by:currentUserId});if(ins.error)throw ins.error;}
+      await loadStaffIds();if(userListFilter==='staff')renderUsers();
      msg(t('success'));save.disabled=false;
     }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
    });
