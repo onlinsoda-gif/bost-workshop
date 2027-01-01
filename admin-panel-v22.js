@@ -442,6 +442,9 @@ async function loadStaffIds(){
  async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
  const run=++usersRenderRun;
+ // تعداد زیر دکمه‌ها: همیشه مجموع کل، بدون تأثیر جستجو و فیلتر
+ const tabCounts={all:profiles.length,customers:profiles.filter(u=>!!u.is_customer).length,staff:profiles.filter(u=>staffIds.has(u.id)&&u.role!=='admin').length};
+ document.querySelectorAll('[data-user-list-mode]').forEach(b=>{b.dataset.count=tabCounts[b.dataset.userListMode];});
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
  const chosenCategory=$('adminCategoryFilter')?.value||'';
  const list=profiles.filter(u=>{
