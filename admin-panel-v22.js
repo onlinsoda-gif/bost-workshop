@@ -472,10 +472,10 @@ async function loadStaffIds(){
  });
  // On: highest to lowest. Off: lowest to highest.
  list.sort((a,b)=>{const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);return serviceTotalSortActive?-diff:diff;});
- // زمان راجستر روشن: بیشترین مدت سپری‌شده (قدیمی‌ترین ثبت‌نام) اول؛ بدون تاریخ در آخر
+ // زمان راجستر روشن: آخرین (تازه‌ترین) ثبت‌نام اول؛ بدون تاریخ در آخر
  if(joinSortActive){
-  const now=Date.now(),elapsedTime=u=>{const time=Date.parse(u.created_at||'');return Number.isNaN(time)?-Infinity:now-time;};
-  list.sort((a,b)=>{const x=elapsedTime(a),y=elapsedTime(b);return x===y?0:y>x?1:-1;});
+  const joinedTime=u=>{const time=Date.parse(u.created_at||'');return Number.isNaN(time)?-Infinity:time;};
+  list.sort((a,b)=>{const x=joinedTime(a),y=joinedTime(b);return x===y?0:y>x?1:-1;});
  }
  if(!list.length){box.textContent=t('none');return;}
  const next=document.createDocumentFragment();
