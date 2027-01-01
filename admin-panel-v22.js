@@ -431,12 +431,13 @@ async function loadStaffIds(){
    check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:false}));
    u.is_customer=false;
   }else{
-   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:true}));
-   u.is_customer=true;
+   // Customer and ordinary-user states both remove staff roles; only customer sets the flag.
+   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:type==='customer'}));
+   u.is_customer=type==='customer';
    check(await db.from('workshop_user_roles').delete().eq('user_id',u.id));
    staffIds.delete(u.id);
   }
-  $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
+  $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user'&&!staffIds.has(x.id)).length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
  }
  async function renderUsers(){
@@ -468,24 +469,35 @@ async function loadStaffIds(){
   serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
   nameLine.append(name,serviceTotal);
    if(u.role!=='admin'){
-    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'';
+    let currentType=staffIds.has(u.id)?'staff':u.is_customer?'customer':'user';
     const type=document.createElement('button');type.type='button';
-    const paint=v=>{const c=v==='staff'?'#111':v==='customer'?'#16834a':'#8a94a3';type.textContent=v==='staff'?'کارمند':v==='customer'?'مشتری':'—';
-     type.style.cssText='flex:0 0 auto;width:auto;min-width:54px;min-height:0;margin:0;padding:3px 8px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:'+c+';';};
-    paint(now);type.setAttribute('aria-label','تغییر نوع کاربر');
+    const paint=v=>{
+     const styles={user:['کاربر','#8a94a3'],customer:['مشتری','#16834a'],staff:['کارمند','#7c3aed']};
+     const [label,color]=styles[v]||styles.user;
+     type.textContent=label;
+     type.style.cssText='flex:0 0 auto;width:auto;min-width:68px;min-height:0;margin:0;padding:5px 11px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:'+color+';';
+     type.setAttribute('aria-label','وضعیت فعلی: '+label+'؛ برای تغییر وضعیت کلیک کنید');
+     type.title='برای تغییر وضعیت کلیک کنید';
+    };
+    paint(currentType);
     type.addEventListener('click',async()=>{
-     const next=now==='customer'?'staff':'customer';
+     const order=['user','customer','staff'];
+     const next=order[(order.indexOf(currentType)+1)%order.length];
      type.disabled=true;
      try{
-      if(now==='staff'){
-       // Ask only when a specific job role (with its permissions) would be removed.
+      if(currentType==='staff'){
+       // A role with custom permissions must not be removed without confirmation.
        const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
        if(error)throw error;
        const custom=(data||[]).some(x=>roles.find(r=>r.id===x.role_id)?.code!=='staff');
-       if(custom&&!confirm('نقش کاری این شخص حذف شود و به مشتریان برود؟')){type.disabled=false;return;}
+       if(custom&&!confirm('نقش کاری و دسترسی‌های این شخص حذف شود و وضعیت او تغییر کند؟')){type.disabled=false;return;}
       }
-      await setUserType(u,next);paint(next);msg('ذخیره شد.');
+      await setUserType(u,next);
+      currentType=next;
+      paint(currentType);
+      msg('وضعیت کاربر ذخیره شد.');
      }catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
+     finally{type.disabled=false;}
      renderUsers();
     });
     nameLine.append(type);
