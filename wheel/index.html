@@ -295,11 +295,12 @@ async function spinWheel(){
   if(leaving)return;
   $('winner').textContent=tr('won')+label(result.prize);
   await recordPrize();
-  const used=Number(result.source.used),limit=Number(result.source.limit);
-  if(Number.isFinite(used)&&Number.isFinite(limit)){
-   setStatus(lang==='fa'?`استفاده‌شده: ${used} از ${limit}`:lang==='ps'?`کارول شوي: ${used} له ${limit}`:`Used: ${used} of ${limit}`);
-   spinButton.disabled=used>=limit;
-  }else{setStatus('');spinButton.disabled=false;}
+  setStatus(lang==='fa'
+   ?'این شانس استفاده شد؛ برای چرخش دوباره باید پس از تأیید خدمت، شانس جدید دریافت کنید.'
+   :lang==='ps'
+    ?'دا چانس وکارول شو؛ د بیا څرخولو لپاره د خدمت له تایید وروسته نوی چانس ترلاسه کړئ.'
+    :'This chance has been used. A new chance is available after a service visit is approved.');
+  spinButton.disabled=true;
  }catch(error){
   await openingAnimation;
   if(leaving)return;
