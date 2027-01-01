@@ -59,10 +59,10 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
  if(tab==='all'){$('search').value='';clearDates();}
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();
 }));
-$('openForm').addEventListener('click',()=>{
- form.hidden=!form.hidden;$('openForm').setAttribute('aria-expanded',String(!form.hidden));
- if(!form.hidden)form.scrollIntoView({behavior:'smooth'});
-});
+// با دکمه «افزودن کاربر جدید» از صفحه کاربران، فقط فورم نمایش داده می‌شود.
+if(new URLSearchParams(location.search).get('add')==='1'){
+ document.body.classList.add('add-only');form.hidden=false;document.title='افزودن کاربر جدید | BOST WORKSHOP';
+}
 $('clearDates').addEventListener('click',()=>{clearDates();render();});
 form.addEventListener('submit',async e=>{
  e.preventDefault();

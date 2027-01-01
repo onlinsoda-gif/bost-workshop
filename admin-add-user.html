@@ -28,6 +28,7 @@ button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
 .sh-dialog button{margin:0;padding:8px 0;background:#eef1f4;color:#173b5d}.sh-dialog header button{width:44px}
 .sh-dialog .sh-day.is-selected,.sh-dialog .sh-confirm{background:#f28c13;color:#fff}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.head h1{margin:0}#now{font-size:13px;font-weight:700;text-align:left;white-space:pre-line}
+body.add-only .head,body.add-only .row,body.add-only #count,body.add-only #list{display:none}
 </style>
 </head>
 <body>
@@ -35,7 +36,7 @@ button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
 <a href="admin.html">← بازگشت به مدیریت</a>
 <section class="box">
 <div class="head"><h1>کاربران فعلی</h1><time id="now"></time></div>
-<div class="row"><button type="button" class="tab active" data-tab="all">کاربرهای ثبت شده</button><button type="button" class="tab" data-tab="customers">مشتری‌ها</button><button type="button" id="openForm" aria-expanded="false">+ افزودن کاربر جدید</button></div>
+<div class="row"><button type="button" class="tab active" data-tab="all">کاربرهای ثبت شده</button><button type="button" class="tab" data-tab="customers">مشتری‌ها</button></div>
 <form id="addUserForm" novalidate autocomplete="off" hidden>
 <h1>افزودن کاربر جدید</h1>
 <label>نام کامل<input name="fullName" type="text" autocomplete="off"></label>
@@ -58,6 +59,6 @@ button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="jalali-calendar.js?v=2"></script>
-<script src="admin-add-user.js?v=6"></script>
+<script src="admin-add-user.js?v=7"></script>
 </body>
 </html>

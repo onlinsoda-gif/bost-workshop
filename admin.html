@@ -77,13 +77,14 @@
   </div>
   <div id="adminUsersView" class="admin-view" hidden>
     <h3 id="adminUsersHeading">کاربران و کارمندان</h3>
-  <div class="admin-stats" id="adminStats" style="grid-template-columns:max-content minmax(0,1fr)!important;gap:4px">
+  <div class="admin-stats" id="adminStats" style="grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px">
     <article style="display:none!important"><span>کاربران</span><strong id="adminStatUsers">—</strong></article>
     <article style="display:none!important"><span>مشتریان</span><strong id="adminStatCustomers">—</strong></article>
     <article style="display:none!important"><span>نقش‌ها</span><strong id="adminStatRoles">—</strong></article>
     <article style="display:none!important" class="admin-permissions-sort-card"><span>مجوزها</span><strong id="adminStatPermissions">—</strong></article>
-    <button id="adminJoinSort" type="button" aria-pressed="false" style="width:fit-content;height:fit-content;min-width:0;min-height:0;margin:0;padding:6px 10px;align-self:center;justify-self:start;border:0;border-radius:12px;background:#8a94a3;color:#fff;font:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">زمان راجستر</button>
-    <button id="adminServiceTotalSort" type="button" aria-pressed="true" style="min-width:0;min-height:44px;padding:4px;border:1px solid #d9a441;border-radius:12px;background:#fff7e8;color:#8a4b08;font:inherit;font-size:11px;font-weight:700;cursor:pointer;">بالاترین مبلغ</button>
+    <button id="adminJoinSort" type="button" aria-pressed="false" style="width:100%;min-width:0;min-height:48px;margin:0;padding:6px 4px;align-self:stretch;border:0;border-radius:12px;background:#8a94a3;color:#fff;font:inherit;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;">زمان راجستر</button>
+    <button id="adminServiceTotalSort" type="button" aria-pressed="true" style="width:100%;min-width:0;min-height:48px;margin:0;align-self:stretch;padding:6px 4px;border:1px solid #d9a441;border-radius:12px;background:#fff7e8;color:#8a4b08;font:inherit;font-size:11px;font-weight:700;cursor:pointer;">بالاترین مبلغ</button>
+    <a id="adminAddUserLink" href="admin-add-user.html?add=1" style="display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:48px;margin:0;align-self:stretch;box-sizing:border-box;padding:6px 4px;border:1px solid #86efac;border-radius:12px;background:#bbf7d0;color:#14532d;font:inherit;font-size:11px;font-weight:700;text-align:center;text-decoration:none;">+ افزودن کاربر جدید</a>
   </div>
     <style>.admin-user-list-switch button[data-count]::after{content:attr(data-count);display:block;margin-top:4px;font-size:18px;font-weight:800}</style>
     <div class="admin-user-list-switch">
