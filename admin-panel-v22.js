@@ -495,6 +495,10 @@ async function loadStaffIds(){
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
   const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='ثبت‌نام: '+(u.created_at?dayFormat(u.created_at,'fa-IR-u-ca-persian'):'—');
+  // تاریخ ثبت‌نام در کادر سبز
+  const dateBox=document.createElement('span');dateBox.textContent=meta.textContent;dateBox.dir='rtl';
+  dateBox.style.cssText='display:inline-block;white-space:nowrap;unicode-bidi:isolate;color:#16834a;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:3px 8px;font-weight:800;';
+  meta.replaceChildren(dateBox);
   const joined=new Date(u.created_at||NaN);
   if(!Number.isNaN(joined.getTime())){
    const days=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(joined).setHours(0,0,0,0))/86400000));
@@ -502,7 +506,7 @@ async function loadStaffIds(){
    elapsed.textContent=new Intl.NumberFormat('fa-AF').format(days)+' روز';
    elapsed.dir='rtl';
    meta.style.cssText='display:flex;direction:rtl;flex-wrap:wrap;align-items:center;gap:8px;';
-   elapsed.style.cssText='display:inline-block;width:auto;white-space:nowrap;unicode-bidi:isolate;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:3px 8px;margin-left:10px;font-weight:800;';
+   elapsed.style.cssText='display:inline-block;width:auto;white-space:nowrap;unicode-bidi:isolate;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:3px 8px;font-weight:800;';
    meta.prepend(elapsed);
   }
   info.append(nameLine,detail,email,meta);
