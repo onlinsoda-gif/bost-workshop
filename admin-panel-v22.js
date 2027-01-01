@@ -491,7 +491,7 @@ async function loadStaffIds(){
    }
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
-  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
+  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='ثبت‌نام: '+(u.created_at?dayFormat(u.created_at,'fa-IR-u-ca-persian'):'—');
   info.append(nameLine,detail,email,meta);
   row.append(info);next.append(row);
  }
