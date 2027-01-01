@@ -450,8 +450,8 @@ async function loadStaffIds(){
   row.addEventListener('click',e=>{if(e.target.closest('button,input,select,label,a'))return;openCustomerDetail(u);});
   row.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();openCustomerDetail(u);}});
   const info=document.createElement('div');info.className='admin-user-info';
-  const nameLine=document.createElement('div');nameLine.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;';
-  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—')+(u.service_count==null?'':' ('+new Intl.NumberFormat('fa-AF').format(u.service_count)+' ثبت)');name.style.cssText='display:block;min-width:0;flex:1;';
+  const nameLine=document.createElement('div');nameLine.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;gap:8px;width:100%;';
+  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—')+(u.service_count==null?'':' ('+new Intl.NumberFormat('fa-AF').format(u.service_count)+' ثبت)');name.style.cssText='display:block;min-width:0;flex:0 0 100%;';
   const serviceTotal=document.createElement('span');serviceTotal.textContent='مجموع: '+new Intl.NumberFormat('fa-AF',{maximumFractionDigits:2}).format(Number(u.service_total)||0);
   serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
   nameLine.append(name,serviceTotal);
