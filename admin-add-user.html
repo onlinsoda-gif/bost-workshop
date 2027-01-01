@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>افزودن کاربر | BOST WORKSHOP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#173b5d;font-family:system-ui,Tahoma,sans-serif;padding:18px}
+main{max-width:460px;margin:auto}a{color:#173b5d;text-decoration:none}
+form{background:#fff;border:1px solid #e0e5e9;border-radius:18px;padding:20px;margin-top:16px}
+h1{font-size:22px;margin:0 0 8px}label{display:block;margin-top:14px;font-weight:700}
+input[type=text],input[type=tel],input[type=email],input[type=password]{width:100%;padding:12px;margin-top:6px;border:1px solid #d9e0e6;border-radius:10px;font:inherit}
+.ltr{direction:ltr;text-align:right}.show{font-weight:400}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:#f28c13;color:#fff;font:inherit;font-weight:700}
+button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a href="admin.html">← بازگشت به مدیریت</a>
+<form id="addUserForm" novalidate autocomplete="off">
+<h1>افزودن کاربر جدید</h1>
+<label>نام کامل<input name="fullName" type="text" autocomplete="off"></label>
+<label>شماره تلفن (۱۰ رقم)<input name="phone" type="tel" class="ltr" inputmode="numeric" autocomplete="off"></label>
+<label>ایمیل<input name="email" type="email" class="ltr" autocomplete="off"></label>
+<label>رمز عبور (حداقل ۸ حرف)<input name="password" type="password" class="ltr" autocomplete="new-password"></label>
+<label>تکرار رمز عبور<input name="confirm" type="password" class="ltr" autocomplete="new-password"></label>
+<label class="show"><input type="checkbox" id="showPassword"> نمایش رمز</label>
+<button type="submit" id="submitButton" disabled>ثبت کاربر</button>
+<p id="message" role="status">در حال بررسی دسترسی...</p>
+</form>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="admin-add-user.js?v=1"></script>
+</body>
+</html>
