@@ -11,15 +11,27 @@ en:{dashboard:'Dashboard',usersTab:'Users & staff',rolesTab:'Roles',permsTab:'Pe
 };
 let lang=localStorage.getItem('bostPreferredLanguage')||'fa';
 const t=k=>(words[lang]||words.fa)[k]||words.fa[k]||k;
-let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all';
+let currentUserId='',profiles=[],roles=[],permissions=[],activeRoleId='',userListFilter='all',staffIds=new Set();
+let serviceTotalSortActive=true;
+let joinSortActive=false;
+function updateJoinSortButton(){
+ const button=$('adminJoinSort');if(!button)return;
+ button.textContent={fa:'زمان راجستر',ps:'د راجستر وخت',en:'Registration time'}[lang]||'زمان راجستر';
+ button.setAttribute('aria-pressed',joinSortActive?'true':'false');
+ button.style.background=joinSortActive?'#16834a':'#8a94a3';
+}
+let serviceTotalsError='';
 let initialized=false;
 let activeSegments=new Set();
 let customerCategories=[];
+let customerLastVisits=new Map();
+let followupFilter='potential';
+let followupLogsCache=[];
 function msg(s,bad=false){const el=$('adminMessage');if(el){el.textContent=s;el.className='admin-message '+(bad?'is-error':'is-ok');}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setTab(name){
  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===name));
- ['dashboard','users','roles','permissions','services','wheel','complaints'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':null));if(el)el.hidden=k!==name;});
+ ['dashboard','users','roles','permissions','services','wheel','complaints','followups'].forEach(k=>{const el=$('admin'+(k==='dashboard'?'Dashboard':k==='users'?'UsersView':k==='roles'?'RolesView':k==='permissions'?'PermissionsView':k==='services'?'ServicesView':k==='wheel'?'WheelView':k==='complaints'?'ComplaintsView':k==='followups'?'FollowupsView':null));if(el)el.hidden=k!==name;});
  if(name==='users'){const view=$('adminUsersView');if(view)view.hidden=false;}
  const home=$('adminModulesHome'),back=$('adminModulesBack');
  if(home)home.hidden=name!=='modules';
@@ -28,9 +40,11 @@ function setTab(name){
 }
 function openAdminModule(name){
  if(name==='rewards'){window.location.href='loyalty-rewards-admin.html';return;}
- const available=['users','roles','permissions','services','wheel','complaints'];
+ const available=['users','roles','permissions','services','wheel','complaints','followups'];
  if(name==='posts'){window.location.href='posts.html';return;}
- if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();return;}
+ if(name==='adduser'){window.location.href='admin-add-user.html';return;}
+ if(name==='editusers'){window.location.href='admin-edit-users.html';return;}
+ if(available.includes(name)){setTab(name);if(name==='services'){const servicesTab=document.querySelector('[data-admin-tab="services"]');if(servicesTab)servicesTab.click();}if(name==='wheel'){loadWheelAdmin();loadWheelWinners();}if(name==='complaints')loadAdminComplaints();if(name==='followups')loadCustomerFollowups();return;}
  msg('این بخش در نسخه بعدی فعال می‌شود.');
 }
 async function verifyOwner(){
@@ -48,13 +62,45 @@ async function refreshAll(){
    db.from('workshop_permissions').select('id,code,module,action,title').order('module').order('code')
   ]);
   if(p.error)throw p.error;if(r.error)throw r.error;if(per.error)throw per.error;
-  profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];await loadCustomerCategories();
+  await loadStaffIds();
+   profiles=(p.data||[]).map(u=>({...u,id:u.id||u.user_id}));roles=r.data||[];permissions=per.data||[];
+  // Read service totals through an owner-only SECURITY DEFINER RPC.
+  // Direct table reads are blocked by customer-only RLS policies for the owner UI.
+  const serviceTotalsResult=await db.rpc('owner_customer_service_totals');
+  const serviceTotals=new Map();
+  serviceTotalsError='';
+  if(serviceTotalsResult.error){
+   console.error('Could not load customer service totals:',serviceTotalsResult.error.message);
+   serviceTotalsError='مجموع خدمات بارگذاری نشد. فایل supabase/customer-service-totals.sql را در Supabase اجرا کنید: '+serviceTotalsResult.error.message;
+  }else{
+   (serviceTotalsResult.data||[]).forEach(record=>{
+    const customerId=record.customer_id;
+    if(!customerId)return;
+    serviceTotals.set(String(customerId),Number(record.service_total)||0);
+   });
+  }
+  profiles.forEach(u=>{u.service_total=serviceTotals.get(String(u.id))||0;});
+  const visitsResult=await db.rpc('owner_customer_last_visits');
+  customerLastVisits=new Map();
+  if(visitsResult.error){console.warn('Customer last visits unavailable:',visitsResult.error.message);}
+  else (visitsResult.data||[]).forEach(r=>{if(r.customer_id&&r.last_visit_at)customerLastVisits.set(String(r.customer_id),r.last_visit_at);});
+  profiles.forEach(u=>{u.last_visit_at=customerLastVisits.get(String(u.id))||u.last_visit_at||null;});
+  // Number of service records per customer. null = could not be loaded.
+  const countsResult=await db.rpc('owner_customer_service_counts');
+  if(countsResult.error){
+   serviceTotalsError='تعداد ثبت‌ها بارگذاری نشد. فایل supabase/customer-service-counts.sql را در Supabase اجرا کنید: '+countsResult.error.message;
+   profiles.forEach(u=>{u.service_count=null;});
+  }else{
+   const counts=new Map((countsResult.data||[]).map(r=>[String(r.customer_id),Number(r.record_count)||0]));
+   profiles.forEach(u=>{u.service_count=counts.get(String(u.id))||0;});
+  }
+  await loadCustomerCategories();
   $('adminStatUsers').textContent=profiles.filter(u=>!u.is_customer&&u.role==='user').length;
   if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(u=>!!u.is_customer).length;
   $('adminStatRoles').textContent=roles.length;
   $('adminStatPermissions').textContent=permissions.length;
   renderSegmentFilters();renderUsers();renderRoles();renderPermissionRoleSelect();renderPermissions();
-  msg(t('success'));
+  if(serviceTotalsError)msg(serviceTotalsError,true);else msg(t('success'));
  }catch(e){msg(t('failed')+(e.message||e),true);}
 }
 function categoryLabel(c){return c.title||c.name||c.code;}
@@ -95,7 +141,7 @@ async function loadCustomerServiceRecords(userId,host){
  data.forEach(record=>{
   const card=document.createElement('article');card.style.cssText='background:#fff;border:1px solid #e0e5e9;border-radius:13px;padding:14px;margin:10px 0;';
   const title=document.createElement('div');title.style.cssText='display:flex;justify-content:flex-start;align-items:center;gap:8px;color:#173b5d;margin-bottom:8px;';
-  const serviceName=document.createElement('strong');serviceName.textContent=`ثبت شماره ${record.record_no} · ${record.service_title_snapshot||'خدمت'}`;serviceName.style.cssText='min-width:0;';
+  const serviceName=document.createElement('strong');serviceName.textContent=`ثبت شماره ${record.customer_record_no??record.record_no} · ${record.service_title_snapshot||'خدمت'}`;serviceName.style.cssText='min-width:0;';
   title.append(serviceName);
   const date=document.createElement('small');date.textContent=customerDateTime(record.created_at);date.style.cssText='display:block;color:#f28c13;margin-bottom:10px;font-weight:700;';
   const invoiceItems=document.createElement('div');invoiceItems.style.cssText='display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;';
@@ -130,11 +176,11 @@ async function loadCustomerServiceRecords(userId,host){
    targetRows.replaceChildren();
    editableItems.forEach((item,index)=>{const row=customerServiceRow(index===0?record:null,()=>form.__appendCustomerServiceRow?.());row.querySelector('textarea').value=item.description||'';row.querySelector('input').value=item.amount??'';targetRows.append(row);});
    const categorySelect=form.querySelector('.bost-customer-service-category');if(categorySelect)categorySelect.value=record.service_catalog_id||'';
-   const save=form.querySelector('.bost-customer-service-save');save.textContent=`ویرایش ثبت شماره ${record.record_no}`;save.dataset.editing='1';
+   const save=form.querySelector('.bost-customer-service-save');save.textContent=`ویرایش ثبت شماره ${record.customer_record_no??record.record_no}`;save.dataset.editing='1';
    form.scrollIntoView({behavior:'smooth',block:'start'});
   });
   del.addEventListener('click',async()=>{
-   if(!confirm(`ثبت شماره ${record.record_no} حذف شود؟`))return;
+   if(!confirm(`ثبت شماره ${record.customer_record_no??record.record_no} حذف شود؟`))return;
    del.disabled=true;const {error}=await db.from('customer_service_records').delete().eq('id',record.id).eq('customer_id',userId);
    if(error){del.disabled=false;msg('حذف خدمت ناموفق بود: '+error.message,true);return;}
    msg('خدمت حذف شد.');await loadCustomerServiceRecords(userId,host);
@@ -212,9 +258,7 @@ function renderSegmentFilters(){
  const toggleText=document.createElement('span');
  const updateToggle=()=>{
   const selectedCount=activeSegments.size;
-  toggleText.textContent=selectedCount
-   ? `${selectedCount.toLocaleString('fa-AF')} دسته‌بندی انتخاب شده`
-   : 'همه دسته‌بندی‌ها';
+  toggleText.textContent=selectedCount?`دسته‌ها (${selectedCount.toLocaleString('fa-AF')})`:'دسته‌ها';
  };
  updateToggle();toggle.append(toggleText);
  const panel=document.createElement('div');panel.className='admin-category-dropdown-panel';panel.hidden=true;
@@ -241,8 +285,11 @@ function renderSegmentFilters(){
  addForm.addEventListener('click',event=>event.stopPropagation());
  addForm.addEventListener('submit',async event=>{
   event.preventDefault();event.stopPropagation();
-  await createCustomerCategory(event);
-  if(!addInput.value.trim()){addForm.hidden=true;}
+  const created=await createCustomerCategory(event);
+  if(created){
+   addForm.hidden=true;
+   addInput.value='';
+  }
  });
  const addFilter=(value,label,category=null)=>{
   const item=document.createElement('div');item.className='admin-category-dropdown-item';
@@ -360,95 +407,211 @@ function setupAdminSearchSuggestions(){
  input.addEventListener('focus',update);
 }
 
-async function renderUsers(){
+function updateServiceTotalSortButton(){
+ updateJoinSortButton();
+ const button=$('adminServiceTotalSort');if(!button)return;
+ const on=serviceTotalSortActive;
+ const labels={fa:on?'بالاترین مبلغ':'کمترین مبلغ',ps:on?'تر ټولو لوړ مبلغ':'تر ټولو ټیټ مبلغ',en:on?'Highest amount':'Lowest amount'};
+ button.textContent=labels[lang]||labels.fa;
+ button.setAttribute('aria-pressed',on?'true':'false');
+ button.style.background=on?'#d97706':'#fff';
+ button.style.borderColor=on?'#d97706':'#cbd5df';
+ button.style.color=on?'#fff':'#526273';
+}
+let usersRenderRun=0;
+const dayFormat=(v,locale)=>new Intl.DateTimeFormat(locale,{timeZone:'Asia/Kabul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v));
+function tickClock(){const el=$('adminNow');if(el)el.textContent=dayFormat(Date.now(),'fa-IR-u-ca-persian')+' '+new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Kabul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}
+tickClock();setInterval(tickClock,1000);
+function inDateRange(u){
+ const from=$('adminFromDate')?.value,to=$('adminToDate')?.value;
+ if(!from&&!to)return true;
+ if(!u.created_at)return false;
+ const d=dayFormat(u.created_at,'en-CA');
+ return (!from||d>=from)&&(!to||d<=to);
+}
+function clearDateFilter(){for(const id of ['adminFromDate','adminToDate']){const input=$(id);if(!input)continue;input.value='';const shown=input.parentNode.querySelector('.sh-date-display');if(shown)shown.value='';}}
+async function loadStaffIds(){
+  const {data,error}=await db.from('workshop_user_roles').select('user_id');
+  if(error){console.warn('Could not load staff list:',error.message);return;}
+  staffIds=new Set((data||[]).map(x=>x.user_id));
+ }
+ async function setUserType(u,type){
+  const check=r=>{if(r.error)throw r.error;return r.data;};
+  if(type==='staff'){
+   if(!staffIds.has(u.id)){
+    let role=roles.find(r=>r.code==='staff');
+    if(!role){role=check(await db.from('workshop_roles').insert({code:'staff',title:'کارمند'}).select('id,code,title,description,is_system,is_active').single());roles.push(role);}
+    check(await db.from('workshop_user_roles').insert({user_id:u.id,role_id:role.id,assigned_by:currentUserId}));
+    staffIds.add(u.id);
+   }
+   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:false}));
+   u.is_customer=false;
+  }else{
+   const isCustomer=type==='customer';
+   check(await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:isCustomer}));
+   u.is_customer=isCustomer;
+   check(await db.from('workshop_user_roles').delete().eq('user_id',u.id));
+   staffIds.delete(u.id);
+  }
+  $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
+  if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
+ }
+ async function renderUsers(){
  const box=$('adminUsers');if(!box)return;
+ const run=++usersRenderRun;
+ // تعداد زیر دکمه‌ها: همیشه مجموع کل، بدون تأثیر جستجو و فیلتر
+ const tabCounts={all:profiles.length,customers:profiles.filter(u=>!!u.is_customer).length,staff:profiles.filter(u=>staffIds.has(u.id)&&u.role!=='admin').length};
+ document.querySelectorAll('[data-user-list-mode]').forEach(b=>{b.dataset.count=tabCounts[b.dataset.userListMode];});
  const q=($('adminSearch')?.value||'').trim().toLowerCase();
  const chosenCategory=$('adminCategoryFilter')?.value||'';
  const list=profiles.filter(u=>{
   const segs=Array.isArray(u.customer_segments)?u.customer_segments:[];
-  const base=userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
+  const base=userListFilter==='staff'?(staffIds.has(u.id)&&u.role!=='admin'):userListFilter==='customers'?!!u.is_customer:userListFilter==='all'?true:(!u.is_customer&&u.role==='user');
   const categoryMatch=(!activeSegments.size||[...activeSegments].some(code=>code==='ordinary'?(!u.is_customer&&u.role==='user'):segs.includes(code)))&&(!chosenCategory||segs.includes(chosenCategory));
-  return base&&categoryMatch&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
+  return base&&categoryMatch&&inDateRange(u)&&((u.full_name||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.email||'').toLowerCase().includes(q)||(u.id||'').toLowerCase().includes(q));
  });
+ // On: highest to lowest. Off: lowest to highest.
+ list.sort((a,b)=>{const diff=(Number(a.service_total)||0)-(Number(b.service_total)||0);return serviceTotalSortActive?-diff:diff;});
+ // زمان راجستر روشن: بیشترین مدت سپری‌شده (قدیمی‌ترین ثبت‌نام) اول؛ بدون تاریخ در آخر
+ if(joinSortActive){
+  const now=Date.now(),elapsedTime=u=>{const time=Date.parse(u.created_at||'');return Number.isNaN(time)?-Infinity:now-time;};
+  list.sort((a,b)=>{const x=elapsedTime(a),y=elapsedTime(b);return x===y?0:y>x?1:-1;});
+ }
  if(!list.length){box.textContent=t('none');return;}
- box.replaceChildren();
+ const next=document.createDocumentFragment();
  for(const u of list){
   const row=document.createElement('div');row.className='admin-user-row';row.style.cursor='pointer';row.setAttribute('role','button');row.setAttribute('tabindex','0');
   row.addEventListener('click',e=>{if(e.target.closest('button,input,select,label,a'))return;openCustomerDetail(u);});
   row.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();openCustomerDetail(u);}});
   const info=document.createElement('div');info.className='admin-user-info';
-  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—');
+  const nameLine=document.createElement('div');nameLine.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;gap:8px;width:100%;';
+  const name=document.createElement('strong');name.textContent=(u.customer_code==null?'—':String(u.customer_code))+' · '+(u.full_name||'—')+(u.service_count==null?'':' ('+new Intl.NumberFormat('fa-AF').format(u.service_count)+' ثبت)');name.style.cssText='display:block;min-width:0;flex:0 0 100%;';
+  const serviceTotal=document.createElement('span');serviceTotal.textContent='مجموع: '+new Intl.NumberFormat('fa-AF',{maximumFractionDigits:2}).format(Number(u.service_total)||0);
+  serviceTotal.style.cssText='display:inline-block;flex:0 0 auto;color:#d97706;font-size:13px;font-weight:800;white-space:nowrap;background:#fff7e8;border:1px solid #f5d7a6;border-radius:9px;padding:5px 8px;';
+  nameLine.append(name,serviceTotal);
+   if(u.role!=='admin'){
+    const now=staffIds.has(u.id)?'staff':u.is_customer?'customer':'user';
+    const type=document.createElement('button');type.type='button';
+    const paint=v=>{const c=v==='staff'?'#111':v==='customer'?'#16834a':'#64748b';type.textContent=v==='staff'?'کارمند':v==='customer'?'مشتری':'کاربر';
+     type.style.cssText='flex:0 0 auto;width:auto;min-width:54px;min-height:0;margin:0;padding:3px 8px;border:0;border-radius:8px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:'+c+';';};
+    paint(now);type.setAttribute('aria-label','تغییر نوع کاربر');
+    type.addEventListener('click',async()=>{
+     // ترتیب: کاربر ← مشتری ← کارمند ← کاربر
+     const next=now==='user'?'customer':now==='customer'?'staff':'user';
+     type.disabled=true;
+     try{
+      if(now==='staff'){
+       // Ask only when a specific job role (with its permissions) would be removed.
+       const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
+       if(error)throw error;
+       const custom=(data||[]).some(x=>roles.find(r=>r.id===x.role_id)?.code!=='staff');
+       if(custom&&!confirm('نقش کاری این شخص حذف شود و به کاربر عادی تبدیل شود؟')){type.disabled=false;return;}
+      }
+      await setUserType(u,next);paint(next);msg('ذخیره شد.');
+     }catch(e){msg('ذخیره ناموفق بود: '+e.message,true);}
+     renderUsers();
+    });
+    nameLine.append(type);
+   }
   const detail=document.createElement('small');detail.textContent='تلفن: '+(u.phone||'ثبت نشده')+' · '+(u.role==='admin'?t('baseAdmin'):t('baseUser'));
   const email=document.createElement('small');email.textContent='ایمیل: '+(u.email||'ثبت نشده');email.style.display='block';email.style.direction='ltr';email.style.textAlign='right';
-  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='آیدی: '+(u.id||'—');
-  info.append(name,detail,email,meta);
-  const controls=document.createElement('div');controls.className='admin-user-controls';controls.addEventListener('click',e=>e.stopPropagation());
-  const customerLabel=document.createElement('label');customerLabel.className='admin-customer-toggle';
-  const customerCheck=document.createElement('input');customerCheck.type='checkbox';customerCheck.checked=!!u.is_customer;
-  const customerText=document.createElement('span');customerText.textContent='افزودن به مشتریان';
-  customerCheck.addEventListener('change',async()=>{
-   customerCheck.disabled=true;
-   try{
-    const {error}=await db.rpc('owner_set_customer_status',{target_user_id:u.id,customer_status:customerCheck.checked});
-    if(error)throw error;
-    u.is_customer=customerCheck.checked;
-    $('adminStatUsers').textContent=profiles.filter(x=>!x.is_customer&&x.role==='user').length;
-    if($('adminStatCustomers'))$('adminStatCustomers').textContent=profiles.filter(x=>!!x.is_customer).length;
-    msg(customerCheck.checked?'کاربر به مجموعه مشتریان اضافه شد.':'کاربر از مجموعه مشتریان خارج شد.');
-    renderUsers();
-   }catch(e){customerCheck.checked=!customerCheck.checked;customerCheck.disabled=false;msg('تغییر وضعیت مشتری ناموفق بود: '+e.message,true);}
-  });
-  customerLabel.append(customerCheck,customerText);controls.append(customerLabel);
-  if(u.is_customer){
-   const selected=new Set(Array.isArray(u.customer_segments)?u.customer_segments:[]);
-   customerCategories.forEach(c=>{
-    const label=document.createElement('label');label.className='admin-user-segment';
-    const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(c.code);
-    const caption=document.createElement('span');caption.textContent=categoryLabel(c);
-    check.addEventListener('change',async()=>{
-     check.disabled=true;
-     const next=[...selected];if(check.checked){if(!next.includes(c.code))next.push(c.code);}else{const i=next.indexOf(c.code);if(i>=0)next.splice(i,1);}
-     try{
-      const {error}=await db.rpc('owner_set_customer_segments',{target_user_id:u.id,segment_codes:next});
-      if(error)throw error;
-      u.customer_segments=next;selected.clear();next.forEach(x=>selected.add(x));msg('دسته‌بندی مشتری ذخیره شد.');renderUsers();
-     }catch(e){check.checked=!check.checked;check.disabled=false;msg('ذخیره دسته‌بندی ناموفق بود: '+e.message,true);}
-    });
-    label.append(check,caption);controls.append(label);
-   });
+  const meta=document.createElement('small');meta.className='admin-user-meta';meta.textContent='ثبت‌نام: '+(u.created_at?dayFormat(u.created_at,'fa-IR-u-ca-persian'):'—');
+  // تاریخ ثبت‌نام در کادر سبز
+  const dateBox=document.createElement('span');dateBox.textContent=meta.textContent;dateBox.dir='rtl';
+  dateBox.style.cssText='display:inline-block;white-space:nowrap;unicode-bidi:isolate;color:#16834a;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:3px 8px;font-weight:800;';
+  meta.replaceChildren(dateBox);
+  const joined=new Date(u.created_at||NaN);
+  if(!Number.isNaN(joined.getTime())){
+   const days=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(joined).setHours(0,0,0,0))/86400000));
+   const elapsed=document.createElement('span');
+   elapsed.textContent=new Intl.NumberFormat('fa-AF').format(days)+' روز';
+   elapsed.dir='rtl';
+   meta.style.cssText='display:flex;direction:rtl;flex-wrap:wrap;align-items:center;gap:8px;';
+   elapsed.style.cssText='display:inline-block;width:auto;white-space:nowrap;unicode-bidi:isolate;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:3px 8px;font-weight:800;';
+   meta.prepend(elapsed);
   }
-  if(userListFilter!=='customers'){
-   const {data,error}=await db.from('workshop_user_roles').select('role_id').eq('user_id',u.id);
-   if(error)console.warn(error.message);
-   const assigned=(data||[]).map(x=>x.role_id);
-   const select=document.createElement('select');select.setAttribute('aria-label',t('assign'));
-   const no=document.createElement('option');no.value='';no.textContent=t('remove');select.append(no);
-   roles.filter(r=>r.code!=='owner'&&r.is_active).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.title;select.append(o);});
-   select.value=assigned[0]||'';
-   const save=document.createElement('button');save.type='button';save.className='outline';save.textContent=t('assign');
-   save.addEventListener('click',async()=>{
-    save.disabled=true;
-    try{
-     const del=await db.from('workshop_user_roles').delete().eq('user_id',u.id);if(del.error)throw del.error;
-     if(select.value){const ins=await db.from('workshop_user_roles').insert({user_id:u.id,role_id:select.value,assigned_by:currentUserId});if(ins.error)throw ins.error;}
-     msg(t('success'));save.disabled=false;
-    }catch(e){save.disabled=false;msg(t('failed')+e.message,true);}
-   });
-   controls.append(select,save);
+  // آخرین مراجعه بر اساس ثبت ریکارد خدمات (کادر آبی) و مدت سپری‌شده از آن (سرخ کمرنگ)
+  meta.style.cssText='display:flex;direction:rtl;flex-wrap:wrap;align-items:center;gap:8px;';
+  const chip=(text,colors)=>{const el=document.createElement('span');el.textContent=text;el.dir='rtl';el.style.cssText='display:inline-block;white-space:nowrap;unicode-bidi:isolate;border-radius:8px;padding:3px 8px;font-weight:800;'+colors;return el;};
+  const visitValue=customerLastVisits.get(String(u.id));
+  const visit=new Date(visitValue||NaN);
+  const hasVisit=!Number.isNaN(visit.getTime());
+  meta.append(chip('آخرین مراجعه: '+(hasVisit?dayFormat(visitValue,'fa-IR-u-ca-persian'):(Number(u.service_count)>0?'نامشخص':'ثبت نشده')),'color:#1d4ed8;background:#eff6ff;border:1px solid #93c5fd;'));
+  if(hasVisit){
+   const visitDays=Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(visit).setHours(0,0,0,0))/86400000));
+   meta.append(chip(new Intl.NumberFormat('fa-AF').format(visitDays)+' روز','color:#f87171;background:#fff7f7;border:1px solid #fecaca;'));
   }
-  row.append(info,controls);box.append(row);
+  info.append(nameLine,detail,email,meta);
+  row.append(info);next.append(row);
  }
+ if(run===usersRenderRun)box.replaceChildren(next);
 }
+function followupDays(value){if(!value)return null;const d=new Date(value);if(Number.isNaN(d.getTime()))return null;return Math.max(0,Math.floor((Date.now()-d.getTime())/86400000));}
+function followupDate(value){return value?customerDateTime(value):'ثبت نشده';}
+function followupEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function followupKind(u){if(u.service_count===null||u.service_count===undefined)return 'unknown';const count=Number(u.service_count)||0;const last=u.last_visit_at||null;const days=followupDays(last);if(count===0){const joined=followupDays(u.created_at);return joined!==null&&joined>=30?'potential':'other';}if(days===null)return 'unknown';return days>=30?'inactive':'active';}
+function renderCustomerFollowups(){
+ const host=$('adminFollowupList');if(!host)return;
+ const q=($('adminFollowupSearch')?.value||'').trim().toLocaleLowerCase();
+ const eligible=profiles.filter(u=>u.role!=='admin'&&!staffIds.has(u.id));
+ const counts={potential:0,inactive:0,top:eligible.filter(u=>(Number(u.service_total)||0)>0).length,active:0};
+ eligible.forEach(u=>{const k=followupKind(u);if(k in counts)counts[k]++;});
+ const summary=$('adminFollowupSummary');if(summary){summary.replaceChildren();[['potential','مشتریان بالقوه'],['inactive','مشتریان غیرفعال'],['top','مشتریان برتر'],['active','مشتریان فعال']].forEach(([key,label])=>{const item=document.createElement('article');const small=document.createElement('span');small.textContent=label;const strong=document.createElement('strong');strong.textContent=new Intl.NumberFormat('fa-AF').format(counts[key]);item.append(small,strong);summary.append(item);});}
+ let list=eligible.filter(u=>{if(followupFilter==='top')return (Number(u.service_total)||0)>0;return followupKind(u)===followupFilter;});
+ if(q)list=list.filter(u=>[u.full_name,u.phone,u.email,u.customer_code,u.id].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
+ list.sort((a,b)=>followupFilter==='top'?(Number(b.service_total)||0)-(Number(a.service_total)||0):followupFilter==='potential'?followupDays(b.created_at)-followupDays(a.created_at):followupFilter==='inactive'?(followupDays(b.last_visit_at)||0)-(followupDays(a.last_visit_at)||0):followupDays(a.last_visit_at)-followupDays(b.last_visit_at));
+ host.replaceChildren();
+ if(!list.length){const empty=document.createElement('p');empty.textContent='در این دسته موردی پیدا نشد.';empty.style.cssText='padding:20px;text-align:center;color:#718096;background:#fff;border-radius:14px;';host.append(empty);return;}
+ list.forEach(u=>{
+  const card=document.createElement('article');card.style.cssText='background:#fff;border:1px solid #dfe7ef;border-radius:14px;padding:14px;margin:10px 0;';
+  const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;';
+  const name=document.createElement('strong');name.textContent=(u.full_name||'نام ثبت نشده')+' · '+(u.phone||'شماره ثبت نشده');
+  const amount=document.createElement('span');amount.textContent='مجموع خدمات: '+new Intl.NumberFormat('fa-AF').format(Number(u.service_total)||0);amount.style.cssText='color:#16834a;font-weight:800;';head.append(name,amount);card.append(head);
+  const meta=document.createElement('p');meta.style.cssText='margin:9px 0;color:#586777;font-size:13px;line-height:1.9;';
+  const joined=followupDays(u.created_at);const lastDays=followupDays(u.last_visit_at);
+  meta.textContent='ثبت‌نام: '+followupDate(u.created_at)+(joined===null?'':' · عضویت: '+new Intl.NumberFormat('fa-AF').format(joined)+' روز')+' · آخرین مراجعه: '+followupDate(u.last_visit_at)+(lastDays===null?'':' · عدم مراجعه: '+new Intl.NumberFormat('fa-AF').format(lastDays)+' روز')+' · تعداد خدمات: '+new Intl.NumberFormat('fa-AF').format(Number(u.service_count)||0);
+  card.append(meta);
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
+  const call=document.createElement('a');call.href=u.phone?'tel:'+String(u.phone).replace(/[^+\d]/g,''):'#';call.textContent='تماس';call.style.cssText='padding:8px 13px;border-radius:9px;background:#e8f3ff;color:#1762a2;text-decoration:none;font-weight:700;';
+  const log=document.createElement('button');log.type='button';log.textContent='ثبت نتیجه تماس';log.style.cssText='padding:8px 13px;border:0;border-radius:9px;background:#16834a;color:#fff;font:inherit;font-weight:700;cursor:pointer;';
+  const history=document.createElement('button');history.type='button';history.textContent='تاریخچه تماس';history.style.cssText='padding:8px 13px;border:1px solid #d7e0e8;border-radius:9px;background:#fff;color:#34495e;font:inherit;cursor:pointer;';
+  log.addEventListener('click',()=>openFollowupForm(u,card));history.addEventListener('click',()=>loadFollowupHistory(u,card));actions.append(call,log,history);card.append(actions);host.append(card);
+ });
+}
+function openFollowupForm(u,card){
+ card.querySelector('.bost-followup-form')?.remove();const form=document.createElement('form');form.className='bost-followup-form';form.style.cssText='display:grid;gap:9px;margin-top:13px;padding:13px;background:#f7fafc;border-radius:12px;';
+ const status=document.createElement('select');status.required=true;status.style.cssText='width:100%;padding:10px;border:1px solid #d7e0e8;border-radius:9px;font:inherit;';[['answered','تماس پاسخ داده شد'],['unanswered','پاسخ نداد'],['busy','مشغول بود'],['unavailable','شماره خاموش یا در دسترس نبود']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;status.append(o);});
+ const outcome=document.createElement('select');outcome.required=true;outcome.style.cssText=status.style.cssText;[['interested','علاقه‌مند به خدمات'],['later','مراجعه در آینده'],['appointment','وقت مراجعه تعیین شد'],['declined','فعلاً تمایلی ندارد'],['no_conversation','صحبتی انجام نشد'],['other','سایر موارد']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;outcome.append(o);});
+ const notes=document.createElement('textarea');notes.placeholder='توضیحات و نتیجه صحبت با مشتری';notes.rows=3;notes.maxLength=2000;notes.style.cssText='width:100%;box-sizing:border-box;padding:10px;border:1px solid #d7e0e8;border-radius:9px;font:inherit;';
+ const next=document.createElement('input');next.type='date';next.setAttribute('aria-label','تاریخ پی‌گیری بعدی');next.style.cssText='width:100%;padding:10px;border:1px solid #d7e0e8;border-radius:9px;font:inherit;';
+ const save=document.createElement('button');save.type='submit';save.textContent='ذخیره تماس';save.style.cssText='padding:11px;border:0;border-radius:9px;background:#16834a;color:#fff;font:inherit;font-weight:700;';
+ form.append(status,outcome,notes,next,save);form.addEventListener('submit',async e=>{e.preventDefault();save.disabled=true;try{const payload={customer_id:u.id,contact_status:status.value,outcome:outcome.value,notes:notes.value.trim(),next_followup_at:next.value?new Date(next.value+'T12:00:00+04:30').toISOString():null,created_by:currentUserId};const {error}=await db.from('customer_followup_logs').insert(payload);if(error)throw error;msg('نتیجه تماس با موفقیت ثبت شد.');form.remove();await loadFollowupHistory(u,card);}catch(err){msg('ثبت تماس ناموفق بود: '+err.message,true);}finally{save.disabled=false;}});card.append(form);
+}
+async function loadFollowupHistory(u,card){
+ let host=card.querySelector('.bost-followup-history');if(!host){host=document.createElement('div');host.className='bost-followup-history';host.style.cssText='margin-top:12px;padding:12px;background:#f8fafc;border-radius:10px;';card.append(host);}host.textContent='در حال بارگذاری تاریخچه تماس‌ها...';
+ try{const {data,error}=await db.from('customer_followup_logs').select('contacted_at,contact_status,outcome,notes,next_followup_at,created_by').eq('customer_id',u.id).order('contacted_at',{ascending:false}).limit(30);if(error)throw error;host.replaceChildren();if(!data?.length){host.textContent='هنوز تماسی ثبت نشده است.';return;}data.forEach(r=>{const item=document.createElement('div');item.style.cssText='padding:9px 0;border-bottom:1px solid #e4eaf0;';const title=document.createElement('strong');title.textContent=followupDate(r.contacted_at)+' · '+({answered:'پاسخ داده شد',unanswered:'پاسخ نداد',busy:'مشغول بود',unavailable:'در دسترس نبود'}[r.contact_status]||r.contact_status)+' · '+({interested:'علاقه‌مند',later:'مراجعه در آینده',appointment:'وقت تعیین شد',declined:'تمایل ندارد',no_conversation:'صحبتی انجام نشد',other:'سایر'}[r.outcome]||r.outcome);item.append(title);if(r.notes){const p=document.createElement('p');p.textContent=r.notes;p.style.cssText='margin:5px 0;white-space:pre-wrap;';item.append(p);}if(r.next_followup_at){const p=document.createElement('small');p.textContent='پی‌گیری بعدی: '+followupDate(r.next_followup_at);item.append(p);}host.append(item);});}catch(err){host.textContent='خطا در دریافت تاریخچه: '+err.message;}
+}
+async function loadCustomerFollowups(){const status=$('adminFollowupStatus');if(status)status.textContent='در حال بارگذاری اطلاعات مشتریان و تماس‌ها...';try{await refreshAll();const {error}=await db.from('customer_followup_logs').select('id',{count:'exact',head:true});if(error)throw error;if(status)status.textContent=(serviceTotalsError?serviceTotalsError+' · ':'')+'آستانه دسته‌بندی: ۳۰ روز. آخرین مراجعه بر اساس آخرین سابقه خدمت ثبت‌شده محاسبه می‌شود.';renderCustomerFollowups();}catch(err){if(status)status.textContent='برای فعال‌سازی پی‌گیری، فایل supabase/customer-followups-setup.sql را در SQL Editor اجرا کنید. جزئیات: '+err.message;renderCustomerFollowups();}}
 async function createCustomerCategory(e){
- e.preventDefault();
+ e?.preventDefault();
  const input=$('adminNewCategoryName');const title=(input?.value||'').trim();
- if(!title){msg('نام دسته‌بندی را وارد کنید.',true);return;}
+ if(!title){msg('نام دسته‌بندی را وارد کنید.',true);return false;}
  const code='category_'+Date.now().toString(36);
  try{
   const {error}=await db.rpc('owner_create_customer_category',{category_code:code,category_title:title});
   if(error)throw error;
-  input.value='';await loadCustomerCategories();renderSegmentFilters();renderUsers();msg('دسته‌بندی جدید اضافه شد.');
- }catch(err){msg('افزودن دسته‌بندی ناموفق بود: '+err.message,true);}
+  await loadCustomerCategories();
+  renderSegmentFilters();
+  renderUsers();
+  // Keep the dropdown open after adding so the new category is immediately visible.
+  const currentHost=$('adminCustomerSegments');
+  const currentPanel=currentHost?.querySelector('.admin-category-dropdown-panel');
+  const currentToggle=currentHost?.querySelector('.admin-category-dropdown-toggle');
+  if(currentPanel)currentPanel.hidden=false;
+  if(currentToggle)currentToggle.setAttribute('aria-expanded','true');
+  msg('دسته‌بندی جدید اضافه شد.');
+  return true;
+ }catch(err){msg('افزودن دسته‌بندی ناموفق بود: '+err.message,true);return false;}
 }
 function renderRoles(){
  const box=$('adminRoles');if(!box)return;box.replaceChildren();
@@ -743,15 +906,37 @@ function bind(){
  document.querySelectorAll('[data-admin-open]').forEach(b=>b.addEventListener('click',()=>openAdminModule(b.dataset.adminOpen)));
  $('adminModulesBack')?.addEventListener('click',()=>setTab('modules'));
  $('adminRefresh')?.addEventListener('click',refreshAll);
+ $('adminFollowupSearch')?.addEventListener('input',renderCustomerFollowups);
+ document.querySelectorAll('[data-followup-filter]').forEach(b=>b.addEventListener('click',()=>{followupFilter=b.dataset.followupFilter;document.querySelectorAll('[data-followup-filter]').forEach(x=>x.classList.toggle('active',x===b));renderCustomerFollowups();}));
  setupAdminSearchSuggestions();
  $('adminSearch')?.addEventListener('input',renderUsers);
  $('adminCategoryFilter')?.addEventListener('change',renderUsers);
+ $('adminJoinSort')?.addEventListener('click',()=>{
+  joinSortActive=!joinSortActive;
+  updateJoinSortButton();
+  renderUsers();
+ });
+ $('adminServiceTotalSort')?.addEventListener('click',()=>{
+  // اگر زمان راجستر روشن باشد، خاموش می‌شود تا مرتب‌سازی مبلغ دیده شود
+  joinSortActive=false;
+  serviceTotalSortActive=!serviceTotalSortActive;
+  updateServiceTotalSortButton();
+  renderUsers();
+ });
+ updateServiceTotalSortButton();
  document.querySelectorAll('[data-user-list-mode]').forEach(b=>b.addEventListener('click',()=>{
   userListFilter=b.dataset.userListMode;
   document.querySelectorAll('[data-user-list-mode]').forEach(x=>x.classList.toggle('active',x===b));
   renderUsers();
  }));
- $('adminRoleForm')?.addEventListener('submit',createRole);
+   for(const id of ['adminFromDate','adminToDate'])$(id)?.addEventListener('change',()=>{
+   const input=$(id),shown=input.parentNode.querySelector('.sh-date-display');
+   if(shown)shown.value=input.value?dayFormat(input.value+'T12:00:00Z','fa-IR-u-ca-persian'):'';
+   renderUsers();
+  });
+  $('adminClearDates')?.addEventListener('click',()=>{clearDateFilter();renderUsers();});
+  document.querySelector('[data-user-list-mode="all"]')?.addEventListener('click',()=>{clearDateFilter();renderUsers();});
+$('adminRoleForm')?.addEventListener('submit',createRole);
  $('adminPermissionRole')?.addEventListener('change',renderPermissions);
  $('adminSavePermissions')?.addEventListener('click',savePermissions);
  $('adminWheelPrizeForm')?.addEventListener('submit',addWheelPrize);updateWheelFormLanguage();
@@ -761,7 +946,7 @@ function bind(){
   $('complaintAdminRefresh')?.addEventListener('click',loadAdminComplaints);
   ['complaintDateFrom','complaintDateTo','complaintStatusFilter'].forEach(id=>$(id)?.addEventListener('change',renderAdminComplaints));
   $('adminComplaintsList')?.addEventListener('click',e=>{const b=e.target.closest('[data-complaint-reviewed]');if(b)markComplaintReviewed(b.dataset.complaintReviewed);});
- document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();if(wheelConfig)loadWheelAdmin();if(wheelWinnersCache.length)renderWheelWinners();}});
+ document.addEventListener('bost-language-change',e=>{if(e.detail?.language&&words[e.detail.language]){lang=e.detail.language;updateWheelFormLanguage();updateServiceTotalSortButton();if(wheelConfig)loadWheelAdmin();if(wheelWinnersCache.length)renderWheelWinners();}});
 }
 async function startAdmin(userId){
  if(!userId)return;
