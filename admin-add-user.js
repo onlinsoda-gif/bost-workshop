@@ -23,6 +23,17 @@ const $=id=>document.getElementById(id);
 let users=[],tab='all';
 const norm=v=>String(v??'').toLowerCase().replace(/[۰-۹٠-٩]/g,c=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(c)%10)).replace(/ي/g,'ی').replace(/ك/g,'ک').trim();
 const kabulDay=v=>v?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kabul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)):'';
+const numberDate=v=>v?new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Kabul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)):'—';
+function tick(){$('now').textContent=numberDate(Date.now())+'\n'+new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Kabul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());}
+tick();setInterval(tick,1000);
+// The calendar writes the month name; show the chosen date in numbers instead.
+for(const id of ['fromDate','toDate'])$(id).addEventListener('change',()=>{
+ const shown=$(id).parentNode.querySelector('.sh-date-display');
+ if(shown)shown.value=$(id).value?numberDate($(id).value+'T12:00:00Z'):'';
+});
+function clearDates(){
+ for(const id of ['fromDate','toDate']){$(id).value='';const shown=$(id).parentNode.querySelector('.sh-date-display');if(shown)shown.value='';}
+}
 function render(){
  const q=norm($('search').value),from=$('fromDate').value,to=$('toDate').value;
  const found=users.filter(u=>{
@@ -32,7 +43,7 @@ function render(){
  $('count').textContent=found.length?`تعداد: ${found.length}`:'کاربری پیدا نشد.';
  $('list').replaceChildren(...found.map(u=>{
   const card=document.createElement('div');card.className='card';
-  card.textContent=`${u.customer_code??'—'} · ${u.full_name||'بدون نام'}\nتلفن: ${u.phone||'ثبت نشده'}\nایمیل: ${u.email||'ثبت نشده'}\nتاریخ ثبت: ${window.BostJalaliCalendar?.format(u.created_at)||'—'}`;
+  card.textContent=`${u.customer_code??'—'} · ${u.full_name||'بدون نام'}\nتلفن: ${u.phone||'ثبت نشده'}\nایمیل: ${u.email||'ثبت نشده'}\nثبت: ${numberDate(u.created_at)}`;
   return card;
  }));
 }
@@ -43,16 +54,16 @@ async function loadUsers(){
 }
 for(const id of ['search','fromDate','toDate'])$(id).addEventListener('input',render);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
- tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();
+ tab=b.dataset.tab;
+ // This tab always starts with every registered user.
+ if(tab==='all'){$('search').value='';clearDates();}
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();
 }));
 $('openForm').addEventListener('click',()=>{
  form.hidden=!form.hidden;$('openForm').setAttribute('aria-expanded',String(!form.hidden));
  if(!form.hidden)form.scrollIntoView({behavior:'smooth'});
 });
-$('clearDates').addEventListener('click',()=>{
- for(const id of ['fromDate','toDate']){$(id).value='';const shown=$(id).parentNode.querySelector('.sh-date-display');if(shown)shown.value='';}
- render();
-});
+$('clearDates').addEventListener('click',()=>{clearDates();render();});
 form.addEventListener('submit',async e=>{
  e.preventDefault();
  const full_name=form.elements.fullName.value.trim(),phone=digits(form.elements.phone.value),email=form.elements.email.value.trim().toLowerCase(),password=form.elements.password.value;

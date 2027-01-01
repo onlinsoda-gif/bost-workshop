@@ -27,13 +27,14 @@ button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
 .sh-week,.sh-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}
 .sh-dialog button{margin:0;padding:8px 0;background:#eef1f4;color:#173b5d}.sh-dialog header button{width:44px}
 .sh-dialog .sh-day.is-selected,.sh-dialog .sh-confirm{background:#f28c13;color:#fff}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.head h1{margin:0}#now{font-size:13px;font-weight:700;text-align:left;white-space:pre-line}
 </style>
 </head>
 <body>
 <main>
 <a href="admin.html">← بازگشت به مدیریت</a>
 <section class="box">
-<h1>کاربران فعلی</h1>
+<div class="head"><h1>کاربران فعلی</h1><time id="now"></time></div>
 <div class="row"><button type="button" class="tab active" data-tab="all">کاربرهای ثبت شده</button><button type="button" class="tab" data-tab="customers">مشتری‌ها</button><button type="button" id="openForm" aria-expanded="false">+ افزودن کاربر جدید</button></div>
 <form id="addUserForm" novalidate autocomplete="off" hidden>
 <h1>افزودن کاربر جدید</h1>
@@ -47,8 +48,8 @@ button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
 <p id="message" role="status">در حال بررسی دسترسی...</p>
 </form>
 <div class="row"><input id="search" type="text" placeholder="جستجو: نام، آیدی، تلفن یا ایمیل" aria-label="جستجو"></div>
-<div class="row"><label>از تاریخ<input id="fromDate" type="date"></label><label>تا تاریخ<input id="toDate" type="date"></label></div>
-<div class="row"><button type="button" class="tab" id="clearDates">پاک کردن تاریخ‌ها</button></div>
+<div class="row"><label>از<input id="fromDate" type="date"></label><label>تا<input id="toDate" type="date"></label></div>
+<div class="row"><button type="button" class="tab" id="clearDates">پاک کردن</button></div>
 <p id="count" role="status">در حال بارگذاری...</p>
 <div id="list"></div>
 </section>
@@ -57,6 +58,6 @@ button:disabled{opacity:.5}#message{margin-top:12px;font-weight:700}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="jalali-calendar.js?v=2"></script>
-<script src="admin-add-user.js?v=5"></script>
+<script src="admin-add-user.js?v=6"></script>
 </body>
 </html>
