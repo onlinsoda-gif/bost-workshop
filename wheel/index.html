@@ -263,7 +263,7 @@ async function load(){
   const chanceResult=await db.rpc('wheel_my_chance_status');
   if(chanceResult.error)throw chanceResult.error;
   if(!chanceResult.data?.has_chance){$('winner').textContent=lang==='en'?'No active chance. A manager must approve a new service visit.':lang==='ps'?'تاسو فعاله چانس نه لرئ؛ مدیر باید نوی خدمت تایید کړي.':'شانس فعال ندارید؛ پس از مراجعه و تأیید مدیر، شانس ایجاد می‌شود.';spinButton.disabled=true;}
-  else if(!chanceResult.data?.assigned){$('winner').textContent=lang==='en'?'Your chance is waiting for a prize assignment.':lang==='ps'?'ستاسو چانس د جایزې ټاکلو ته انتظار باسي.':'شانس شما منتظر تعیین جایزه توسط مدیر است.';spinButton.disabled=true;}
+  else if(!chanceResult.data?.assigned){$('winner').textContent=lang==='en'?'Your chance is waiting for a prize assignment.':lang==='ps'?'ستاسو چانس د جایزې ټاکلو ته انتظار باسي.':'با اومدن به بست ورکشاپ، می‌تونی گردونه چانست رو بچرخانی!';spinButton.disabled=true;}
   else{$('winner').textContent=tr('waiting');spinButton.disabled=false;}
   await renderPrizeHistory();
  }catch(error){
